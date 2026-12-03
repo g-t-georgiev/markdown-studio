@@ -29,6 +29,7 @@ import { collectLinks, EMPTY_MODEL, type LinkModel } from "./links/model.ts";
 import { validateLinks } from "./links/validate.ts";
 import { OutlineView } from "./outline/panel.ts";
 import { findToc, sectionAt, upsertToc } from "./outline/toc.ts";
+import { headingsOf, parseMarkdown } from "./preview/parse.ts";
 import type { RenderedMarkdown } from "./preview/pipeline.ts";
 import type { Heading } from "./preview/rehypeHeadings.ts";
 import { Preview, toggleTaskMarker } from "./preview/preview.ts";
@@ -41,6 +42,7 @@ import {
   scrollPreviewToLine,
   ScrollSync,
 } from "./sync/scroll.ts";
+import { showMenu } from "./ui/contextMenu.ts";
 import { askText, askToSave, showDialog } from "./ui/dialog.ts";
 import { ModeToggle, type Mode } from "./ui/modeToggle.ts";
 import { SidePanel } from "./ui/sidePanel.ts";
@@ -56,6 +58,14 @@ import { checkWorkspaceLinks } from "./workspace/checks.ts";
 import { NavHistory, type Location } from "./workspace/history.ts";
 import { WorkspaceIndex, workerIndexer } from "./workspace/index.ts";
 import { linksOf } from "./workspace/indexer.ts";
+import {
+  applyTextChanges,
+  headingContent,
+  rewriteForMove,
+  rewriteHeadingLinks,
+  withHeadingContent,
+  type TextChange,
+} from "./workspace/rewrite.ts";
 import { findMentions, mentionLink, type Mention } from "./workspace/mentions.ts";
 import { ImageUrls } from "./workspace/images.ts";
 import { linkAt, type LinkAt } from "./workspace/linkAt.ts";
@@ -67,6 +77,7 @@ import {
   isImage,
   isMarkdown,
   join,
+  normalize,
   relativePath,
   resolveHref,
   resolveWiki,
@@ -287,7 +298,10 @@ const view: EditorView = createEditor({
       },
     }),
   ],
-  extraKeys: [{ key: "Mod-.", run: () => fixAtCursor() }],
+  extraKeys: [
+    { key: "Mod-.", run: () => fixAtCursor() },
+    { key: "F2", run: () => renameHeadingAtCursor() },
+  ],
 });
 
 let draftTimer = 0;
@@ -444,6 +458,7 @@ const tree = new FileTreeView({
   onNewFile: (folder) => void newFileIn(folder).catch(reportError),
   onNewFolder: (folder) => void newFolderIn(folder).catch(reportError),
   dragText: (path) => linkTo(path),
+  onContextMenu: (path, kind, at) => treeMenu(path, kind, at),
 });
 
 const outline = new OutlineView({
@@ -749,6 +764,256 @@ async function linkMention(path: string, mention: Mention): Promise<void> {
   const link = mentionLink(mention.text, wikiTarget(current.path, workspace.files));
   await host.write(path, text.slice(0, mention.from) + link + text.slice(mention.to));
   await index.sync();
+}
+
+// ── Renaming headings and files ──────────────────────────────
+
+/** A dialog body listing files and how many links in each would change. */
+function changeSummary(intro: string, items: { path: string; count: number }[]): Node[] {
+  const p = document.createElement("p");
+  p.textContent = intro;
+  const list = document.createElement("ul");
+  for (const { path, count } of items) {
+    const li = document.createElement("li");
+    const code = document.createElement("code");
+    code.textContent = path;
+    li.append(code, ` (${count} ${count === 1 ? "link" : "links"})`);
+    list.append(li);
+  }
+  return [p, list];
+}
+
+/** F2 on a heading line: rename it and update the links that point at it. */
+function renameHeadingAtCursor(): boolean {
+  renderNow();
+  const line = view.state.doc.lineAt(view.state.selection.main.head).number;
+  const heading = latest?.headings.find((h) => h.line === line);
+  if (!heading) return false;
+  void renameHeading(heading).catch(reportError);
+  return true;
+}
+
+async function renameHeading(heading: Heading): Promise<void> {
+  const docLine = view.state.doc.line(heading.line);
+  const written = headingContent(docLine.text);
+  const text = await askText("Rename heading", "New heading text", written, {
+    action: "Rename",
+    validate: (v) => (v.trim() ? null : "Enter the heading text"),
+  });
+  if (!text || text === written) return;
+  const before = view.state.doc.toString();
+  let after =
+    before.slice(0, docLine.from) +
+    withHeadingContent(docLine.text, text) +
+    before.slice(docLine.to);
+  const position = latest?.headings.indexOf(heading) ?? -1;
+  const renamed = headingsOf(parseMarkdown(after))[position];
+  const path = current.path ?? "";
+  const rename = {
+    target: path,
+    oldId: heading.id,
+    newId: renamed?.id ?? heading.id,
+    oldText: heading.text,
+    newText: renamed?.text ?? text,
+  };
+  after = applyTextChanges(after, rewriteHeadingLinks(after, path, rename, workspace.files));
+
+  // Other notes that link to this heading.
+  const host = workspace.host;
+  const others: { path: string; source: string; changes: TextChange[] }[] = [];
+  if (host && current.path) {
+    const linking = new Set(index.backlinks(current.path).map((b) => b.path));
+    linking.delete(current.path);
+    for (const p of linking) {
+      const source = await host.read(p);
+      const changes = rewriteHeadingLinks(source, p, rename, workspace.files);
+      if (changes.length) others.push({ path: p, source, changes });
+    }
+  }
+  if (others.length) {
+    const answer = await showDialog({
+      title: `Rename "${heading.text}" to "${rename.newText}"?`,
+      body: changeSummary(
+        "Links to this heading in these notes will be updated too:",
+        others.map((o) => ({ path: o.path, count: o.changes.length })),
+      ),
+      buttons: [
+        { label: "Rename", value: true, primary: true },
+        { label: "Cancel", value: false },
+      ],
+    });
+    if (!answer?.value) return;
+  }
+  // The document changes through the editor, so Ctrl+Z undoes it there.
+  if (view.state.doc.toString() !== before) return; // edited meanwhile
+  const change = minimalChange(before, after);
+  if (change) view.dispatch({ changes: change, userEvent: "input.rename" });
+  renderNow();
+  for (const o of others) {
+    const fresh = await host!.read(o.path);
+    if (fresh !== o.source) continue; // changed meanwhile: leave it to the link check
+    await host!.write(o.path, applyTextChanges(o.source, o.changes));
+  }
+  if (others.length) await index.sync();
+}
+
+/** Rename or move a file or folder, updating every link to (and inside) what moves. */
+async function renameEntry(oldPath: string, kind: "file" | "folder"): Promise<void> {
+  const host = workspace.host;
+  if (!host) return;
+  const inside = (p?: string) => !!p && (p === oldPath || p.startsWith(`${oldPath}/`));
+  if (inside(current.path) && !(await guardUnsaved())) return;
+  const name = basename(oldPath);
+  const start = oldPath.length - name.length;
+  const next = await askText(
+    kind === "file" ? "Rename or move file" : "Rename or move folder",
+    "Path in the folder",
+    oldPath,
+    {
+      action: "Rename",
+      select: [start, start + (kind === "file" ? stem(name).length : name.length)],
+      validate: (v) => {
+        const p = normalize(v.trim());
+        if (!p) return "Enter a path inside the folder";
+        if (p === oldPath) return null;
+        if (workspace.has(p) || workspace.hasFolder(p)) return "That name is taken";
+        if (kind === "folder" && p.startsWith(`${oldPath}/`))
+          return "A folder cannot move into itself";
+        return null;
+      },
+    },
+  );
+  const newPath = next ? normalize(next) : null;
+  if (!newPath || newPath === oldPath) return;
+  const moved = (p: string): string | null =>
+    kind === "file"
+      ? p === oldPath
+        ? newPath
+        : null
+      : p.startsWith(`${oldPath}/`)
+        ? `${newPath}${p.slice(oldPath.length)}`
+        : null;
+  const oldFiles = workspace.files;
+  const newFiles = oldFiles.map((f) => moved(f) ?? f);
+
+  const updates = new Map<string, { next: string; count: number }>();
+  for (const f of oldFiles.filter(isMarkdown)) {
+    const source = await host.read(f);
+    const changes = rewriteForMove(source, f, moved(f) ?? f, moved, oldFiles, newFiles);
+    if (changes.length)
+      updates.set(f, { next: applyTextChanges(source, changes), count: changes.length });
+  }
+  const elsewhere = [...updates].filter(([f]) => !moved(f));
+  if (elsewhere.length) {
+    const answer = await showDialog({
+      title: `Move ${name} to ${newPath}?`,
+      body: changeSummary(
+        "Links in these notes will be updated:",
+        elsewhere.map(([path, u]) => ({ path, count: u.count })),
+      ),
+      buttons: [
+        { label: "Move and update links", value: true, primary: true },
+        { label: "Cancel", value: false },
+      ],
+    });
+    if (!answer?.value) return;
+  }
+
+  const oldFolders = kind === "folder" ? workspace.folders.filter(inside) : [];
+  if (kind === "folder") {
+    await host.createFolder(newPath);
+    for (const f of oldFolders)
+      if (f !== oldPath) await host.createFolder(newPath + f.slice(oldPath.length));
+  }
+  for (const f of oldFiles) {
+    const to = moved(f);
+    if (!to) continue;
+    const update = updates.get(f);
+    await host.write(to, update ? update.next : await host.readBlob(f));
+  }
+  for (const [f, update] of elsewhere) await host.write(f, update.next);
+  for (const f of oldFiles) if (moved(f)) await host.remove(f);
+  // Folders go only once empty: anything the listing skips (hidden folders) stays where it was.
+  for (const f of oldFolders.sort((a, b) => b.length - a.length))
+    await host.remove(f, { onlyIfEmpty: true }).catch(() => {});
+  for (const f of oldFiles) {
+    const to = moved(f);
+    if (to) history.rename(f, to);
+  }
+
+  // The open document moved or had its links rewritten: show the file as it is on disk now.
+  if (current.path && (moved(current.path) || updates.has(current.path))) {
+    const path = moved(current.path) ?? current.path;
+    const content = await host.read(path);
+    const change = minimalChange(view.state.doc.toString(), content);
+    current = {
+      ...current,
+      path,
+      name: basename(path),
+      modified: (await host.stat(path))?.modified,
+    };
+    savedContent = content;
+    if (change) view.dispatch({ changes: change, annotations: Transaction.addToHistory.of(false) });
+    tree.setCurrent(path);
+    updateTitle();
+  }
+  await workspace.refresh();
+  await index.sync();
+}
+
+/** Delete a file or folder, saying which links will break. */
+async function deleteEntry(path: string, kind: "file" | "folder"): Promise<void> {
+  const host = workspace.host;
+  if (!host) return;
+  const targets =
+    kind === "file" ? [path] : workspace.files.filter((f) => f.startsWith(`${path}/`));
+  const broken = targets
+    .flatMap((t) => index.backlinks(t))
+    .filter((b) => !targets.includes(b.path));
+  const counts = new Map<string, number>();
+  for (const b of broken) counts.set(b.path, (counts.get(b.path) ?? 0) + 1);
+  const what = kind === "file" ? path : `${path} and the ${targets.length} files in it`;
+  const answer = await showDialog({
+    title: `Delete ${basename(path)}?`,
+    body: counts.size
+      ? changeSummary(
+          `This deletes ${what}. Links in these notes will no longer work:`,
+          [...counts].map(([p, count]) => ({ path: p, count })),
+        )
+      : `This deletes ${what}. It cannot be undone here.`,
+    buttons: [
+      { label: "Delete", value: true, primary: true },
+      { label: "Cancel", value: false },
+    ],
+  });
+  if (!answer?.value) return;
+  await host.remove(path);
+  for (const t of targets) history.rename(t, null);
+  if (current.path && targets.includes(current.path)) {
+    // Keep the text on screen as an unsaved document, so nothing is lost by accident.
+    current = { name: current.name, content: "", handle: null };
+    savedContent = "";
+    tree.setCurrent(null);
+    updateTitle();
+  }
+  await workspace.refresh();
+}
+
+function treeMenu(path: string, kind: "file" | "folder", at: { x: number; y: number }): void {
+  const run = (fn: () => Promise<unknown>) => () => void fn().catch(reportError);
+  showMenu(
+    [
+      ...(kind === "file"
+        ? [{ label: "Open", run: run(() => openPath(path)) }]
+        : [
+            { label: "New file here…", run: run(() => newFileIn(path)) },
+            { label: "New folder here…", run: run(() => newFolderIn(path)) },
+          ]),
+      { label: "Rename or move…", run: run(() => renameEntry(path, kind)) },
+      { label: "Delete…", danger: true, run: run(() => deleteEntry(path, kind)) },
+    ],
+    at,
+  );
 }
 
 /** Create a note a wiki link points at (the link check's fix), without opening it. */

@@ -30,8 +30,11 @@ export interface WorkspaceHost {
   write(path: string, content: string | Blob): Promise<void>;
   /** null if the file does not exist. */
   stat(path: string): Promise<FileStat | null>;
-  /** Delete a file or a folder (with its contents). */
-  remove(path: string): Promise<void>;
+  /**
+   * Delete a file or a folder with its contents. With `onlyIfEmpty`, a folder that still holds
+   * anything is left alone (and the call rejects).
+   */
+  remove(path: string, options?: { onlyIfEmpty?: boolean }): Promise<void>;
   createFolder(path: string): Promise<void>;
 }
 
@@ -41,7 +44,7 @@ export const SKIPPED_FOLDER = /^(?:\..*|node_modules|__pycache__)$/;
 export const MAX_FILES = 5000;
 
 export class WorkspaceError extends Error {
-  readonly code: "not-found" | "exists" | "outside";
+  readonly code: "not-found" | "exists" | "outside" | "not-empty";
   constructor(code: WorkspaceError["code"], message: string) {
     super(message);
     this.code = code;
@@ -107,8 +110,14 @@ export class MemoryHost implements WorkspaceHost {
     return { modified, size: typeof content === "string" ? content.length : content.size };
   }
 
-  async remove(path: string): Promise<void> {
+  async remove(path: string, options?: { onlyIfEmpty?: boolean }): Promise<void> {
     const clean = checkedPath(path);
+    const inside = (key: string) => key.startsWith(`${clean}/`);
+    if (
+      options?.onlyIfEmpty &&
+      ([...this.files.keys()].some(inside) || [...this.folders].some(inside))
+    )
+      throw new WorkspaceError("not-empty", `${clean} is not empty`);
     this.files.delete(clean);
     this.folders.delete(clean);
     for (const key of this.files.keys()) if (key.startsWith(`${clean}/`)) this.files.delete(key);
