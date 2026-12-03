@@ -124,5 +124,6 @@ pages/index.html        GitHub Pages landing page (branch previews)
 3. ~~Extended syntax: WikiLinks, `==highlight==`, definition lists, `:::` containers, `~sub~` / `^sup^`~~
 4. ~~Platform Compatibility Analyzer: an AST walk produces a per-platform report, with click-to-highlight and quick fixes~~
 5. ~~UX polish: outline/TOC, link IntelliSense, live link validation, slash commands, table assistant, image paste~~
-6. Desktop shell (Tauri)
+6. Workspace: open a folder in the browser (file tree, following links, relative images, path completion and link checks across files, backlinks, heading and file rename, `{#id}` heading ids), export to HTML and PDF, and an installable app (PWA)
 7. VS Code extension: Markdown Studio as a custom editor for `.md` files, with the preview, analyzer and editing features inside VS Code
+8. Desktop shell (Tauri)
