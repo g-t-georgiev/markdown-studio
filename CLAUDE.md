@@ -44,11 +44,12 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 3. ~~Extended syntax~~
 4. ~~Platform Compatibility Analyzer~~ (`src/compat/`; plan in `docs/compat-analyzer-plan.md`). `rules.ts` is the source of truth for the matrix; re-verify it against each platform's docs and bump `verifiedAt` when changing it.
 5. ~~UX polish~~ (plan and notes in `docs/ux-polish-plan.md`): outline/TOC, link IntelliSense, live link validation, slash commands, table assistant, image paste.
-6. **Desktop shell (Tauri)** (next): opening files from wiki/relative links; with folder access, also file path completion, relative link validation and relative images in the preview (step 5 stopped at what one browser document allows).
-7. **VS Code extension**: Markdown Studio as a custom editor (`CustomTextEditorProvider`) for `.md` files. The app runs in a webview and the VS Code document stays the source of truth; workspace file access replaces the browser file service. The compatibility analyzer and link checks could also report to the Problems panel.
+6. **Workspace** (next; plan in `docs/workspace-plan.md`): open a folder through the File System Access API (`showDirectoryPicker`), behind a `WorkspaceHost` interface that steps 7 and 8 implement too. File tree, following wiki/relative links, relative images, path completion and link checks across files, backlinks, heading and file rename, `{#id}` heading ids, HTML/PDF export, installable PWA with `.md` file handling. Single-file mode stays for Firefox and Safari.
+7. **VS Code extension**: Markdown Studio as a custom editor (`CustomTextEditorProvider`) for `.md` files. The app runs in a webview and the VS Code document stays the source of truth; `workspace.fs` implements `WorkspaceHost`. The compatibility analyzer and link checks could also report to the Problems panel.
+8. **Desktop shell (Tauri)**: a thin shell over the same app, with `plugin-fs` implementing `WorkspaceHost`. Built and tested on the user's personal PC (the work PC cannot install Rust or the C++ build tools); CI can build the installers.
 
 ## Gotchas
 
 - Single-tilde `~x~` means subscript without spaces and strikethrough with spaces (GitHub renders both as strikethrough). The analyzer should flag this.
 - Text/leaf directives (`:name`, `::name`) are restored to source text; only `:::` containers change meaning. `::: kind Title` is normalised to `:::kind[Title]` before parsing (line count preserved).
-- Relative links in the preview are intercepted (no navigation) until the desktop shell can open files.
+- Relative links in the preview are intercepted (no navigation) until the workspace (step 6) can open files.
