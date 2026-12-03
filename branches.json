@@ -1,13 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T11:22:09Z",
+  "generatedAt": "2026-12-03T11:24:08Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "d790baf9b20243f9986d3e6f92ec0c8f9a755029",
-      "date": "2026-12-03T13:21:55+02:00",
+      "sha": "ccaecd29a691c2379e4f112e6406a70e78ad266e",
+      "date": "2026-12-03T13:23:47+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "ci: fast-forward dev to main after every release",
+      "subject": "release: compatibility analyzer, CI and branch previews",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -18,12 +18,17 @@
     },
     {
       "name": "main",
-      "sha": "0a51f7419c69d63c503e0c6f4f211fdd36ae1d5d",
-      "date": "2026-12-03T10:05:50+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "chore: initial commit after scaffold",
+      "sha": "ccaecd29a691c2379e4f112e6406a70e78ad266e",
+      "date": "2026-12-03T13:23:47+02:00",
+      "author": "Georgi Toni Georgiev",
+      "subject": "release: compatibility analyzer, CI and branch previews",
       "path": "branch/main/",
-      "build": null
+      "build": {
+        "branch": "main",
+        "sha": "ccaecd29a691c2379e4f112e6406a70e78ad266e",
+        "run": "47095527088",
+        "builtAt": "2026-12-03T11:24:08Z"
+      }
     }
   ]
 }
