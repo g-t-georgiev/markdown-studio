@@ -1,0 +1,358 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`welcome document > matches the golden feature list 1`] = `
+[
+  {
+    "feature": "frontmatter-yaml",
+    "line": 1,
+    "text": "---
+title: Welcome to Markdown Studio
+tags: [markdown, editor]
+---",
+  },
+  {
+    "feature": "strikethrough",
+    "line": 8,
+    "text": "~~wrestle~~",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 10,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 10,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 10,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 10,
+    "text": "<kbd>",
+  },
+  {
+    "feature": "tasklist",
+    "line": 14,
+    "text": "- [x] Open this file in Preview mode",
+  },
+  {
+    "feature": "tasklist",
+    "line": 15,
+    "text": "- [ ] Click this checkbox: it updates the source",
+  },
+  {
+    "feature": "tasklist",
+    "line": 16,
+    "text": "- [ ] Double-click any paragraph to jump to it in the editor",
+  },
+  {
+    "feature": "tasklist",
+    "line": 17,
+    "text": "- [ ] Select a word in the editor and type \`*\`, \`\` \` \`\` or \`~\` to wrap it",
+  },
+  {
+    "feature": "tasklist",
+    "line": 18,
+    "text": "- [ ] Select text and paste a URL to make a link",
+  },
+  {
+    "feature": "table",
+    "line": 22,
+    "text": "| Action                |                     Shortcut                      |
+| :-------------------- | :-----------------------------------------------: |
+| Toggle Preview / Edit |          <kbd>Ctrl</kbd> + <kbd>E</kbd>           |
+| Split view            |          <kbd>Ctrl</kbd> + <kbd>\\\\</kbd>          |
+| Bold / Italic         |   <kbd>Ctrl</kbd> + <kbd>B</kbd> / <kbd>I</kbd>   |
+| Inline code           |          <kbd>Ctrl</kbd> + <kbd>\`</kbd>           |
+| Insert link           |          <kbd>Ctrl</kbd> + <kbd>K</kbd>           |
+| Strikethrough         | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> |
+| Open / Save           |   <kbd>Ctrl</kbd> + <kbd>O</kbd> / <kbd>S</kbd>   |",
+  },
+  {
+    "feature": "table-align",
+    "line": 22,
+    "text": "| Action                |                     Shortcut                      |
+| :-------------------- | :-----------------------------------------------: |",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 24,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 24,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 25,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 25,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 26,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 26,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 26,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 27,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 27,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 28,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 28,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 29,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 29,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 29,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 30,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 30,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 30,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 32,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 32,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "note",
+    "feature": "alert-github",
+    "line": 50,
+    "text": "> [!NOTE]
+> GitHub-style alerts: \`NOTE\`, \`TIP\`, \`IMPORTANT\`, \`WARNING\` and \`CAUTION\`.",
+  },
+  {
+    "detail": "tip",
+    "feature": "alert-github",
+    "line": 53,
+    "text": "> [!TIP]
+> Obsidian callouts work too, including custom titles and folding.",
+  },
+  {
+    "detail": "warning",
+    "feature": "callout-obsidian",
+    "line": 56,
+    "text": "> [!warning]- Click to expand (an Obsidian fold callout)
+> This one starts collapsed.",
+  },
+  {
+    "feature": "math-inline",
+    "line": 61,
+    "text": "$e^{i\\pi} + 1 = 0$",
+  },
+  {
+    "feature": "math-block",
+    "line": 63,
+    "text": "$$
+\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}
+$$",
+  },
+  {
+    "feature": "mermaid",
+    "line": 69,
+    "text": "\`\`\`mermaid
+flowchart LR
+  A[Write Markdown] --> B{Preview?}
+  B -- yes --> C[Rendered view]
+  B -- no --> D[Editor]
+  C <--> D
+\`\`\`",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 77,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "rocket",
+    "feature": "emoji-shortcode",
+    "line": 86,
+    "text": ":rocket:",
+  },
+  {
+    "detail": "sparkles",
+    "feature": "emoji-shortcode",
+    "line": 86,
+    "text": ":sparkles:",
+  },
+  {
+    "feature": "footnote",
+    "line": 86,
+    "text": "[^1]",
+  },
+  {
+    "detail": "details",
+    "feature": "html-tag:details",
+    "line": 88,
+    "text": "<details>",
+  },
+  {
+    "detail": "summary",
+    "feature": "html-tag:summary",
+    "line": 89,
+    "text": "<summary>",
+  },
+  {
+    "detail": "mark",
+    "feature": "html-tag:mark",
+    "line": 91,
+    "text": "<mark>",
+  },
+  {
+    "detail": "sub",
+    "feature": "html-tag:sub",
+    "line": 91,
+    "text": "<sub>",
+  },
+  {
+    "detail": "sup",
+    "feature": "html-tag:sup",
+    "line": 91,
+    "text": "<sup>",
+  },
+  {
+    "feature": "highlight",
+    "line": 99,
+    "text": "==highlighted text==",
+  },
+  {
+    "feature": "subscript",
+    "line": 99,
+    "text": "~2~",
+  },
+  {
+    "feature": "superscript",
+    "line": 99,
+    "text": "^2^",
+  },
+  {
+    "feature": "wikilink",
+    "line": 99,
+    "text": "[[Wiki Links]]",
+  },
+  {
+    "feature": "wikilink",
+    "line": 99,
+    "text": "[[Another Note|aliased links]]",
+  },
+  {
+    "feature": "wikilink",
+    "line": 99,
+    "text": "[[#Math|links to headings]]",
+  },
+  {
+    "feature": "deflist",
+    "line": 101,
+    "text": "Markdown Studio
+: A focused Markdown editor and previewer.
+: Definition lists come from Pandoc and PHP Markdown Extra.
+
+::: tip Containers",
+  },
+  {
+    "detail": "tip",
+    "feature": "container",
+    "line": 105,
+    "text": "::: tip Containers
+VuePress- and VitePress-style \`:::\` containers render like alerts.
+:::",
+  },
+  {
+    "detail": "details",
+    "feature": "container",
+    "line": 109,
+    "text": "::: details Click to reveal
+\`::: details\` blocks turn into collapsible sections.
+:::",
+  },
+  {
+    "feature": "footnote",
+    "line": 117,
+    "text": "[^1]: Like this one. Click the arrow to jump back.",
+  },
+]
+`;
