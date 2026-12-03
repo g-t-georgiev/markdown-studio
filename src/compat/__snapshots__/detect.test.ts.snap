@@ -350,8 +350,62 @@ VuePress- and VitePress-style \`:::\` containers render like alerts.
 :::",
   },
   {
-    "feature": "footnote",
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
     "line": 117,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 117,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 117,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 120,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 120,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 120,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 120,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 121,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 121,
+    "text": "<kbd>",
+  },
+  {
+    "feature": "footnote",
+    "line": 123,
     "text": "[^1]: Like this one. Click the arrow to jump back.",
   },
 ]

@@ -112,6 +112,12 @@ VuePress- and VitePress-style `:::` containers render like alerts.
 
 ---
 
-Coming next: the **platform compatibility analyzer**, which shows exactly where each of these renders.
+## Will it render elsewhere?
+
+The badge next to the mode toggle (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd>) shows how many of eight platforms (CommonMark, GFM, GitHub, GitLab, VS Code, Obsidian, Pandoc, VitePress) render this document fully. Tick the platforms you publish to and the badge colour follows them.
+
+- Expand a platform to see what breaks and why
+- **Show** highlights every occurrence in the editor; <kbd>F8</kbd> and <kbd>Shift</kbd> + <kbd>F8</kbd> move between them, <kbd>Esc</kbd> clears
+- **Fix** rewrites it portably, for example `==x==` into `<mark>x</mark>` or `[[Page]]` into `[Page](Page.md)`; <kbd>Ctrl</kbd> + <kbd>.</kbd> fixes the syntax under the cursor
 
 [^1]: Like this one. Click the arrow to jump back.

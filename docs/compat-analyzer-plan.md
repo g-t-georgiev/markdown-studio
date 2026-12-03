@@ -170,3 +170,13 @@ Reuse the slug function from `remarkInline.ts` (`slugify`) for anchors. Every fi
 5. Editor highlight decorations and hit navigation.
 6. Quick fixes and tests.
 7. README and welcome doc section; update the roadmap in `CLAUDE.md`.
+
+## 9. Implementation notes (shipped)
+
+Where the implementation differs from the plan above:
+
+- **Parse once.** Parsing is ~95% of the cost (≈1.4 s of a 10k-line document; detection plus evaluation is ≈20 ms). Rather than a Worker that would parse a second time, `renderDocument()` returns the preview's mdast and the analyzer reuses it in an idle callback. The perf test asserts the analyzer's own cost stays under 50 ms.
+- **Rules can depend on the hit.** Raw HTML is judged per tag (GitHub/GitLab sanitizer allowlist, GFM tagfilter, VS Code CSP) and VitePress containers per kind, so a rule may be a function of the hit's `detail`.
+- **Matrix corrections** after checking current docs: VitePress renders GitHub alerts and task lists; VS Code's built-in preview shows task lists, footnotes and emoji shortcodes literally and alerts as plain blockquotes; markdown-it based renderers (VS Code, VitePress) need `~~` for strikethrough; GitLab documents single-tilde strikethrough; Pandoc's `emoji` and `mark` extensions are off by default. Content that survives in degraded form (Mermaid as a code block, callouts as blockquotes) is `partial`.
+- **Still unverified:** GitLab rendering of GitHub-style alerts in issues and merge requests. It ships flagged `unverified` and the UI says so.
+- **Fixes** run in passes (re-detecting between them), so nested features are fixed too, and reach the editor as one minimal change (one undo step). A per-hit fix is bound to `Ctrl+.`.
