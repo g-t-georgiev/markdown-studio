@@ -10,11 +10,13 @@ import { canFix, fixHit, fixSource, minimalChange } from "./compat/fixes.ts";
 import { compatHighlight, showHits } from "./compat/highlight.ts";
 import { CompatPanel } from "./compat/ui.ts";
 import { createEditor, setDoc } from "./editor/setup.ts";
+import { imageFiles, imagePaste, insertImages, type ImageHost } from "./editor/imagePaste.ts";
 import { slashCompletionSource } from "./editor/slash.ts";
 import { tableAssist } from "./editor/tableAssist.ts";
 import {
   openFile,
   readDroppedFile,
+  saveImageNextTo,
   saveAs,
   saveToHandle,
   type OpenedFile,
@@ -121,6 +123,15 @@ const preview = new Preview({
     view.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
     view.focus();
   },
+  resolveImage(src) {
+    let path = src;
+    try {
+      path = decodeURIComponent(src);
+    } catch {
+      /* keep as written */
+    }
+    return sessionImages.get(src) ?? sessionImages.get(path);
+  },
   onRendered(doc, source) {
     latest = doc;
     links = collectLinks(doc.tree, doc.headings);
@@ -136,6 +147,19 @@ let latest: RenderedMarkdown | null = null;
 let links: LinkModel = EMPTY_MODEL;
 
 let renderTimer = 0;
+
+/** Images saved beside the document this session, by path: the browser cannot read that folder. */
+const sessionImages = new Map<string, string>();
+
+const imageHost: ImageHost = {
+  save: (image, name) => saveImageNextTo(current.handle, image, name),
+  remember(path, image) {
+    const old = sessionImages.get(path);
+    if (old) URL.revokeObjectURL(old);
+    sessionImages.set(path, URL.createObjectURL(image));
+  },
+  onError: (err) => reportError(err),
+};
 function scheduleRender(): void {
   clearTimeout(renderTimer);
   renderTimer = window.setTimeout(renderNow, RENDER_DEBOUNCE_MS);
@@ -159,6 +183,7 @@ const view: EditorView = createEditor({
     compatHighlight,
     linkLint,
     tableAssist,
+    imagePaste(imageHost),
     markdownLanguage.data.of({ autocomplete: linkCompletionSource(() => links) }),
     markdownLanguage.data.of({ autocomplete: slashCompletionSource(() => insertToc()) }),
     EditorView.updateListener.of((u) => {
@@ -504,6 +529,15 @@ window.addEventListener("dragover", (e) => {
 window.addEventListener("drop", (e) => {
   dragDepth = 0;
   dropOverlay.hidden = true;
+  if (e.defaultPrevented) return; // the editor took it (an image dropped onto the text)
+  const images = imageFiles(e.dataTransfer?.files);
+  if (images.length) {
+    // Images go into the document at the cursor; only Markdown files replace it.
+    e.preventDefault();
+    if (mode === "preview") setMode("edit");
+    void insertImages(view, images, imageHost);
+    return;
+  }
   const item = [...(e.dataTransfer?.items ?? [])].find((i) => i.kind === "file");
   if (!item) return;
   e.preventDefault();

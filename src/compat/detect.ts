@@ -7,6 +7,8 @@ import type { FeatureHit, FeatureId } from "./features.ts";
 const HTML_TAG = /<([a-zA-Z][a-zA-Z0-9-]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
 const STYLE_ATTR = /(?:^|\s)style\s*=/i;
 const CLASS_ATTR = /(?:^|\s)class\s*=/i;
+const DATA_SRC = /(?:^|\s)src\s*=\s*["']?data:/i;
+const DATA_URL = /^data:/i;
 
 const SYNTAX_FEATURES = new Set<string>([
   "highlight",
@@ -41,6 +43,7 @@ function htmlHits(
     push(`html-tag:${tag}`, range, tag);
     if (STYLE_ATTR.test(m[2])) push("html-attr:style", range, tag);
     if (CLASS_ATTR.test(m[2])) push("html-attr:class", range, tag);
+    if (tag === "img" && DATA_SRC.test(m[2])) push("image-data-uri", range, tag);
   }
 }
 
@@ -106,6 +109,10 @@ export function detectInTree(
           push("autolink-literal", range(), (node as Link).url);
         break;
       }
+      case "image":
+      case "definition":
+        if (DATA_URL.test(node.url)) push("image-data-uri", range());
+        break;
       case "footnoteReference":
       case "footnoteDefinition":
         push("footnote", range());

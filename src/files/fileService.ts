@@ -98,3 +98,31 @@ export async function saveAs(suggestedName: string, content: string): Promise<Op
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return { name: suggestedName, content, handle: null };
 }
+
+/**
+ * Save an image beside the document: the save dialog opens in the document's folder.
+ * Returns the chosen file name, null if the user cancelled, or undefined when the browser
+ * cannot save files or the document has never been saved (so there is no folder).
+ */
+export async function saveImageNextTo(
+  documentHandle: FileSystemFileHandle | null,
+  image: Blob,
+  suggestedName: string,
+): Promise<string | null | undefined> {
+  if (!w.showSaveFilePicker || !documentHandle) return undefined;
+  const extension = suggestedName.slice(suggestedName.lastIndexOf("."));
+  try {
+    const handle = await w.showSaveFilePicker({
+      suggestedName,
+      startIn: documentHandle,
+      types: [{ description: "Image", accept: { [image.type || "image/png"]: [extension] } }],
+    });
+    const writable = await handle.createWritable();
+    await writable.write(image);
+    await writable.close();
+    return handle.name;
+  } catch (err) {
+    if (isAbort(err)) return null;
+    throw err;
+  }
+}
