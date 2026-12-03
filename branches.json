@@ -1,13 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T12:20:55Z",
+  "generatedAt": "2026-12-03T12:23:54Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "3daf343bb21059e74950ca669375b9a77f44d2da",
-      "date": "2026-12-03T14:20:16+02:00",
+      "sha": "d382591a8ee798f299f244d6feb3ad3dbdbdedd2",
+      "date": "2026-12-03T14:23:40+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(editor): paste and drop images",
+      "subject": "release: v0.5.0 – UX polish (outline, link IntelliSense, slash commands, tables, images)",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -18,16 +18,16 @@
     },
     {
       "name": "main",
-      "sha": "ccaecd29a691c2379e4f112e6406a70e78ad266e",
-      "date": "2026-12-03T13:23:47+02:00",
+      "sha": "d382591a8ee798f299f244d6feb3ad3dbdbdedd2",
+      "date": "2026-12-03T14:23:40+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: compatibility analyzer, CI and branch previews",
+      "subject": "release: v0.5.0 – UX polish (outline, link IntelliSense, slash commands, tables, images)",
       "path": "branch/main/",
       "build": {
         "branch": "main",
-        "sha": "ccaecd29a691c2379e4f112e6406a70e78ad266e",
-        "run": "47095527088",
-        "builtAt": "2026-12-03T11:24:08Z"
+        "sha": "d382591a8ee798f299f244d6feb3ad3dbdbdedd2",
+        "run": "47105177671",
+        "builtAt": "2026-12-03T12:23:54Z"
       }
     }
   ]
