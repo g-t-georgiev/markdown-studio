@@ -29,12 +29,17 @@ Use the floating toggle in the top-right corner, or press <kbd>Ctrl</kbd> + <kbd
 | Strikethrough         | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> |
 | Open / Save           |   <kbd>Ctrl</kbd> + <kbd>O</kbd> / <kbd>S</kbd>   |
 | Outline and TOC       | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd> |
+| Files panel           | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> |
+| Rename heading        |                   <kbd>F2</kbd>                   |
+| Print or save as PDF  |          <kbd>Ctrl</kbd> + <kbd>P</kbd>           |
 
 Lists, task lists and blockquotes continue automatically when you press <kbd>Enter</kbd>. Press <kbd>Enter</kbd> on an empty item to end the list.
 
 Type <kbd>/</kbd> at the start of a line for a menu of blocks (tables, alerts, diagrams, a table of contents…); <kbd>Tab</kbd> moves between the placeholders. Inside a table, <kbd>Tab</kbd> moves between cells and <kbd>Enter</kbd> adds a row, and the pipes line up as you go. Paste or drop an image to add it.
 
 Links complete as you type: `](#` suggests this document's headings, `[[` its wiki pages, `[^` its footnotes, and `:` plus two letters an emoji. Broken anchors, references and footnotes are underlined as you type: hover for a fix, or press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> for the list.
+
+In Chrome and Edge, **Open Folder** (or drop a folder on the window) works on a whole folder of notes: a file tree, links that open other files, completion and link checks across files, backlinks, and renames that update every link. Install the app from the address bar to open `.md` files from your file manager, even offline.
 
 ## Code
 

@@ -130,3 +130,16 @@ External URLs are still not fetched. Without a folder the step 5 behaviour is un
 - Unit tests for every pure part: path resolution, wiki link resolution, the index, completion contexts, each new check and its fix, `{#id}` parsing, link rewriting for renames, the export HTML.
 - An in-memory `WorkspaceHost` for tests, so nothing needs a real folder.
 - Each PR is checked by hand in Chrome against a test folder before it is pushed. The PWA is checked by installing it from the `dev` preview.
+
+## Implementation notes (shipped)
+
+What changed from the plan while building it:
+
+- **The host interface grew.** `list()` returns `{ files, folders, truncated }` (the tree shows empty folders, and the 5,000-file cap is reported), and the host gained `remove(path, { onlyIfEmpty })` and `createFolder(path)` for the tree's new file, new folder, rename, move and delete. `MemoryHost` implements all of it for tests.
+- **The index worker needs a shim.** The parse half of the pipeline moved to `src/preview/parse.ts`, which stays DOM-free because KaTeX creates a `DOMParser` when it loads. Vite pre-bundles micromark's browser build of `decode-named-character-reference`, which uses `document`; `workerShim.ts` provides a minimal one backed by `character-entities`.
+- **Backlinks are not grouped by heading.** Each backlink shows the heading it links to as a badge, which reads better in a narrow panel.
+- **Moving a folder copies, then cleans up.** There is no rename in the File System Access API. The listed files are copied (with their links rewritten) and the old folders are removed only once empty, so files the listing skips (`.git`, hidden folders) are never lost. Delete removes a folder with everything in it, after a confirmation that lists the links that would break.
+- **Export uses MathML for math.** Inlining KaTeX's fonts would add about 300 KB to every file; the MathML KaTeX already emits renders natively in current browsers. Only the CSS rules that match the exported content are kept, and the colour scheme is pinned to the one on screen.
+- **Printing goes through a hidden frame.** Ctrl+P prints a light export, so a dark theme never reaches paper. Mermaid diagrams keep the colours they were rendered in.
+- **The service worker comes from a small build plugin** (in `vite.config.ts`) using Rolldown's bundle information rather than Vite's manifest file: it precaches the page, the entry chunk with its static imports, CSS and the public files, and caches lazy chunks (Shiki grammars, Mermaid) on first use. A new version waits until the old tabs close. `@types/node` is a dev dependency for the config only.
+- **Deferred:** "Fix all for …" before export, and a message in Firefox and Safari explaining why Open Folder is missing (the command is hidden there).

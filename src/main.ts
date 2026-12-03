@@ -1397,24 +1397,28 @@ async function openRecent(entry: RecentEntry): Promise<void> {
       );
       return;
     }
-    if (!(await guardUnsaved())) return;
-    const handle = entry.handle as FileSystemFileHandle;
-    const file = await handle.getFile();
-    loadFile(
-      await adopt({
-        name: file.name,
-        content: await file.text(),
-        handle,
-        modified: file.lastModified,
-      }),
-    );
-    void addRecent({ kind: "file", name: file.name, handle });
+    await openFileHandle(entry.handle as FileSystemFileHandle);
   } catch (err) {
     if (err instanceof DOMException && err.name === "NotFoundError") {
       await removeRecent(entry);
       reportError(new Error(`${entry.name} no longer exists`));
     } else throw err;
   }
+}
+
+/** Open a file the browser handed over (recent list, the system's "Open with"). */
+async function openFileHandle(handle: FileSystemFileHandle): Promise<void> {
+  if (!(await guardUnsaved())) return;
+  const file = await handle.getFile();
+  loadFile(
+    await adopt({
+      name: file.name,
+      content: await file.text(),
+      handle,
+      modified: file.lastModified,
+    }),
+  );
+  void addRecent({ kind: "file", name: file.name, handle });
 }
 
 let recentEntries: RecentEntry[] = [];
@@ -1610,7 +1614,32 @@ async function restoreFolder(): Promise<void> {
     tree.setPending(folder.name);
   }
 }
-void restoreFolder().catch((err) => console.warn("Could not reopen the folder", err));
+const restoring = restoreFolder().catch((err) => console.warn("Could not reopen the folder", err));
+
+// ── Installed app ────────────────────────────────────────────
+
+interface LaunchParams {
+  files: readonly FileSystemHandle[];
+}
+interface LaunchQueue {
+  setConsumer(consumer: (params: LaunchParams) => void): void;
+}
+
+/** A .md file opened from the system (the installed app is registered for Markdown files). */
+(window as { launchQueue?: LaunchQueue }).launchQueue?.setConsumer((params) => {
+  const handle = params.files.find((f): f is FileSystemFileHandle => f.kind === "file");
+  if (!handle) return;
+  // After the folder is back, so a file inside it opens as part of the folder.
+  void restoring.then(() => openFileHandle(handle)).catch(reportError);
+});
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register(`${import.meta.env.BASE_URL}sw.js`)
+      .catch((err) => console.warn("No offline support", err));
+  });
+}
 
 if (import.meta.env.DEV) {
   // Lets browser tests open a folder (e.g. an origin-private one) without a picker.
