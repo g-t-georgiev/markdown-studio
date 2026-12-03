@@ -51,6 +51,7 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 - **Backlinks**: the side panel's Links tab lists every note that links to the open one (Markdown or wiki links, with the line and the linked heading); click one to open it at the link. **Unlinked mentions** finds the note's name in other notes as plain text, and **Link** turns a mention into a wiki link
 - **Renaming**: F2 on a heading renames it and updates every link to it, in the document and across the folder (after showing which notes change). Right-click a file or folder in the tree (or Shift+F10) to rename or move it, which updates links to it and its own relative links, or to delete it, which lists the links that would break
 - **Export**: **Export HTML** saves one self-contained page (only the CSS it uses, images embedded, math as MathML so no fonts are needed, code colours and diagrams included, no scripts) in the colour scheme on screen. **Print or save as PDF** (Ctrl+P) prints a light version of the same page; **Copy as HTML** puts it on the clipboard for email and documents
+- **Installable app** (Chrome and Edge): install Markdown Studio from the address bar to get its own window, open `.md` files from the file manager with it, and use it offline
 - **Rendering**: CommonMark + GFM (tables, task lists, strikethrough, autolinks, footnotes), YAML/TOML frontmatter, and sanitized raw HTML
 - **GitHub alerts** (`> [!NOTE]` and the other four kinds) plus **Obsidian callouts** (custom titles, `[!type]-` / `[!type]+` folding, 25+ type aliases)
 - **Math**: inline `$…$` and display `$$…$$` via KaTeX
@@ -138,6 +139,7 @@ src/
   ui/contextMenu.ts     small floating menu (the tree's right-click menu)
   export/html.ts        HTML export, printing and Copy as HTML
   export/css.ts         picks the CSS rules an export needs (pure)
+  pwa/serviceWorker.ts  the service worker source, generated at build time (plugin in vite.config.ts)
   preview/parse.ts      the DOM-free parse half of the pipeline (also used by the worker)
   workspace/images.ts   object URLs for the folder's images, for the preview
   outline/toc.ts        table of contents generation and update
@@ -156,6 +158,6 @@ pages/index.html        GitHub Pages landing page (branch previews)
 3. ~~Extended syntax: WikiLinks, `==highlight==`, definition lists, `:::` containers, `~sub~` / `^sup^`~~
 4. ~~Platform Compatibility Analyzer: an AST walk produces a per-platform report, with click-to-highlight and quick fixes~~
 5. ~~UX polish: outline/TOC, link IntelliSense, live link validation, slash commands, table assistant, image paste~~
-6. Workspace: open a folder in the browser (file tree, following links, relative images, path completion and link checks across files, backlinks, heading and file rename, `{#id}` heading ids), export to HTML and PDF, and an installable app (PWA)
+6. ~~Workspace: open a folder in the browser (file tree, following links, relative images, path completion and link checks across files, backlinks, heading and file rename, `{#id}` heading ids), export to HTML and PDF, and an installable app (PWA)~~
 7. VS Code extension: Markdown Studio as a custom editor for `.md` files, with the preview, analyzer and editing features inside VS Code
 8. Desktop shell (Tauri)
