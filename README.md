@@ -125,3 +125,4 @@ pages/index.html        GitHub Pages landing page (branch previews)
 4. ~~Platform Compatibility Analyzer: an AST walk produces a per-platform report, with click-to-highlight and quick fixes~~
 5. ~~UX polish: outline/TOC, link IntelliSense, live link validation, slash commands, table assistant, image paste~~
 6. Desktop shell (Tauri)
+7. VS Code extension: Markdown Studio as a custom editor for `.md` files, with the preview, analyzer and editing features inside VS Code

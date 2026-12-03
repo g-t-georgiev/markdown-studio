@@ -45,6 +45,7 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 4. ~~Platform Compatibility Analyzer~~ (`src/compat/`; plan in `docs/compat-analyzer-plan.md`). `rules.ts` is the source of truth for the matrix; re-verify it against each platform's docs and bump `verifiedAt` when changing it.
 5. ~~UX polish~~ (plan and notes in `docs/ux-polish-plan.md`): outline/TOC, link IntelliSense, live link validation, slash commands, table assistant, image paste.
 6. **Desktop shell (Tauri)** (next): opening files from wiki/relative links; with folder access, also file path completion, relative link validation and relative images in the preview (step 5 stopped at what one browser document allows).
+7. **VS Code extension**: Markdown Studio as a custom editor (`CustomTextEditorProvider`) for `.md` files. The app runs in a webview and the VS Code document stays the source of truth; workspace file access replaces the browser file service. The compatibility analyzer and link checks could also report to the Problems panel.
 
 ## Gotchas
 
