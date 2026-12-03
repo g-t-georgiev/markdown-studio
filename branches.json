@@ -1,13 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T15:17:46Z",
+  "generatedAt": "2026-12-03T15:19:30Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "0a19105cdbd7e872b1d3a8d4499f68f1cd8159b5",
-      "date": "2026-12-03T17:17:13+02:00",
+      "sha": "679d4f25fc3ac3bbd2f0ca7c1ad9e5bc574192ef",
+      "date": "2026-12-03T17:19:00+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(pwa): make the app installable and usable offline",
+      "subject": "release: v0.6.0 workspace",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -18,16 +18,16 @@
     },
     {
       "name": "main",
-      "sha": "d382591a8ee798f299f244d6feb3ad3dbdbdedd2",
-      "date": "2026-12-03T14:23:40+02:00",
+      "sha": "679d4f25fc3ac3bbd2f0ca7c1ad9e5bc574192ef",
+      "date": "2026-12-03T17:19:00+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: v0.5.0 – UX polish (outline, link IntelliSense, slash commands, tables, images)",
+      "subject": "release: v0.6.0 workspace",
       "path": "branch/main/",
       "build": {
         "branch": "main",
-        "sha": "d382591a8ee798f299f244d6feb3ad3dbdbdedd2",
-        "run": "47105177671",
-        "builtAt": "2026-12-03T12:23:54Z"
+        "sha": "679d4f25fc3ac3bbd2f0ca7c1ad9e5bc574192ef",
+        "run": "47137080803",
+        "builtAt": "2026-12-03T15:19:30Z"
       }
     }
   ]
