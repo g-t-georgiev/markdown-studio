@@ -11,10 +11,12 @@ metadata:
 # Conventional Branch
 
 ## 1. Check Existing Branch Conventions
+
 1. Run `git branch -a` to see whether the repository prefers short (`feat/`, `fix/`) or long (`feature/`, `bugfix/`) prefixes.
 2. Check `AGENTS.md` (or `CLAUDE.md`) for project-specific branch or ticket rules.
 
 ## 2. Format Rules
+
 Use `<type>/<description>`:
 
 - **Types:** `feat/` (or `feature/`), `fix/` (or `bugfix/`), `hotfix/`, `release/`, `chore/`.
@@ -25,5 +27,6 @@ Use `<type>/<description>`:
   - Optional ticket ID prefix in description: `feat/123-user-profile` or `fix/auth-45-token-refresh`.
 
 ## 3. Execution
+
 - Verify working tree status (`git status --short`) before switching branches.
 - Create the branch with `git switch -c <type>/<description>`.

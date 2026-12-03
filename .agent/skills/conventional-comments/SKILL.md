@@ -11,7 +11,9 @@ metadata:
 # Conventional Comments
 
 ## 1. Comment Structure
+
 Format every review comment as:
+
 ```text
 <label> [decorations]: <subject>
 
@@ -19,6 +21,7 @@ Format every review comment as:
 ```
 
 ## 2. Standard Labels
+
 - `praise`: Positive feedback on well-crafted code.
 - `nitpick`: Minor, subjective, or stylistic remark (non-blocking by nature).
 - `suggestion`: Actionable proposal for a better approach.
@@ -28,13 +31,16 @@ Format every review comment as:
 - `chore`: Small housekeeping task (e.g., missing test, typo in docs).
 
 ## 3. Decorations
+
 Optional parenthetical tags placed between `<label>` and `:`:
+
 - `(blocking)`: Must be fixed before merging.
 - `(non-blocking)`: Optional; author may merge without addressing.
 - `(if-minor)`: Fix only if effort is minimal.
 - Context tags: `(security)`, `(performance)`, `(ux)`, `(testing)`.
 
 ## 4. Output Guidelines
+
 - Lead with a clear, actionable `<subject>` in one sentence.
-- Use the `[discussion]` body to explain *why* the change matters and provide a concrete code snippet when suggesting a fix.
+- Use the `[discussion]` body to explain _why_ the change matters and provide a concrete code snippet when suggesting a fix.
 - Prioritize `issue (blocking)` items first, followed by `suggestion`, `question`, `nitpick`, and `praise`.
