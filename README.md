@@ -56,6 +56,7 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 - **Outline**: a filterable list of headings that follows the section you are in; click to jump. **Insert TOC** writes a linked table of contents (plain Markdown, so it renders everywhere) and refreshes it when run again
 - **Link IntelliSense**: completion for heading anchors after `](#`, link targets already used in the document after `](`, reference labels after `][`, footnotes after `[^`, wiki pages and headings after `[[`, and emoji after `:` plus two letters
 - **Live link validation**: anchors that match no heading, references and footnotes without a definition, unused definitions, empty targets and duplicate headings are underlined as you type, with fixes such as "Change to #closest-heading" or "Add a definition"
+- **Slash commands**: type `/` at the start of a line (or after a space) for headings, lists, code, tables, alerts, details, math, Mermaid, dividers, a table of contents, front matter, links, images, footnotes and today's date; Tab moves between the placeholders
 - Light and dark themes that follow the system setting
 
 ### Shortcuts
@@ -80,6 +81,7 @@ src/
   main.ts               app shell, modes, file commands, shortcuts
   editor/setup.ts       CodeMirror 6 configuration and theme
   editor/formatting.ts  wrap-on-type, formatting keymap, smart paste
+  editor/slash.ts       the / menu: snippets and commands
   editor/syntaxExtensions.ts  Lezer parsers so the editor highlights extended syntax
   preview/pipeline.ts   unified pipeline + sanitize schema + source-line mapping
   preview/remarkAlerts.ts GitHub alerts + Obsidian callouts
@@ -114,5 +116,5 @@ pages/index.html        GitHub Pages landing page (branch previews)
 2. ~~Rich syntax: GitHub alerts, footnotes, KaTeX math, Mermaid, emoji, Shiki highlighting~~
 3. ~~Extended syntax: WikiLinks, `==highlight==`, definition lists, `:::` containers, `~sub~` / `^sup^`~~
 4. ~~Platform Compatibility Analyzer: an AST walk produces a per-platform report, with click-to-highlight and quick fixes~~
-5. UX polish (in progress, plan in `docs/ux-polish-plan.md`): ~~outline/TOC~~, ~~link IntelliSense~~, ~~live link validation~~, slash commands, table assistant, image paste
+5. UX polish (in progress, plan in `docs/ux-polish-plan.md`): ~~outline/TOC~~, ~~link IntelliSense~~, ~~live link validation~~, ~~slash commands~~, table assistant, image paste
 6. Desktop shell (Tauri)

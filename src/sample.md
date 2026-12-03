@@ -32,6 +32,8 @@ Use the floating toggle in the top-right corner, or press <kbd>Ctrl</kbd> + <kbd
 
 Lists, task lists and blockquotes continue automatically when you press <kbd>Enter</kbd>. Press <kbd>Enter</kbd> on an empty item to end the list.
 
+Type <kbd>/</kbd> at the start of a line for a menu of blocks (tables, alerts, diagrams, a table of contents…); <kbd>Tab</kbd> moves between the placeholders.
+
 Links complete as you type: `](#` suggests this document's headings, `[[` its wiki pages, `[^` its footnotes, and `:` plus two letters an emoji. Broken anchors, references and footnotes are underlined as you type: hover for a fix, or press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> for the list.
 
 ## Code
