@@ -12,11 +12,16 @@ A standalone Markdown editor and previewer with VS Code-grade editing, the riche
 | Editor                    | CodeMirror 6 (`@codemirror/lang-markdown` + nested code-block languages)                                                                                               |
 | Rendering                 | unified: remark-parse → frontmatter → gfm → math → gemoji → alerts → remark-rehype → rehype-raw → slug → sanitize → KaTeX; Shiki and Mermaid run lazily in the preview |
 
-## Branching
+## Branching and conventions
 
-- `main`: production/release branch
-- `dev`: integration branch; every feature or fix branches off `dev` and merges back into it
-- `feature/*`, `fix/*`, `polish/*`: short-lived work branches
+- `main`: production/release branch; `dev`: integration branch
+- Work happens on short-lived branches from `dev`, named per [Conventional Branch](https://conventional-branch.github.io) (`feature/…`, `fix/…`, `hotfix/…`, `release/…`, `chore/…`), merged back into `dev` through a pull request
+- `dev` is released to `main` through a pull request
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org); review comments follow [Conventional Comments](https://conventionalcomments.org)
+
+## CI and previews
+
+Every push and pull request runs format, lint, type-check, tests and a build. Every branch is also built to GitHub Pages; the landing page lists the active branches with their latest commit and links to each build.
 
 ## Getting started
 
@@ -26,6 +31,7 @@ Requires [Bun](https://bun.sh) (`powershell -c "irm bun.sh/install.ps1 | iex"` o
 bun install
 bun run dev      # vp dev   → http://localhost:5173
 bun run check    # vp check → format + lint + type-check
+bun run test     # vp test   → Vitest in watch mode (bunx vp test run for a single run)
 bun run build    # tsc && vp build
 ```
 

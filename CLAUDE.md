@@ -5,14 +5,22 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 ## Stack and commands
 
 - **Vite+** (`vp`): dev server, Rolldown build, Oxlint, Oxfmt, Vitest. **Bun** is the package manager and runtime. TypeScript is strict with `erasableSyntaxOnly`, so no parameter properties and no enums.
-- `bun install`, `bun run dev`, `bun run check` (format + lint + type-check; must pass before committing), `bun run build`.
+- `bun install`, `bun run dev`, `bun run check` (format + lint + type-check; must pass before committing), `bunx vp test run` (Vitest, once; `bun run test` watches), `bun run build`.
 - Imports must come from `vite-plus` (enforced by lint), e.g. `import { defineConfig } from "vite-plus"`. Tests use `vite-plus/test`.
 
-## Branching
+## Branching, commits and reviews
 
-- `main`: production/release.
-- `dev`: integration. Every `feature/*`, `fix/*` or `polish/*` branch starts from `dev` and merges back with `--no-ff`.
-- Commit messages: imperative summary line, then a short bullet body.
+- `main`: production/release. `dev`: integration (on the remote). Both change only through pull requests.
+- Flow: branch from `dev` → open a PR into `dev` → merge (merge commit) → delete the branch. When `dev` is ready, a PR from `dev` into `main` releases it.
+- Branch names follow [Conventional Branch](https://conventional-branch.github.io): `feature/`, `fix/` (or `bugfix/`), `hotfix/`, `release/`, `chore/`, then a short lowercase-hyphenated description (`feature/compat-analyzer`, `fix/scroll-sync-jump`). No `polish/`: use `feature/` or `chore/`.
+- Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org): `type(scope): description` (imperative, lowercase, no period, ≤ 72 chars), then a short bullet body. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Scopes in use: `preview`, `editor`, `syntax`, `compat`, `ui`, `sync`, `files`, `pages`, `ci`, `skills`.
+- Review comments follow [Conventional Comments](https://conventionalcomments.org) (`issue (blocking): …`, `suggestion (non-blocking): …`).
+- Project skills in `.claude/skills` (`conventional-branch`, `conventional-commits`, `conventional-comments`) spell these out.
+
+## CI and branch previews
+
+- `.github/workflows/ci.yml`: check, test and build on every push and PR.
+- `.github/workflows/pages.yml`: builds each pushed branch with a relative base into the `gh-pages` branch at `branch/<name with / as ->/`, prunes deleted branches, and writes `branches.json`. The landing page source is `pages/index.html`. A branch only deploys once it contains the workflow.
 
 ## Architecture
 
