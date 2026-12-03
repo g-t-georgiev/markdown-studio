@@ -133,9 +133,11 @@ export const remarkPlugins: PluggableList = [
   remarkInlineExtensions,
 ];
 
-const processor = unified()
-  .use(remarkParse)
-  .use(remarkPlugins)
+/** The remark half: parse plus mdast transforms. No DOM, so it also runs in Node and Workers. */
+const parser = unified().use(remarkParse).use(remarkPlugins);
+
+/** The rehype half: mdast → sanitized HTML string. */
+const renderer = unified()
   .use(remarkRehype, { allowDangerousHtml: true, handlers: defListHastHandlers })
   .use(rehypeRaw)
   .use(rehypeSourceLines)
@@ -145,13 +147,6 @@ const processor = unified()
   // KaTeX runs after sanitizing: its trusted output (MathML + spans) would not survive the allowlist.
   .use(rehypeKatex, { strict: "ignore" })
   .use(rehypeStringify);
-
-export function renderMarkdown(source: string): string {
-  return String(processor.processSync(normalizeContainerFences(source)));
-}
-
-/** Parse-only processor: the remark half of the pipeline without rendering (no DOM, Worker-safe). */
-const parser = unified().use(remarkParse).use(remarkPlugins);
 
 export interface ParsedMarkdown {
   tree: MdastRoot;
@@ -164,4 +159,22 @@ export function parseMarkdown(source: string): ParsedMarkdown {
   // The plugins transform mdast to mdast, so the result is still a Root.
   const tree = parser.runSync(parser.parse(file), file) as MdastRoot;
   return { tree, file };
+}
+
+export interface RenderedMarkdown extends ParsedMarkdown {
+  html: string;
+}
+
+/**
+ * Render to HTML and keep the mdast, so the compatibility analyzer can reuse the parse
+ * (parsing is by far the most expensive step). Rendering does not mutate the mdast.
+ */
+export function renderDocument(source: string): RenderedMarkdown {
+  const parsed = parseMarkdown(source);
+  const hast = renderer.runSync(parsed.tree, parsed.file) as HastRoot;
+  return { ...parsed, html: renderer.stringify(hast, parsed.file) };
+}
+
+export function renderMarkdown(source: string): string {
+  return renderDocument(source).html;
 }
