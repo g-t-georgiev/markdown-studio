@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T13:15:38Z",
+  "generatedAt": "2026-12-03T13:21:54Z",
   "branches": [
     {
       "name": "dev",
@@ -42,6 +42,20 @@
         "sha": "ae8df99dd7aa9c016d5809fae880e929e7bb453c",
         "run": "47113394799",
         "builtAt": "2026-12-03T13:13:23Z"
+      }
+    },
+    {
+      "name": "feature/heading-rename",
+      "sha": "db07951ef70648a90484183467e175534cfd40cc",
+      "date": "2026-12-03T15:21:34+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(workspace): rename headings and files with their links",
+      "path": "branch/feature-heading-rename/",
+      "build": {
+        "branch": "feature/heading-rename",
+        "sha": "db07951ef70648a90484183467e175534cfd40cc",
+        "run": "47114872836",
+        "builtAt": "2026-12-03T13:21:53Z"
       }
     },
     {
