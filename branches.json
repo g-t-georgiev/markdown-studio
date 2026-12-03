@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T11:20:14Z",
+  "generatedAt": "2026-12-03T11:22:09Z",
   "branches": [
     {
-      "name": "chore/ci-sync-dev",
-      "sha": "f9877f8d9d375bec8b98b1008d723279881c448b",
-      "date": "2026-12-03T13:19:56+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "ci: fast-forward dev to main after every release",
-      "path": "branch/chore-ci-sync-dev/",
-      "build": {
-        "branch": "chore/ci-sync-dev",
-        "sha": "f9877f8d9d375bec8b98b1008d723279881c448b",
-        "run": "47094893911",
-        "builtAt": "2026-12-03T11:20:14Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "a81672438d6c47c4a158cf079fbc280599ff3a42",
-      "date": "2026-12-03T13:14:10+02:00",
+      "sha": "d790baf9b20243f9986d3e6f92ec0c8f9a755029",
+      "date": "2026-12-03T13:21:55+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(compat): add platform compatibility analyzer",
+      "subject": "ci: fast-forward dev to main after every release",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "a81672438d6c47c4a158cf079fbc280599ff3a42",
-        "run": "47093941466",
-        "builtAt": "2026-12-03T11:14:28Z"
+        "sha": "d790baf9b20243f9986d3e6f92ec0c8f9a755029",
+        "run": "47095220329",
+        "builtAt": "2026-12-03T11:22:09Z"
       }
     },
     {
