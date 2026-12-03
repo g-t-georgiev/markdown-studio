@@ -95,6 +95,12 @@ const schema: SanitizeSchema = {
   ...defaultSchema,
   // Keep heading ids readable (GitHub prefixes them with "user-content-").
   clobberPrefix: "",
+  // Embedded (pasted) images are data: URIs. Only allowlisted elements keep a src, and an
+  // <img> never runs scripts, so this does not open the door to active content.
+  protocols: {
+    ...defaultSchema.protocols,
+    src: [...(defaultSchema.protocols?.src ?? []), "data"],
+  },
   tagNames: [...(defaultSchema.tagNames ?? []), "mark", "abbr", "picture", "source", "u"],
   attributes: {
     ...defaultSchema.attributes,

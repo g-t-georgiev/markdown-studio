@@ -93,3 +93,14 @@ Pasting or dropping an image onto the editor:
 
 - Unit tests for every pure part: heading collection (duplicate ids), TOC generation and update, completion contexts, each validation rule and its action, table parsing and formatting, image Markdown generation.
 - Each PR is checked by hand in the browser before it is pushed.
+
+## 7. Implementation notes (shipped)
+
+- **Order:** shipped as planned, one PR each: outline, link completion, link validation, slash commands, table assistant, image paste.
+- **TOC placement:** "Insert TOC" lists every heading except a lone top-level title and goes after the top-level block holding the cursor, so it never lands inside frontmatter, a list or a code fence.
+- **Outline layout:** on windows at least 1100 px wide the panel gets its own column (the panes shift right); narrower windows overlay it.
+- **Current section in Preview** is read 72 px below the top edge, where a jumped-to heading lands under the floating toolbars.
+- **Completion and math:** the editor's Markdown grammar has no math nodes, so completion is not suppressed inside `$…$`.
+- **Validation** runs in the analyzer's idle pass. Fix actions apply only if the document has not changed since; the next pass (a moment later) refreshes them. `F8` stays with the compatibility highlights, so the lint keymap is not installed; `Ctrl+Shift+M` opens the problem list.
+- **Tables:** rows with more cells than the header widen the table rather than lose the extra cells (GFM would drop them). Enter after the delimiter row creates the first body row.
+- **Images:** a new `image-data-uri` analyzer feature (GitHub and GitLab strip `data:` image sources; see the sources in `rules.ts`). The preview's sanitizer now accepts `data:` for `src` only, so embedded images show; `data:` links are still removed. Images saved beside the document are shown in the preview for the session from memory, since the browser cannot read the folder.

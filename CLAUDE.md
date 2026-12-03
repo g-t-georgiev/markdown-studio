@@ -29,7 +29,7 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 - `src/editor/`: CodeMirror 6 setup, formatting helpers (wrap-on-type, smart URL paste), and Lezer extensions for extended syntax.
 - `src/preview/pipeline.ts`: unified pipeline. Order matters:
   remark-parse → frontmatter → gfm (`singleTilde: false`) → math → definition lists → directive → containers → emoji hits (records `:shortcode:` positions) → gemoji → alerts → inline extensions → remark-rehype → rehype-raw → source lines (`data-line`) → slug → **sanitize** → KaTeX (after sanitize on purpose).
-- Sanitize allowlist: use the `allow(tag, attrs, classes)` helper. It merges class names into the single `className` rule that hast-util-sanitize honours.
+- Sanitize allowlist: use the `allow(tag, attrs, classes)` helper. It merges class names into the single `className` rule that hast-util-sanitize honours. `src` also accepts `data:` (pasted images); `href` does not.
 - Every custom syntax node carries `data-syntax="…"` (highlight, subscript, superscript, strike-single, wikilink, wikiembed, container) and alerts carry `data-alert-source` (github/obsidian). These exist to feed the compatibility analyzer.
 - `src/preview/enhance.ts`: post-render DOM work: alert icons/folding, lazy Shiki highlighting (`highlight.ts`), lazy Mermaid (`mermaid.ts`) with pan/zoom. Async results apply only if the node is still connected, and are cached for flicker-free re-renders.
 - `src/compat/`: compatibility analyzer. `detect.ts` walks the mdast the preview already parsed (`renderDocument` returns it; parsing dominates the cost), `rules.ts` holds the matrix (a rule can depend on the hit detail, e.g. HTML tag or container kind), `fixes.ts` holds pure `(hit, source) => change` fixes applied in passes.
@@ -43,8 +43,8 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 2. ~~Rich syntax~~
 3. ~~Extended syntax~~
 4. ~~Platform Compatibility Analyzer~~ (`src/compat/`; plan in `docs/compat-analyzer-plan.md`). `rules.ts` is the source of truth for the matrix; re-verify it against each platform's docs and bump `verifiedAt` when changing it.
-5. **UX polish** (in progress; plan in `docs/ux-polish-plan.md`): ~~outline/TOC~~, ~~link IntelliSense~~, ~~live link validation~~, ~~slash commands~~, ~~table assistant~~, image paste.
-6. Desktop shell (Tauri): opening files from wiki/relative links.
+5. ~~UX polish~~ (plan and notes in `docs/ux-polish-plan.md`): outline/TOC, link IntelliSense, live link validation, slash commands, table assistant, image paste.
+6. **Desktop shell (Tauri)** (next): opening files from wiki/relative links; with folder access, also file path completion, relative link validation and relative images in the preview (step 5 stopped at what one browser document allows).
 
 ## Gotchas
 
