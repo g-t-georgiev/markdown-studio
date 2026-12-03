@@ -18,7 +18,9 @@ import {
   type OpenedFile,
 } from "./files/fileService.ts";
 import { linkCompletionSource } from "./links/complete.ts";
+import { linkLint, showLinkIssues } from "./links/lint.ts";
 import { collectLinks, EMPTY_MODEL, type LinkModel } from "./links/model.ts";
+import { validateLinks } from "./links/validate.ts";
 import { OutlinePanel } from "./outline/panel.ts";
 import { findToc, sectionAt, upsertToc } from "./outline/toc.ts";
 import type { RenderedMarkdown } from "./preview/pipeline.ts";
@@ -153,6 +155,7 @@ const view: EditorView = createEditor({
   },
   extensions: [
     compatHighlight,
+    linkLint,
     markdownLanguage.data.of({ autocomplete: linkCompletionSource(() => links) }),
     EditorView.updateListener.of((u) => {
       if (u.selectionSet) updateSection();
@@ -206,6 +209,7 @@ function scheduleAnalysis(doc: RenderedMarkdown, source: string): void {
   analysisHandle = whenIdle(() => {
     analyzed = { source, hits: detectFeatures(source, doc) };
     compat.update(evaluate(analyzed.hits));
+    showLinkIssues(view, validateLinks(source, doc, doc.headings), source);
   });
 }
 

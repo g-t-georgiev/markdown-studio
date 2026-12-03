@@ -56,7 +56,7 @@ exports[`welcome document > renders without throwing and matches the snapshot 1`
 </tbody>
 </table>
 <p data-line="33">Lists, task lists and blockquotes continue automatically when you press <kbd>Enter</kbd>. Press <kbd>Enter</kbd> on an empty item to end the list.</p>
-<p data-line="35">Links complete as you type: <code>](#</code> suggests this document's headings, <code>[[</code> its wiki pages, <code>[^</code> its footnotes, and <code>:</code> plus two letters an emoji.</p>
+<p data-line="35">Links complete as you type: <code>](#</code> suggests this document's headings, <code>[[</code> its wiki pages, <code>[^</code> its footnotes, and <code>:</code> plus two letters an emoji. Broken anchors, references and footnotes are underlined as you type: hover for a fix, or press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> for the list.</p>
 <h2 data-line="37" id="code">Code</h2>
 <pre data-line="39"><code class="language-ts">function greet(name: string): string {
   return \`Hello, \${name}!\`;

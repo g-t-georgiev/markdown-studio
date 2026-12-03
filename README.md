@@ -55,6 +55,7 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 - **Platform Compatibility Analyzer**: a badge next to the mode toggle shows how many of eight platforms (CommonMark, GFM, GitHub, GitLab, VS Code, Obsidian, Pandoc, VitePress) render the document fully, coloured by the platforms you target. Each platform lists its issues; **Show** highlights them in the editor (`F8` / `Shift+F8` to cycle) and **Fix** rewrites them portably (`==x==` → `<mark>x</mark>`, `[[Page]]` → `[Page](Page.md)`, callouts and containers → GitHub alerts, and more). The rules, with sources and verification dates, live in `src/compat/rules.ts`
 - **Outline**: a filterable list of headings that follows the section you are in; click to jump. **Insert TOC** writes a linked table of contents (plain Markdown, so it renders everywhere) and refreshes it when run again
 - **Link IntelliSense**: completion for heading anchors after `](#`, link targets already used in the document after `](`, reference labels after `][`, footnotes after `[^`, wiki pages and headings after `[[`, and emoji after `:` plus two letters
+- **Live link validation**: anchors that match no heading, references and footnotes without a definition, unused definitions, empty targets and duplicate headings are underlined as you type, with fixes such as "Change to #closest-heading" or "Add a definition"
 - Light and dark themes that follow the system setting
 
 ### Shortcuts
@@ -70,6 +71,7 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 | Compatibility popover         | `Ctrl+Shift+K`                                  |
 | Next / previous issue         | `F8` / `Shift+F8`                               |
 | Fix syntax under the cursor   | `Ctrl+.`                                        |
+| Link problems list            | `Ctrl+Shift+M`                                  |
 
 ## Project layout
 
@@ -100,6 +102,8 @@ src/
   outline/toc.ts        table of contents generation and update
   links/model.ts        headings, targets and labels of the latest render
   links/complete.ts     link, reference, footnote, wiki and emoji completion
+  links/validate.ts     link checks and their fixes (pure)
+  links/lint.ts         CodeMirror diagnostics, gutter and problems panel
   preview/rehypeHeadings.ts  records each heading with the id the preview gave it
 pages/index.html        GitHub Pages landing page (branch previews)
 ```
@@ -110,5 +114,5 @@ pages/index.html        GitHub Pages landing page (branch previews)
 2. ~~Rich syntax: GitHub alerts, footnotes, KaTeX math, Mermaid, emoji, Shiki highlighting~~
 3. ~~Extended syntax: WikiLinks, `==highlight==`, definition lists, `:::` containers, `~sub~` / `^sup^`~~
 4. ~~Platform Compatibility Analyzer: an AST walk produces a per-platform report, with click-to-highlight and quick fixes~~
-5. UX polish (in progress, plan in `docs/ux-polish-plan.md`): ~~outline/TOC~~, ~~link IntelliSense~~, live link validation, slash commands, table assistant, image paste
+5. UX polish (in progress, plan in `docs/ux-polish-plan.md`): ~~outline/TOC~~, ~~link IntelliSense~~, ~~live link validation~~, slash commands, table assistant, image paste
 6. Desktop shell (Tauri)
