@@ -51,7 +51,10 @@ import {
   pickFolder,
 } from "./workspace/browserHost.ts";
 import type { WorkspaceHost } from "./workspace/host.ts";
+import { checkWorkspaceLinks } from "./workspace/checks.ts";
 import { NavHistory, type Location } from "./workspace/history.ts";
+import { WorkspaceIndex, workerIndexer } from "./workspace/index.ts";
+import { linksOf } from "./workspace/indexer.ts";
 import { ImageUrls } from "./workspace/images.ts";
 import { linkAt, type LinkAt } from "./workspace/linkAt.ts";
 import {
@@ -191,6 +194,7 @@ const preview = new Preview({
   },
   onRendered(doc, source) {
     latest = doc;
+    latestSource = source;
     links = collectLinks(doc.tree, doc.headings);
     outline.update(doc.headings);
     updateSection();
@@ -200,6 +204,7 @@ const preview = new Preview({
 
 /** The most recent render: its headings feed the outline. */
 let latest: RenderedMarkdown | null = null;
+let latestSource = "";
 /** Headings, targets and labels of the latest render, for link completion. */
 let links: LinkModel = EMPTY_MODEL;
 
@@ -247,7 +252,19 @@ const view: EditorView = createEditor({
     linkLint,
     tableAssist,
     imagePaste(imageHost),
-    markdownLanguage.data.of({ autocomplete: linkCompletionSource(() => links) }),
+    markdownLanguage.data.of({
+      autocomplete: linkCompletionSource(
+        () => links,
+        () =>
+          workspace.host
+            ? {
+                path: current.path ?? "",
+                files: workspace.files,
+                headingsOf: (p) => index.headingsOf(p),
+              }
+            : null,
+      ),
+    }),
     markdownLanguage.data.of({ autocomplete: slashCompletionSource(() => insertToc()) }),
     EditorView.updateListener.of((u) => {
       if (u.selectionSet) updateSection();
@@ -323,7 +340,23 @@ function scheduleAnalysis(doc: RenderedMarkdown, source: string): void {
   analysisHandle = whenIdle(() => {
     analyzed = { source, hits: detectFeatures(source, doc) };
     compat.update(evaluate(analyzed.hits));
-    showLinkIssues(view, validateLinks(source, doc, doc.headings), source);
+    const issues = validateLinks(source, doc, doc.headings);
+    if (workspace.host) {
+      const outLinks = linksOf(source, doc);
+      if (current.path) index.setOpen(current.path, { headings: doc.headings, links: outLinks });
+      issues.push(
+        ...checkWorkspaceLinks(outLinks, {
+          path: current.path ?? "",
+          source,
+          files: workspace.files,
+          folders: workspace.folders,
+          headingsOf: (p) => index.headingsOf(p),
+          create: (p) => void createNote(p).catch(reportError),
+        }),
+      );
+      issues.sort((a, b) => a.from - b.from || a.to - b.to);
+    }
+    showLinkIssues(view, issues, source);
   });
 }
 
@@ -437,13 +470,20 @@ app.append(side.panel);
 side.restore("outline");
 app.toggleAttribute("data-side", side.isOpen);
 
+/** Headings and links of every note in the folder (link checks, completion, backlinks). */
+const index = new WorkspaceIndex(workspace, workerIndexer());
+// Other files changed: their headings may fix (or break) this document's links.
+index.subscribe(() => latest && scheduleAnalysis(latest, latestSource));
+
 let lastHost: WorkspaceHost | null = null;
 workspace.subscribe(() => {
   if (workspace.host !== lastHost) {
     lastHost = workspace.host;
     imageUrls.setHost(lastHost);
     history.clear();
+    index.clear();
   }
+  if (workspace.host) void index.sync();
   tree.setWorkspace(workspace.host?.name ?? null, workspace.host ? workspace.listing : null);
   closeFolderItem.hidden = !workspace.host;
   updateTitle();
@@ -644,6 +684,14 @@ function reveal(anchor: string | null, line?: number): void {
   });
 }
 
+/** Create a note a wiki link points at (the link check's fix), without opening it. */
+async function createNote(path: string): Promise<void> {
+  const host = workspace.host;
+  if (!host || workspace.has(path)) return;
+  await host.write(path, `# ${stem(path)}\n`);
+  await workspace.refresh();
+}
+
 /** Offer to create a missing Markdown file a link points at. */
 async function offerCreate(path: string): Promise<boolean> {
   const host = workspace.host;
@@ -768,6 +816,7 @@ async function saveToWorkspace(content: string): Promise<boolean> {
   savedContent = content;
   updateTitle();
   if (!stat) void workspace.refresh();
+  else void index.sync();
   return true;
 }
 
@@ -1189,5 +1238,6 @@ if (import.meta.env.DEV) {
     openFolder: (handle: FileSystemDirectoryHandle) =>
       openWorkspace(new BrowserHost(handle), handle),
     workspace,
+    index,
   };
 }

@@ -1,26 +1,17 @@
 import type { Element, Root as HastRoot } from "hast";
-import type { Root as MdastRoot } from "mdast";
 import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
-import remarkDefinitionList, { defListHastHandlers } from "remark-definition-list";
-import remarkDirective from "remark-directive";
-import remarkFrontmatter from "remark-frontmatter";
-import remarkGemoji from "remark-gemoji";
-import remarkGfm from "remark-gfm";
-import remarkMath from "remark-math";
-import remarkParse from "remark-parse";
+import { defListHastHandlers } from "remark-definition-list";
 import remarkRehype from "remark-rehype";
-import { unified, type PluggableList } from "unified";
-import { VFile } from "vfile";
+import { unified } from "unified";
 import { visit } from "unist-util-visit";
-import { remarkAlerts } from "./remarkAlerts.ts";
-import { remarkEmojiHits } from "./remarkEmojiHits.ts";
-import { normalizeContainerFences, remarkContainers } from "./remarkContainers.ts";
+import { parseMarkdown, type ParsedMarkdown } from "./parse.ts";
 import { rehypeHeadings, type Heading } from "./rehypeHeadings.ts";
-import { remarkInlineExtensions } from "./remarkInline.ts";
+
+export { headingsOf, parseMarkdown, remarkPlugins, type ParsedMarkdown } from "./parse.ts";
 
 /** Block-level tags that get a `data-line` attribute for scroll sync and source mapping. */
 const LINE_TAGGED = new Set([
@@ -121,28 +112,6 @@ const schema: SanitizeSchema = {
   },
 };
 
-/**
- * The remark (mdast) half of the pipeline, shared by the preview and the compatibility
- * analyzer so the two can never drift. Order matters; see CLAUDE.md.
- */
-export const remarkPlugins: PluggableList = [
-  [remarkFrontmatter, ["yaml", "toml"]],
-  // Single-tilde `~x~` is left to remarkInlineExtensions: subscript without spaces, strikethrough with.
-  [remarkGfm, { singleTilde: false }],
-  remarkMath,
-  remarkDefinitionList,
-  remarkDirective,
-  remarkContainers,
-  // Records `:shortcode:` positions for the analyzer before gemoji replaces them.
-  remarkEmojiHits,
-  remarkGemoji,
-  remarkAlerts,
-  remarkInlineExtensions,
-];
-
-/** The remark half: parse plus mdast transforms. No DOM, so it also runs in Node and Workers. */
-const parser = unified().use(remarkParse).use(remarkPlugins);
-
 /** The rehype half: mdast → sanitized HTML string. */
 const renderer = unified()
   .use(remarkRehype, { allowDangerousHtml: true, handlers: defListHastHandlers })
@@ -156,19 +125,6 @@ const renderer = unified()
   // KaTeX runs after sanitizing: its trusted output (MathML + spans) would not survive the allowlist.
   .use(rehypeKatex, { strict: "ignore" })
   .use(rehypeStringify);
-
-export interface ParsedMarkdown {
-  tree: MdastRoot;
-  /** The source after container-fence normalisation; mdast positions refer to this text. */
-  file: VFile;
-}
-
-export function parseMarkdown(source: string): ParsedMarkdown {
-  const file = new VFile(normalizeContainerFences(source));
-  // The plugins transform mdast to mdast, so the result is still a Root.
-  const tree = parser.runSync(parser.parse(file), file) as MdastRoot;
-  return { tree, file };
-}
 
 export interface RenderedMarkdown extends ParsedMarkdown {
   html: string;
