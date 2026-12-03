@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T12:01:02Z",
+  "generatedAt": "2026-12-03T12:10:16Z",
   "branches": [
     {
-      "name": "chore/welcome-compat-note",
-      "sha": "5ddc974a1ad6c57f4df4314ef1a40b03e4f82bb0",
-      "date": "2026-12-03T13:32:29+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "docs: explain the welcome document's 0/8 compatibility score",
-      "path": "branch/chore-welcome-compat-note/",
-      "build": {
-        "branch": "chore/welcome-compat-note",
-        "sha": "5ddc974a1ad6c57f4df4314ef1a40b03e4f82bb0",
-        "run": "47096930243",
-        "builtAt": "2026-12-03T11:32:44Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "ccaecd29a691c2379e4f112e6406a70e78ad266e",
-      "date": "2026-12-03T13:23:47+02:00",
+      "sha": "80f0846e2f9a2065e1acb86c9cd7dbd4e1a5182a",
+      "date": "2026-12-03T14:10:01+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: compatibility analyzer, CI and branch previews",
+      "subject": "docs: explain the welcome document's 0/8 compatibility score",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "ccaecd29a691c2379e4f112e6406a70e78ad266e",
-        "run": "47095558146",
-        "builtAt": "2026-12-03T11:24:23Z"
+        "sha": "80f0846e2f9a2065e1acb86c9cd7dbd4e1a5182a",
+        "run": "47102945909",
+        "builtAt": "2026-12-03T12:10:16Z"
       }
     },
     {
