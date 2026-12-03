@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T12:43:01Z",
+  "generatedAt": "2026-12-03T12:49:32Z",
   "branches": [
     {
-      "name": "chore/workspace-plan",
-      "sha": "13de0e777bc2caf9e2e2c6c951bda739b8660cfb",
-      "date": "2026-12-03T14:42:41+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "docs: plan the workspace step and reorder the roadmap",
-      "path": "branch/chore-workspace-plan/",
-      "build": {
-        "branch": "chore/workspace-plan",
-        "sha": "13de0e777bc2caf9e2e2c6c951bda739b8660cfb",
-        "run": "47108310922",
-        "builtAt": "2026-12-03T12:43:01Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "a6e1772d717c3162d69e4a6cbc9d9b86c213693b",
-      "date": "2026-12-03T14:36:04+02:00",
+      "sha": "60f9834e89c9cd165866d7cd616c25247debe0a4",
+      "date": "2026-12-03T14:49:15+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "docs: add a VS Code extension to the roadmap",
+      "subject": "docs: plan the workspace step and reorder the roadmap",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "a6e1772d717c3162d69e4a6cbc9d9b86c213693b",
-        "run": "47107234137",
-        "builtAt": "2026-12-03T12:36:21Z"
+        "sha": "60f9834e89c9cd165866d7cd616c25247debe0a4",
+        "run": "47109384144",
+        "builtAt": "2026-12-03T12:49:32Z"
       }
     },
     {
