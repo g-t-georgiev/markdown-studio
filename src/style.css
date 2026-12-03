@@ -1256,3 +1256,92 @@ body {
   background: var(--accent);
   color: #fff;
 }
+
+/* ── Backlinks ─────────────────────────────────────────── */
+
+.backlinks {
+  overflow-y: auto;
+}
+
+.side-section {
+  margin: 4px 2px 6px;
+  color: var(--md-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.backlinks-mentions {
+  margin-top: 14px;
+}
+
+.backlink-file {
+  margin-bottom: 8px;
+}
+
+.backlink-path,
+.backlink-item {
+  display: block;
+  width: 100%;
+  border: none;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.backlink-path {
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.backlink-path small {
+  margin-left: 6px;
+  color: var(--md-muted);
+  font-weight: 400;
+}
+
+.backlink-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.backlink-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 3px 6px 3px 14px;
+  border-radius: 6px;
+  color: var(--md-quote);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.backlink-context {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.backlink-anchor {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.backlink-path:hover,
+.backlink-item:hover,
+.backlink-path:focus-visible,
+.backlink-item:focus-visible {
+  background: var(--selection-match);
+  outline: none;
+}
+
+.backlink-link {
+  margin-top: 2px;
+  padding: 2px 6px;
+}

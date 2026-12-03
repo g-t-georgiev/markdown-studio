@@ -23,6 +23,8 @@ export interface OutLink {
   pathTo?: number;
   /** 1-based line. */
   line: number;
+  /** The line's text (trimmed, shortened), shown with backlinks. */
+  context: string;
 }
 
 export interface DocIndex {
@@ -45,6 +47,14 @@ function decode(text: string): string {
   }
 }
 
+/** The line around offset, trimmed and shortened for display. */
+export function contextOf(source: string, offset: number): string {
+  const start = source.lastIndexOf("\n", offset - 1) + 1;
+  const end = source.indexOf("\n", offset);
+  const line = source.slice(start, end === -1 ? undefined : end).trim();
+  return line.length > 160 ? `${line.slice(0, 157)}…` : line;
+}
+
 /** Whether a destination can point at a workspace file (not external, not `#x` alone). */
 function isFileLink(url: string): boolean {
   return !!url && !url.startsWith("#") && !EXTERNAL.test(url);
@@ -56,14 +66,24 @@ export function linksOf(source: string, { tree, file }: ParsedMarkdown): OutLink
   const map = new SourceMap(source, parsed);
   const out: OutLink[] = [];
 
-  const push = (link: Omit<OutLink, "from" | "to" | "line">, start: number, end: number) => {
+  const push = (
+    link: Omit<OutLink, "from" | "to" | "line" | "context">,
+    start: number,
+    end: number,
+  ) => {
     const range = map.offsets(start, end);
-    out.push({ ...link, from: range.from, to: range.to, line: range.line });
+    out.push({
+      ...link,
+      from: range.from,
+      to: range.to,
+      line: range.line,
+      context: contextOf(source, range.from),
+    });
   };
 
   /** Locate `dest` inside the node's source and record where its path part is. */
   const withPath = (
-    link: Omit<OutLink, "from" | "to" | "line">,
+    link: Omit<OutLink, "from" | "to" | "line" | "context">,
     start: number,
     end: number,
     dest: string,

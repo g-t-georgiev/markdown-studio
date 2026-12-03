@@ -51,10 +51,12 @@ import {
   pickFolder,
 } from "./workspace/browserHost.ts";
 import type { WorkspaceHost } from "./workspace/host.ts";
+import { BacklinksView, type MentionGroup } from "./workspace/backlinks.ts";
 import { checkWorkspaceLinks } from "./workspace/checks.ts";
 import { NavHistory, type Location } from "./workspace/history.ts";
 import { WorkspaceIndex, workerIndexer } from "./workspace/index.ts";
 import { linksOf } from "./workspace/indexer.ts";
+import { findMentions, mentionLink, type Mention } from "./workspace/mentions.ts";
 import { ImageUrls } from "./workspace/images.ts";
 import { linkAt, type LinkAt } from "./workspace/linkAt.ts";
 import {
@@ -69,6 +71,7 @@ import {
   resolveHref,
   resolveWiki,
   stem,
+  wikiTarget,
 } from "./workspace/paths.ts";
 import { addRecent, getRecent, removeRecent, type RecentEntry } from "./workspace/recent.ts";
 import { FileTreeView } from "./workspace/tree.ts";
@@ -457,6 +460,13 @@ side.addTab({
   onShow: () => tree.render(),
   focus: () => tree.focus(),
 });
+const backlinks = new BacklinksView({
+  visible: () => side.showing("links"),
+  onOpen: (path, line, from, to) => void openAt(path, line, from, to).catch(reportError),
+  onFindMentions: () => findMentionsOfCurrent(),
+  onLinkMention: (path, mention) => linkMention(path, mention),
+});
+
 side.addTab({
   id: "outline",
   label: "Outline",
@@ -464,6 +474,12 @@ side.addTab({
   el: outline.el,
   onShow: () => outline.render(),
   focus: () => outline.focus(),
+});
+side.addTab({
+  id: "links",
+  label: "Links",
+  el: backlinks.el,
+  onShow: () => refreshBacklinks(),
 });
 fileChip.prepend(side.button);
 app.append(side.panel);
@@ -473,7 +489,10 @@ app.toggleAttribute("data-side", side.isOpen);
 /** Headings and links of every note in the folder (link checks, completion, backlinks). */
 const index = new WorkspaceIndex(workspace, workerIndexer());
 // Other files changed: their headings may fix (or break) this document's links.
-index.subscribe(() => latest && scheduleAnalysis(latest, latestSource));
+index.subscribe(() => {
+  if (latest) scheduleAnalysis(latest, latestSource);
+  refreshBacklinks();
+});
 
 let lastHost: WorkspaceHost | null = null;
 workspace.subscribe(() => {
@@ -592,6 +611,7 @@ function loadFile(file: OpenedFile): void {
   setDoc(view, file.content);
   updateTitle();
   tree.setCurrent(file.path ?? null);
+  refreshBacklinks();
   renderNow();
   previewPane.scrollTop = 0;
   view.scrollDOM.scrollTop = 0;
@@ -682,6 +702,53 @@ function reveal(anchor: string | null, line?: number): void {
     if (mode !== "edit") scrollPreviewToLine(previewPane, line);
     if (mode !== "preview") scrollEditorToLine(view, line);
   });
+}
+
+/** Show the notes that link to the open one. */
+function refreshBacklinks(): void {
+  const path = workspace.host ? current.path : undefined;
+  const note = path ? { path, name: stem(path) } : null;
+  backlinks.update(note, path ? index.backlinks(path) : [], index.complete);
+}
+
+/** Open a file at a line; in the editor, select the given range (a backlink). */
+async function openAt(path: string, line: number, from: number, to: number): Promise<void> {
+  if (!(await openPath(path))) return;
+  if (mode === "preview") {
+    reveal(null, line);
+    return;
+  }
+  const end = Math.min(to, view.state.doc.length);
+  view.dispatch({
+    selection: { anchor: Math.min(from, end), head: end },
+    effects: EditorView.scrollIntoView(Math.min(from, end), { y: "center" }),
+  });
+  view.focus();
+}
+
+/** Mentions of the open note's name in the other notes, without a link. */
+async function findMentionsOfCurrent(): Promise<MentionGroup[]> {
+  const host = workspace.host;
+  const path = current.path;
+  if (!host || !path) return [];
+  const groups: MentionGroup[] = [];
+  for (const file of workspace.files) {
+    if (file === path || !isMarkdown(file)) continue;
+    const mentions = findMentions(await host.read(file), stem(path));
+    if (mentions.length) groups.push({ path: file, mentions });
+  }
+  return groups;
+}
+
+/** Replace a mention in another note with a wiki link to the open note. */
+async function linkMention(path: string, mention: Mention): Promise<void> {
+  const host = workspace.host;
+  if (!host || !current.path) return;
+  const text = await host.read(path);
+  if (text.slice(mention.from, mention.to) !== mention.text) return; // changed meanwhile
+  const link = mentionLink(mention.text, wikiTarget(current.path, workspace.files));
+  await host.write(path, text.slice(0, mention.from) + link + text.slice(mention.to));
+  await index.sync();
 }
 
 /** Create a note a wiki link points at (the link check's fix), without opening it. */
