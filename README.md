@@ -21,7 +21,7 @@ A standalone Markdown editor and previewer with VS Code-grade editing, the riche
 
 ## CI and previews
 
-Every push and pull request runs format, lint, type-check, tests and a build. Every branch is also built to GitHub Pages; the landing page lists the active branches with their latest commit and links to each build.
+Every push and pull request runs format, lint, type-check, tests and a build. Every branch is also built to GitHub Pages; the landing page lists the active branches with their latest commit and links to each build. After a release (`dev` merged into `main`), `dev` is fast-forwarded to `main` automatically.
 
 ## Getting started
 

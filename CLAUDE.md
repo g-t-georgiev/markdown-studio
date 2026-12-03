@@ -20,7 +20,8 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 ## CI and branch previews
 
 - `.github/workflows/ci.yml`: check, test and build on every push and PR.
-- `.github/workflows/pages.yml`: builds each pushed branch with a relative base into the `gh-pages` branch at `branch/<name with / as ->/`, prunes deleted branches, and writes `branches.json`. The landing page source is `pages/index.html`. A branch only deploys once it contains the workflow.
+- `.github/workflows/pages.yml`: builds each pushed branch with a relative base into the `gh-pages` branch at `branch/<name with / as ->/`, prunes deleted branches, and writes `branches.json`. The landing page source is `pages/index.html`. A branch only deploys once it contains the workflow. A manual run builds the branch it runs on.
+- `.github/workflows/sync-dev.yml`: after every push to `main` (a release), fast-forwards `dev` to `main` so `dev` is never "behind main", then starts the `dev` preview build. If `dev` has diverged (e.g. after a hotfix) it fails instead of merging; then open a `main` → `dev` PR.
 
 ## Architecture
 
