@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T15:16:08Z",
+  "generatedAt": "2026-12-03T15:17:31Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "931bece4c2b07cd93a150ab0cb8a91e526415428",
-      "date": "2026-12-03T17:15:28+02:00",
+      "sha": "0a19105cdbd7e872b1d3a8d4499f68f1cd8159b5",
+      "date": "2026-12-03T17:17:13+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(export): export HTML, print to PDF and copy as HTML",
+      "subject": "feat(pwa): make the app installable and usable offline",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "931bece4c2b07cd93a150ab0cb8a91e526415428",
-        "run": "47136357660",
-        "builtAt": "2026-12-03T15:15:46Z"
-      }
-    },
-    {
-      "name": "feature/pwa",
-      "sha": "ae3960a3a63207b1b2ada61737392c276abe48ec",
-      "date": "2026-12-03T15:34:03+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(pwa): make the app installable and usable offline",
-      "path": "branch/feature-pwa/",
-      "build": {
-        "branch": "feature/pwa",
-        "sha": "ae3960a3a63207b1b2ada61737392c276abe48ec",
-        "run": "47117065231",
-        "builtAt": "2026-12-03T13:34:22Z"
+        "sha": "0a19105cdbd7e872b1d3a8d4499f68f1cd8159b5",
+        "run": "47136718322",
+        "builtAt": "2026-12-03T15:17:31Z"
       }
     },
     {
