@@ -1,29 +1,20 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T11:07:36Z",
+  "generatedAt": "2026-12-03T11:10:14Z",
   "branches": [
     {
-      "name": "chore/ci-tests-pages",
-      "sha": "20aa07c3f95b23fc7f55511df258d24bf997054a",
-      "date": "2026-12-03T11:52:42+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "docs: document conventional branches, commits and the PR flow",
-      "path": "branch/chore-ci-tests-pages/",
-      "build": {
-        "branch": "chore/ci-tests-pages",
-        "sha": "20aa07c3f95b23fc7f55511df258d24bf997054a",
-        "run": "47080430178",
-        "builtAt": "2026-12-03T09:53:06Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "44d09567b963c13b46e417293eae591cb5f107d1",
-      "date": "2026-12-03T11:39:09+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "chore(skills): add conventional commit, branch and comment skills",
+      "sha": "685e489dc4cf8d1b9a769ce03842c1840f873238",
+      "date": "2026-12-03T13:09:55+02:00",
+      "author": "Georgi Toni Georgiev",
+      "subject": "chore(ci): add regression tests, CI and per-branch Pages previews",
       "path": "branch/dev/",
-      "build": null
+      "build": {
+        "branch": "dev",
+        "sha": "685e489dc4cf8d1b9a769ce03842c1840f873238",
+        "run": "47093240327",
+        "builtAt": "2026-12-03T11:10:14Z"
+      }
     },
     {
       "name": "feature/compat-analyzer",
