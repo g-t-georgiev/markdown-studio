@@ -1,7 +1,21 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T12:36:30Z",
+  "generatedAt": "2026-12-03T12:43:01Z",
   "branches": [
+    {
+      "name": "chore/workspace-plan",
+      "sha": "13de0e777bc2caf9e2e2c6c951bda739b8660cfb",
+      "date": "2026-12-03T14:42:41+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "docs: plan the workspace step and reorder the roadmap",
+      "path": "branch/chore-workspace-plan/",
+      "build": {
+        "branch": "chore/workspace-plan",
+        "sha": "13de0e777bc2caf9e2e2c6c951bda739b8660cfb",
+        "run": "47108310922",
+        "builtAt": "2026-12-03T12:43:01Z"
+      }
+    },
     {
       "name": "dev",
       "sha": "a6e1772d717c3162d69e4a6cbc9d9b86c213693b",
