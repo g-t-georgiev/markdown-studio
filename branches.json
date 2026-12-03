@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T13:30:25Z",
+  "generatedAt": "2026-12-03T13:34:22Z",
   "branches": [
     {
       "name": "dev",
@@ -70,6 +70,20 @@
         "sha": "db07951ef70648a90484183467e175534cfd40cc",
         "run": "47114872836",
         "builtAt": "2026-12-03T13:21:53Z"
+      }
+    },
+    {
+      "name": "feature/pwa",
+      "sha": "ae3960a3a63207b1b2ada61737392c276abe48ec",
+      "date": "2026-12-03T15:34:03+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(pwa): make the app installable and usable offline",
+      "path": "branch/feature-pwa/",
+      "build": {
+        "branch": "feature/pwa",
+        "sha": "ae3960a3a63207b1b2ada61737392c276abe48ec",
+        "run": "47117065231",
+        "builtAt": "2026-12-03T13:34:22Z"
       }
     },
     {
