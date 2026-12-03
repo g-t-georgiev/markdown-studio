@@ -1,19 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T12:17:33Z",
+  "generatedAt": "2026-12-03T12:18:52Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "40328a853c731628694262fc2755e9324ec68ade",
-      "date": "2026-12-03T14:17:06+02:00",
+      "sha": "f8ce6290ee9c9bd612a3829727fcb174536e1a22",
+      "date": "2026-12-03T14:18:32+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(editor): add slash commands",
+      "subject": "feat(editor): add a table assistant",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "40328a853c731628694262fc2755e9324ec68ade",
-        "run": "47104114575",
-        "builtAt": "2026-12-03T12:17:22Z"
+        "sha": "f8ce6290ee9c9bd612a3829727fcb174536e1a22",
+        "run": "47104343862",
+        "builtAt": "2026-12-03T12:18:52Z"
       }
     },
     {
@@ -28,20 +28,6 @@
         "sha": "9bde1d73f8c0495ca20f6a60aa70e3f3d31226a9",
         "run": "47101427344",
         "builtAt": "2026-12-03T12:01:01Z"
-      }
-    },
-    {
-      "name": "feature/table-assistant",
-      "sha": "9e2da3c1a204022975aad481e619a556684bbb8c",
-      "date": "2026-12-03T13:56:45+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(editor): add a table assistant",
-      "path": "branch/feature-table-assistant/",
-      "build": {
-        "branch": "feature/table-assistant",
-        "sha": "9e2da3c1a204022975aad481e619a556684bbb8c",
-        "run": "47100784966",
-        "builtAt": "2026-12-03T11:57:04Z"
       }
     },
     {
