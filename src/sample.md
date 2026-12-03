@@ -32,6 +32,8 @@ Use the floating toggle in the top-right corner, or press <kbd>Ctrl</kbd> + <kbd
 
 Lists, task lists and blockquotes continue automatically when you press <kbd>Enter</kbd>. Press <kbd>Enter</kbd> on an empty item to end the list.
 
+Links complete as you type: `](#` suggests this document's headings, `[[` its wiki pages, `[^` its footnotes, and `:` plus two letters an emoji.
+
 ## Code
 
 ```ts
