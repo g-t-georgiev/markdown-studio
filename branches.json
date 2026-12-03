@@ -1,7 +1,21 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T12:24:12Z",
+  "generatedAt": "2026-12-03T12:26:56Z",
   "branches": [
+    {
+      "name": "chore/roadmap-vscode-extension",
+      "sha": "5e1f92792d49a76e5ea37ac8021901011c1dce87",
+      "date": "2026-12-03T14:26:39+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "docs: add a VS Code extension to the roadmap",
+      "path": "branch/chore-roadmap-vscode-extension/",
+      "build": {
+        "branch": "chore/roadmap-vscode-extension",
+        "sha": "5e1f92792d49a76e5ea37ac8021901011c1dce87",
+        "run": "47105672033",
+        "builtAt": "2026-12-03T12:26:55Z"
+      }
+    },
     {
       "name": "dev",
       "sha": "d382591a8ee798f299f244d6feb3ad3dbdbdedd2",
