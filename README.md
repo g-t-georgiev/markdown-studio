@@ -45,6 +45,7 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 - **Interactive preview**: click task checkboxes to update the source, double-click a block to jump to it in the editor, copy buttons on code blocks
 - **Editor**: Markdown and code-block syntax highlighting, list, task and blockquote continuation on Enter, auto-closing brackets, wrap-on-type for `* _ \` ~ = ( [ <`, smart URL paste (`[selection](url)`), search, folding, multi-cursor
 - **Files**: open, save and save as through the File System Access API (Chromium/Edge), drag and drop, and automatic draft recovery
+- **Folders** (Chrome and Edge): **Open Folder** (or drop a folder on the window) shows a file tree in the side panel, next to the outline. Open files from the tree, create files and folders, and drag a file into the editor to link it. Unsaved changes ask Save / Don't save / Cancel; a file changed by another program reloads when you come back (or asks before you overwrite it). The folder reopens on the next visit, and the file menu lists recent folders and files
 - **Rendering**: CommonMark + GFM (tables, task lists, strikethrough, autolinks, footnotes), YAML/TOML frontmatter, and sanitized raw HTML
 - **GitHub alerts** (`> [!NOTE]` and the other four kinds) plus **Obsidian callouts** (custom titles, `[!type]-` / `[!type]+` folding, 25+ type aliases)
 - **Math**: inline `$…$` and display `$$…$$` via KaTeX
@@ -70,7 +71,8 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 | Bold / Italic / Strikethrough | `Ctrl+B` / `Ctrl+I` / `Ctrl+Shift+X`            |
 | Inline code / Link            | ``Ctrl+` `` / `Ctrl+K`                          |
 | New / Open / Save / Save as   | `Ctrl+N` / `Ctrl+O` / `Ctrl+S` / `Ctrl+Shift+S` |
-| Outline                       | `Ctrl+Shift+O`                                  |
+| Files / Outline panel         | `Ctrl+Shift+E` / `Ctrl+Shift+O`                 |
+| Open folder                   | `Ctrl+Shift+Alt+O`                              |
 | Compatibility popover         | `Ctrl+Shift+K`                                  |
 | Next / previous issue         | `F8` / `Shift+F8`                               |
 | Fix syntax under the cursor   | `Ctrl+.`                                        |
@@ -107,7 +109,15 @@ src/
   compat/ui.ts          badge + popover
   compat/highlight.ts   editor decorations and F8 navigation
   compat/fixes.ts       quick fixes
-  outline/panel.ts      outline panel (filter, keyboard navigation, current section)
+  outline/panel.ts      outline view (filter, keyboard navigation, current section)
+  ui/sidePanel.ts       the left panel and its tabs (files, outline)
+  ui/dialog.ts          modal dialogs (save changes?, names)
+  workspace/host.ts     WorkspaceHost: what the app needs from a folder; in-memory host for tests
+  workspace/browserHost.ts  WorkspaceHost over the File System Access API
+  workspace/paths.ts    workspace paths, link and wiki link resolution (pure)
+  workspace/workspace.ts  the open folder and its file list
+  workspace/tree.ts     file tree view
+  workspace/recent.ts   recent folders and files (IndexedDB)
   outline/toc.ts        table of contents generation and update
   links/model.ts        headings, targets and labels of the latest render
   links/complete.ts     link, reference, footnote, wiki and emoji completion

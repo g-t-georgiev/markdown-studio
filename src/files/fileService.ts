@@ -1,13 +1,16 @@
 /**
- * File access abstraction. Today: File System Access API (Chromium/Edge)
- * with an <input type=file> / download fallback. A Tauri implementation can
- * slot in behind the same interface later.
+ * Single-file access: File System Access API (Chromium/Edge) with an <input type=file> /
+ * download fallback. Folders go through `WorkspaceHost` (src/workspace/).
  */
 
 export interface OpenedFile {
   name: string;
   content: string;
   handle: FileSystemFileHandle | null;
+  /** Workspace path, when the file belongs to the open folder. */
+  path?: string;
+  /** Modification time when read or last saved, to notice changes made elsewhere. */
+  modified?: number;
 }
 
 const PICKER_TYPES = [
@@ -29,12 +32,16 @@ function isAbort(err: unknown): boolean {
   return err instanceof DOMException && err.name === "AbortError";
 }
 
-export async function openFile(): Promise<OpenedFile | null> {
+export async function openFile(startIn?: FileSystemHandle): Promise<OpenedFile | null> {
   if (w.showOpenFilePicker) {
     try {
-      const [handle] = await w.showOpenFilePicker({ types: PICKER_TYPES, multiple: false });
+      const [handle] = await w.showOpenFilePicker({
+        types: PICKER_TYPES,
+        multiple: false,
+        ...(startIn ? { startIn } : {}),
+      });
       const file = await handle.getFile();
-      return { name: file.name, content: await file.text(), handle };
+      return { name: file.name, content: await file.text(), handle, modified: file.lastModified };
     } catch (err) {
       if (isAbort(err)) return null;
       throw err;
@@ -53,20 +60,34 @@ export async function openFile(): Promise<OpenedFile | null> {
   });
 }
 
-export async function readDroppedFile(item: DataTransferItem): Promise<OpenedFile | null> {
+export type Dropped = { file: OpenedFile } | { folder: FileSystemDirectoryHandle };
+
+/**
+ * Read a dropped file, or return a dropped folder's handle. Call it during the drop event:
+ * the item is only readable until the event handler returns.
+ */
+export async function readDropped(item: DataTransferItem): Promise<Dropped | null> {
   const withHandle = item as DataTransferItem & {
     getAsFileSystemHandle?: () => Promise<FileSystemHandle | null>;
   };
-  if (withHandle.getAsFileSystemHandle) {
-    const handle = await withHandle.getAsFileSystemHandle();
-    if (handle?.kind === "file") {
-      const fileHandle = handle as FileSystemFileHandle;
-      const file = await fileHandle.getFile();
-      return { name: file.name, content: await file.text(), handle: fileHandle };
-    }
+  // Both must be requested synchronously, before the first await.
+  const pending = withHandle.getAsFileSystemHandle?.();
+  const plain = item.getAsFile();
+  const handle = pending ? await pending : null;
+  if (handle?.kind === "directory") return { folder: handle as FileSystemDirectoryHandle };
+  if (handle?.kind === "file") {
+    const fileHandle = handle as FileSystemFileHandle;
+    const file = await fileHandle.getFile();
+    return {
+      file: {
+        name: file.name,
+        content: await file.text(),
+        handle: fileHandle,
+        modified: file.lastModified,
+      },
+    };
   }
-  const file = item.getAsFile();
-  return file ? { name: file.name, content: await file.text(), handle: null } : null;
+  return plain ? { file: { name: plain.name, content: await plain.text(), handle: null } } : null;
 }
 
 /** Write to an existing handle. Returns false if there is no handle (caller should Save As). */
@@ -81,10 +102,18 @@ export async function saveToHandle(
   return true;
 }
 
-export async function saveAs(suggestedName: string, content: string): Promise<OpenedFile | null> {
+export async function saveAs(
+  suggestedName: string,
+  content: string,
+  startIn?: FileSystemHandle,
+): Promise<OpenedFile | null> {
   if (w.showSaveFilePicker) {
     try {
-      const handle = await w.showSaveFilePicker({ suggestedName, types: PICKER_TYPES });
+      const handle = await w.showSaveFilePicker({
+        suggestedName,
+        types: PICKER_TYPES,
+        ...(startIn ? { startIn } : {}),
+      });
       await saveToHandle(handle, content);
       return { name: handle.name, content, handle };
     } catch (err) {

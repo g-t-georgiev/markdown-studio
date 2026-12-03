@@ -13,7 +13,7 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 - `main`: production/release. `dev`: integration (on the remote). Both change only through pull requests.
 - Flow: branch from `dev` → open a PR into `dev` → merge (merge commit) → delete the branch. When `dev` is ready, a PR from `dev` into `main` releases it.
 - Branch names follow [Conventional Branch](https://conventional-branch.github.io): `feature/`, `fix/` (or `bugfix/`), `hotfix/`, `release/`, `chore/`, then a short lowercase-hyphenated description (`feature/compat-analyzer`, `fix/scroll-sync-jump`). No `polish/`: use `feature/` or `chore/`.
-- Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org): `type(scope): description` (imperative, lowercase, no period, ≤ 72 chars), then a short bullet body. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Scopes in use: `preview`, `editor`, `syntax`, `compat`, `ui`, `sync`, `files`, `pages`, `ci`, `skills`.
+- Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org): `type(scope): description` (imperative, lowercase, no period, ≤ 72 chars), then a short bullet body. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Scopes in use: `preview`, `editor`, `syntax`, `compat`, `ui`, `sync`, `files`, `workspace`, `pages`, `ci`, `skills`.
 - Review comments follow [Conventional Comments](https://conventionalcomments.org) (`issue (blocking): …`, `suggestion (non-blocking): …`).
 - Project skills in `.claude/skills` (`conventional-branch`, `conventional-commits`, `conventional-comments`) spell these out.
 
@@ -35,6 +35,8 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 - `src/compat/`: compatibility analyzer. `detect.ts` walks the mdast the preview already parsed (`renderDocument` returns it; parsing dominates the cost), `rules.ts` holds the matrix (a rule can depend on the hit detail, e.g. HTML tag or container kind), `fixes.ts` holds pure `(hit, source) => change` fixes applied in passes.
 - `src/outline/`: outline panel and TOC. Headings come from `renderDocument().headings`, recorded by `rehypeHeadings` right after rehype-slug, so ids always match the preview. Reuse them instead of slugifying again.
 - `src/links/`: link model (`collectLinks` over the shared mdast), completion, and validation (`validate.ts` is pure; `lint.ts` pushes its issues as CodeMirror diagnostics after each idle analysis). Completion sources are Markdown language data (`markdownLanguage.data.of`), so they run alongside the default ones.
+- `src/workspace/`: folders. Everything goes through `WorkspaceHost` (`host.ts`; `BrowserHost` over the File System Access API, `MemoryHost` for tests), so VS Code and Tauri can supply their own. Paths are workspace-relative with `/` (`paths.ts` resolves links and wiki links, pure). The open document has `current.path` when it belongs to the folder; saving compares the file's modification time first. In dev builds `window.__studio.openFolder(handle)` opens a folder without the picker (browser tests use an origin-private folder from `navigator.storage.getDirectory()`).
+- `src/ui/sidePanel.ts`: the left panel's tabs (files, outline); `#app[data-side]` reserves its column on wide screens.
 - `src/sync/scroll.ts`: position is exchanged as fractional 1-based source lines via `data-line` anchors. This powers mode switching and split-view sync.
 
 ## Roadmap
