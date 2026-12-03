@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T14:20:39Z",
+  "generatedAt": "2026-12-03T15:11:42Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "1c4e01bd7bcbb2ca39844ee0a5d94ce681ea4510",
-      "date": "2026-12-03T16:04:58+02:00",
+      "sha": "1263021cf9aeba2cb3cf6cd6229b29639248e8bb",
+      "date": "2026-12-03T17:11:24+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(syntax): support custom heading ids ({#id})",
+      "subject": "feat(workspace): show backlinks and unlinked mentions",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "6a70be69bc464607e717d9704d1d29137b427e80",
-        "run": "47121671383",
-        "builtAt": "2026-12-03T14:00:07Z"
-      }
-    },
-    {
-      "name": "feature/backlinks",
-      "sha": "f11457db153d2251e0632779a1f3a068ec3a0f9e",
-      "date": "2026-12-03T15:15:18+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(workspace): show backlinks and unlinked mentions",
-      "path": "branch/feature-backlinks/",
-      "build": {
-        "branch": "feature/backlinks",
-        "sha": "f11457db153d2251e0632779a1f3a068ec3a0f9e",
-        "run": "47113791323",
-        "builtAt": "2026-12-03T13:15:37Z"
+        "sha": "1263021cf9aeba2cb3cf6cd6229b29639248e8bb",
+        "run": "47135538762",
+        "builtAt": "2026-12-03T15:11:41Z"
       }
     },
     {
