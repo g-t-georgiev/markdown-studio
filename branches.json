@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T12:49:44Z",
+  "generatedAt": "2026-12-03T12:59:45Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "60f9834e89c9cd165866d7cd616c25247debe0a4",
         "run": "47109384144",
         "builtAt": "2026-12-03T12:49:32Z"
+      }
+    },
+    {
+      "name": "feature/workspace-folder",
+      "sha": "979739addc5d90ef0723ee550c41172df2d4a621",
+      "date": "2026-12-03T14:59:24+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(workspace): open a folder with a file tree",
+      "path": "branch/feature-workspace-folder/",
+      "build": {
+        "branch": "feature/workspace-folder",
+        "sha": "979739addc5d90ef0723ee550c41172df2d4a621",
+        "run": "47111066626",
+        "builtAt": "2026-12-03T12:59:45Z"
       }
     },
     {
