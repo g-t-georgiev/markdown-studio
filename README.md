@@ -45,6 +45,7 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 - **Mermaid diagrams**, theme-aware, with Ctrl+wheel zoom, drag to pan and zoom buttons; Mermaid only loads when a document contains a diagram
 - **Syntax-highlighted code blocks** via Shiki (GitHub light/dark themes, grammars loaded on demand, including `diff`)
 - **Emoji shortcodes** (`:rocket:`) and GitHub-compatible heading anchors
+- **Extended syntax** (Obsidian, Pandoc, VuePress): `==highlight==`, `H~2~O` / `x^2^`, `[[Wiki Links]]` (aliases, `#heading`, `![[embeds]]`), definition lists, and `:::` containers (`::: tip Title`, `::: details`). The editor highlights all of these too
 - Light and dark themes that follow the system setting
 
 ### Shortcuts
@@ -64,8 +65,11 @@ src/
   main.ts               app shell, modes, file commands, shortcuts
   editor/setup.ts       CodeMirror 6 configuration and theme
   editor/formatting.ts  wrap-on-type, formatting keymap, smart paste
+  editor/syntaxExtensions.ts  Lezer parsers so the editor highlights extended syntax
   preview/pipeline.ts   unified pipeline + sanitize schema + source-line mapping
   preview/remarkAlerts.ts GitHub alerts + Obsidian callouts
+  preview/remarkInline.ts  ==mark==, ~sub~, ^sup^, [[wiki links]], ![[embeds]]
+  preview/remarkContainers.ts  ::: containers (VuePress + directive syntax)
   preview/preview.ts    preview DOM, task toggling, copy buttons
   preview/enhance.ts    alert icons/folding, Shiki + Mermaid mounting, diagram pan/zoom
   preview/highlight.ts  lazy Shiki highlighter with cache
@@ -79,7 +83,7 @@ src/
 
 1. ~~Core loop: editor, preview, floating toggle, scroll sync~~
 2. ~~Rich syntax: GitHub alerts, footnotes, KaTeX math, Mermaid, emoji, Shiki highlighting~~
-3. Extended syntax: WikiLinks, `==highlight==`, definition lists, `:::` containers, `~sub~` / `^sup^`
+3. ~~Extended syntax: WikiLinks, `==highlight==`, definition lists, `:::` containers, `~sub~` / `^sup^`~~
 4. Platform Compatibility Analyzer: an AST walk produces a per-platform report, with click-to-highlight and quick fixes
 5. UX polish: slash commands, table assistant, link/path IntelliSense, live link validation, outline/TOC, image paste
 6. Desktop shell (Tauri)
