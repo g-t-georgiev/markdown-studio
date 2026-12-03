@@ -85,9 +85,17 @@ export interface EditorOptions {
   doc: string;
   onChange: (doc: string) => void;
   extraKeys?: Parameters<typeof keymap.of>[0];
+  /** Additional extensions, e.g. the compatibility highlights. */
+  extensions?: Extension[];
 }
 
-export function createEditor({ parent, doc, onChange, extraKeys = [] }: EditorOptions): EditorView {
+export function createEditor({
+  parent,
+  doc,
+  onChange,
+  extraKeys = [],
+  extensions: extra = [],
+}: EditorOptions): EditorView {
   const extensions: Extension = [
     lineNumbers(),
     highlightActiveLineGutter(),
@@ -124,6 +132,7 @@ export function createEditor({ parent, doc, onChange, extraKeys = [] }: EditorOp
     EditorView.updateListener.of((update) => {
       if (update.docChanged) onChange(update.state.doc.toString());
     }),
+    ...extra,
   ];
 
   return new EditorView({ parent, state: EditorState.create({ doc, extensions }) });

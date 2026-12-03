@@ -4,6 +4,7 @@ import "./style.css";
 import type { EditorView } from "@codemirror/view";
 import { detectFeatures } from "./compat/detect.ts";
 import { evaluate, type Issue } from "./compat/evaluate.ts";
+import { compatHighlight, showHits } from "./compat/highlight.ts";
 import { CompatPanel } from "./compat/ui.ts";
 import { createEditor, setDoc } from "./editor/setup.ts";
 import {
@@ -131,6 +132,7 @@ const view: EditorView = createEditor({
     persistDraft(doc);
     scheduleRender();
   },
+  extensions: [compatHighlight],
 });
 
 let draftTimer = 0;
@@ -181,11 +183,10 @@ function scheduleAnalysis(doc: RenderedMarkdown, source: string): void {
 function showIssue(issue: Issue): void {
   const switching = mode === "preview";
   if (switching) setMode("edit");
-  const hit = issue.hits[0];
-  // Wait for setMode's own scroll correction before revealing the hit.
+  // Split stays split; Preview switches to Edit. Wait for setMode's own scroll correction.
   setTimeout(
     () => {
-      view.dispatch({ selection: { anchor: hit.from, head: hit.to }, scrollIntoView: true });
+      showHits(view, issue.hits);
       view.focus();
     },
     switching ? 120 : 0,
