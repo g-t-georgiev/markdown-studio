@@ -17,7 +17,7 @@ import { visit } from "unist-util-visit";
  * restored to their original source text, so only containers change meaning.
  */
 
-const KIND_TO_ALERT: Record<string, string> = {
+export const KIND_TO_ALERT: Record<string, string> = {
   note: "note",
   info: "note",
   tip: "tip",

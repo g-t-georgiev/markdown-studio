@@ -4,6 +4,8 @@ import "./style.css";
 import type { EditorView } from "@codemirror/view";
 import { detectFeatures } from "./compat/detect.ts";
 import { evaluate, type Issue } from "./compat/evaluate.ts";
+import type { FeatureHit } from "./compat/features.ts";
+import { canFix, fixHit, fixSource, minimalChange } from "./compat/fixes.ts";
 import { compatHighlight, showHits } from "./compat/highlight.ts";
 import { CompatPanel } from "./compat/ui.ts";
 import { createEditor, setDoc } from "./editor/setup.ts";
@@ -133,6 +135,7 @@ const view: EditorView = createEditor({
     scheduleRender();
   },
   extensions: [compatHighlight],
+  extraKeys: [{ key: "Mod-.", run: () => fixAtCursor() }],
 });
 
 let draftTimer = 0;
@@ -162,8 +165,8 @@ function updateTitle(): void {
 
 const compat = new CompatPanel({
   onShow: showIssue,
-  onFix: () => {},
-  canFix: () => false,
+  onFix: fixIssues,
+  canFix: (issue) => canFix(issue.feature),
 });
 
 // Safari has no requestIdleCallback.
@@ -177,7 +180,48 @@ let analysisHandle = 0;
 /** Analyse when the browser is idle, reusing the parse the preview just made. */
 function scheduleAnalysis(doc: RenderedMarkdown, source: string): void {
   cancelIdle(analysisHandle);
-  analysisHandle = whenIdle(() => compat.update(evaluate(detectFeatures(source, doc))));
+  analysisHandle = whenIdle(() => {
+    analyzed = { source, hits: detectFeatures(source, doc) };
+    compat.update(evaluate(analyzed.hits));
+  });
+}
+
+let analyzed: { source: string; hits: FeatureHit[] } | null = null;
+
+/** Replace the document with `after` as one undoable change, then re-render and re-analyse. */
+function applyFixed(before: string, after: string): boolean {
+  const change = minimalChange(before, after);
+  if (!change) return false;
+  view.dispatch({ changes: change, userEvent: "input.compatFix", scrollIntoView: true });
+  renderNow();
+  return true;
+}
+
+/** Fix every hit of the given issues (an issue may cover only some kinds, e.g. VitePress containers). */
+function fixIssues(issues: Issue[]): void {
+  const wanted = new Map<string, Set<string | undefined>>();
+  for (const issue of issues) {
+    const details = wanted.get(issue.feature) ?? new Set();
+    for (const hit of issue.hits) details.add(hit.detail);
+    wanted.set(issue.feature, details);
+  }
+  const before = view.state.doc.toString();
+  const fresh = analyzed?.source === before ? analyzed.hits : undefined;
+  const after = fixSource(before, (h) => wanted.get(h.feature)?.has(h.detail) ?? false, fresh);
+  applyFixed(before, after);
+}
+
+/** Ctrl+.: fix the innermost fixable feature under the cursor. */
+function fixAtCursor(): boolean {
+  const source = view.state.doc.toString();
+  const head = view.state.selection.main.head;
+  const hits = analyzed?.source === source ? analyzed.hits : detectFeatures(source);
+  const hit = hits
+    .filter((h) => h.from <= head && head <= h.to && canFix(h.feature))
+    .sort((a, b) => a.to - a.from - (b.to - b.from))[0];
+  const change = hit && fixHit(hit, source);
+  if (!change) return false;
+  return applyFixed(source, source.slice(0, change.from) + change.insert + source.slice(change.to));
 }
 
 function showIssue(issue: Issue): void {

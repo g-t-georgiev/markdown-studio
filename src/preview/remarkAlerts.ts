@@ -5,7 +5,7 @@ import { visit } from "unist-util-visit";
 export type AlertKind = "note" | "tip" | "important" | "warning" | "caution";
 
 /** Obsidian callout types (and aliases) mapped to the closest GitHub alert colour. */
-const CALLOUT_ALIASES: Record<string, AlertKind> = {
+export const CALLOUT_ALIASES: Record<string, AlertKind> = {
   note: "note",
   info: "note",
   todo: "note",
