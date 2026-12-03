@@ -46,6 +46,7 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 - **Editor**: Markdown and code-block syntax highlighting, list, task and blockquote continuation on Enter, auto-closing brackets, wrap-on-type for `* _ \` ~ = ( [ <`, smart URL paste (`[selection](url)`), search, folding, multi-cursor
 - **Files**: open, save and save as through the File System Access API (Chromium/Edge), drag and drop, and automatic draft recovery
 - **Folders** (Chrome and Edge): **Open Folder** (or drop a folder on the window) shows a file tree in the side panel, next to the outline. Open files from the tree, create files and folders, and drag a file into the editor to link it. Unsaved changes ask Save / Don't save / Cancel; a file changed by another program reloads when you come back (or asks before you overwrite it). The folder reopens on the next visit, and the file menu lists recent folders and files
+- **Following links** in a folder: click a relative link or [[wiki link]] in the preview (or Ctrl+click it in the editor) to open the file at the linked heading; Alt+Left / Alt+Right and the mouse's back and forward buttons go back and forward. Wiki links resolve like Obsidian (exact path, then the same name anywhere, nearest first); a link to a missing note offers to create it. Relative images and ![[embeds]] show in the preview, and pasted images are saved next to the document (in its ssets/ folder if it has one)
 - **Rendering**: CommonMark + GFM (tables, task lists, strikethrough, autolinks, footnotes), YAML/TOML frontmatter, and sanitized raw HTML
 - **GitHub alerts** (`> [!NOTE]` and the other four kinds) plus **Obsidian callouts** (custom titles, `[!type]-` / `[!type]+` folding, 25+ type aliases)
 - **Math**: inline `$…$` and display `$$…$$` via KaTeX
@@ -73,6 +74,8 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 | New / Open / Save / Save as   | `Ctrl+N` / `Ctrl+O` / `Ctrl+S` / `Ctrl+Shift+S` |
 | Files / Outline panel         | `Ctrl+Shift+E` / `Ctrl+Shift+O`                 |
 | Open folder                   | `Ctrl+Shift+Alt+O`                              |
+| Follow link in the editor     | `Ctrl+click`                                    |
+| Back / forward (linked files) | `Alt+Left` / `Alt+Right`                        |
 | Compatibility popover         | `Ctrl+Shift+K`                                  |
 | Next / previous issue         | `F8` / `Shift+F8`                               |
 | Fix syntax under the cursor   | `Ctrl+.`                                        |
@@ -118,6 +121,9 @@ src/
   workspace/workspace.ts  the open folder and its file list
   workspace/tree.ts     file tree view
   workspace/recent.ts   recent folders and files (IndexedDB)
+  workspace/linkAt.ts   the link under the cursor, for Ctrl+click (pure)
+  workspace/history.ts  back and forward through linked files
+  workspace/images.ts   object URLs for the folder's images, for the preview
   outline/toc.ts        table of contents generation and update
   links/model.ts        headings, targets and labels of the latest render
   links/complete.ts     link, reference, footnote, wiki and emoji completion
