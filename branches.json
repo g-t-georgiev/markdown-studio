@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T12:26:56Z",
+  "generatedAt": "2026-12-03T12:36:21Z",
   "branches": [
     {
-      "name": "chore/roadmap-vscode-extension",
-      "sha": "5e1f92792d49a76e5ea37ac8021901011c1dce87",
-      "date": "2026-12-03T14:26:39+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "docs: add a VS Code extension to the roadmap",
-      "path": "branch/chore-roadmap-vscode-extension/",
-      "build": {
-        "branch": "chore/roadmap-vscode-extension",
-        "sha": "5e1f92792d49a76e5ea37ac8021901011c1dce87",
-        "run": "47105672033",
-        "builtAt": "2026-12-03T12:26:55Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "d382591a8ee798f299f244d6feb3ad3dbdbdedd2",
-      "date": "2026-12-03T14:23:40+02:00",
+      "sha": "a6e1772d717c3162d69e4a6cbc9d9b86c213693b",
+      "date": "2026-12-03T14:36:04+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: v0.5.0 – UX polish (outline, link IntelliSense, slash commands, tables, images)",
+      "subject": "docs: add a VS Code extension to the roadmap",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "d382591a8ee798f299f244d6feb3ad3dbdbdedd2",
-        "run": "47105203431",
-        "builtAt": "2026-12-03T12:24:11Z"
+        "sha": "a6e1772d717c3162d69e4a6cbc9d9b86c213693b",
+        "run": "47107234137",
+        "builtAt": "2026-12-03T12:36:21Z"
       }
     },
     {
