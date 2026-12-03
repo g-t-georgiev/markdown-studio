@@ -129,6 +129,37 @@ export async function saveAs(
 }
 
 /**
+ * Save an exported file (HTML…): the save dialog, or a download where the browser has none.
+ * Returns false if the user cancelled.
+ */
+export async function saveExport(
+  suggestedName: string,
+  content: string,
+  type: { description: string; mime: string; extension: string },
+  startIn?: FileSystemHandle,
+): Promise<boolean> {
+  if (w.showSaveFilePicker) {
+    try {
+      const handle = await w.showSaveFilePicker({
+        suggestedName,
+        types: [{ description: type.description, accept: { [type.mime]: [type.extension] } }],
+        ...(startIn ? { startIn } : {}),
+      });
+      await saveToHandle(handle, content);
+      return true;
+    } catch (err) {
+      if (isAbort(err)) return false;
+      throw err;
+    }
+  }
+  const url = URL.createObjectURL(new Blob([content], { type: `${type.mime};charset=utf-8` }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: suggestedName });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
+}
+
+/**
  * Save an image beside the document: the save dialog opens in the document's folder.
  * Returns the chosen file name, null if the user cancelled, or undefined when the browser
  * cannot save files or the document has never been saved (so there is no folder).

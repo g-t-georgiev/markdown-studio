@@ -19,9 +19,11 @@ import {
   readDropped,
   saveImageNextTo,
   saveAs,
+  saveExport,
   saveToHandle,
   type OpenedFile,
 } from "./files/fileService.ts";
+import { exportHtml, printHtml, staticCopy } from "./export/html.ts";
 import { imageMarkdown } from "./files/images.ts";
 import { linkCompletionSource } from "./links/complete.ts";
 import { linkLint, showLinkIssues } from "./links/lint.ts";
@@ -109,6 +111,10 @@ app.innerHTML = `
       <button type="button" data-cmd="closeFolder" hidden>Close Folder</button>
       <button type="button" data-cmd="save">Save<kbd>${keys("Ctrl+S")}</kbd></button>
       <button type="button" data-cmd="saveAs">Save as…<kbd>${keys("Ctrl+Shift+S")}</kbd></button>
+      <div class="file-menu-separator" role="separator"></div>
+      <button type="button" data-cmd="exportHtml">Export HTML…</button>
+      <button type="button" data-cmd="print">Print or save as PDF…<kbd>${keys("Ctrl+P")}</kbd></button>
+      <button type="button" data-cmd="copyHtml">Copy as HTML</button>
       <div class="file-recent" hidden></div>
     </div>
   </div>
@@ -164,8 +170,9 @@ let pendingFolder: RecentEntry | null = null;
 
 // ── Preview ──────────────────────────────────────────────────
 
+const previewRoot = previewPane.querySelector<HTMLElement>(".markdown-body")!;
 const preview = new Preview({
-  root: previewPane.querySelector<HTMLElement>(".markdown-body")!,
+  root: previewRoot,
   onToggleTask(line) {
     const docLine = view.state.doc.line(line);
     const next = toggleTaskMarker(docLine.text);
@@ -1341,7 +1348,43 @@ const commands = {
       persistDraft(content);
     }
   },
+  async exportHtml() {
+    const html = await exportHtml(await settledPreview(), documentTitle());
+    const host = workspace.host;
+    await saveExport(
+      `${stem(current.name)}.html`,
+      html,
+      { description: "Web page", mime: "text/html", extension: ".html" },
+      host instanceof BrowserHost ? host.root : undefined,
+    );
+  },
+  async print() {
+    await printHtml(await exportHtml(await settledPreview(), documentTitle(), "light"));
+  },
+  async copyHtml() {
+    const root = await settledPreview();
+    const copy = await staticCopy(root);
+    const html = `<article class="markdown-body">${copy.innerHTML}</article>`;
+    await navigator.clipboard.write([
+      new ClipboardItem({
+        "text/html": new Blob([html], { type: "text/html" }),
+        "text/plain": new Blob([root.innerText], { type: "text/plain" }),
+      }),
+    ]);
+  },
 };
+
+/** The preview, up to date with the editor and done with highlighting, diagrams and images. */
+async function settledPreview(): Promise<HTMLElement> {
+  renderNow();
+  await preview.settled();
+  return previewRoot;
+}
+
+/** The exported document's title: its first heading, else the file name. */
+function documentTitle(): string {
+  return latest?.headings.find((h) => h.depth === 1)?.text ?? stem(current.name);
+}
 type Command = keyof typeof commands;
 
 async function openRecent(entry: RecentEntry): Promise<void> {
@@ -1451,6 +1494,7 @@ window.addEventListener(
     else if (key === "s") void commands.save().catch(reportError);
     else if (key === "o" && !e.shiftKey) void commands.open().catch(reportError);
     else if (key === "n" && !e.shiftKey) void commands.new().catch(reportError);
+    else if (key === "p" && !e.shiftKey) void commands.print().catch(reportError);
     else handled = false;
     if (handled) {
       e.preventDefault();
@@ -1459,6 +1503,10 @@ window.addEventListener(
   },
   { capture: true },
 );
+
+// The browser's own Print command prints the page: make sure the preview is current (in Edit
+// mode it may be behind). Ctrl+P goes through commands.print instead.
+window.addEventListener("beforeprint", () => renderNow());
 
 window.addEventListener("beforeunload", (e) => {
   if ((current.handle || current.path) && isDirty()) e.preventDefault();

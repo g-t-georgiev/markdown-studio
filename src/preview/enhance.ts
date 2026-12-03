@@ -43,8 +43,12 @@ function languageOf(code: Element): string | null {
   return null;
 }
 
-/** Shiki-highlight fenced code and swap ```mermaid blocks for diagrams. Async work is applied only if the node is still mounted. */
-export function enhanceCode(root: HTMLElement): void {
+/**
+ * Shiki-highlight fenced code and swap ```mermaid blocks for diagrams. Async work is applied only
+ * if the node is still mounted; the returned promises settle when it is done.
+ */
+export function enhanceCode(root: HTMLElement): Promise<unknown>[] {
+  const pending: Promise<unknown>[] = [];
   for (const code of root.querySelectorAll<HTMLElement>("pre > code")) {
     const lang = languageOf(code);
     if (!lang) continue;
@@ -52,7 +56,8 @@ export function enhanceCode(root: HTMLElement): void {
     const source = code.textContent ?? "";
 
     if (lang.toLowerCase() === "mermaid") {
-      mountMermaid(pre, source);
+      const rendering = mountMermaid(pre, source);
+      if (rendering) pending.push(rendering);
       continue;
     }
 
@@ -63,12 +68,15 @@ export function enhanceCode(root: HTMLElement): void {
       pre.classList.add("highlighted");
       continue;
     }
-    void highlight(lang, source).then((html) => {
-      if (html === null || !code.isConnected) return;
-      code.innerHTML = html;
-      pre.classList.add("highlighted");
-    });
+    pending.push(
+      highlight(lang, source).then((html) => {
+        if (html === null || !code.isConnected) return;
+        code.innerHTML = html;
+        pre.classList.add("highlighted");
+      }),
+    );
   }
+  return pending;
 }
 
 const ZOOM_CONTROLS = `
@@ -78,7 +86,7 @@ const ZOOM_CONTROLS = `
     <button type="button" data-zoom="reset" title="Reset view" aria-label="Reset view">⟲</button>
   </div>`;
 
-function mountMermaid(pre: HTMLPreElement, source: string): void {
+function mountMermaid(pre: HTMLPreElement, source: string): Promise<void> | null {
   const figure = document.createElement("figure");
   figure.className = "mermaid-diagram";
   if (pre.dataset.line) figure.dataset.line = pre.dataset.line;
@@ -92,10 +100,10 @@ function mountMermaid(pre: HTMLPreElement, source: string): void {
   const cached = cachedMermaid(source);
   if (cached) {
     canvas.innerHTML = cached;
-    return;
+    return null;
   }
   canvas.innerHTML = `<div class="diagram-status">Rendering diagram…</div>`;
-  void renderMermaid(source).then((result) => {
+  return renderMermaid(source).then((result) => {
     if (!figure.isConnected) return;
     if ("svg" in result) {
       canvas.innerHTML = result.svg;

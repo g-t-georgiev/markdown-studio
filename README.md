@@ -50,6 +50,7 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 - **Links across files** in a folder: completion suggests files after `](` and `![](` (paths relative to the document), headings of another file after `](other.md#`, every note after `[[` (images after `![[`) and a note's headings after `[[Note#`. Link checks report missing files, `#anchors` that match no heading in the linked file, and wiki links that match no note (with a fix that creates it) or several. Every note's headings and links are indexed in a background worker and refreshed when files change
 - **Backlinks**: the side panel's Links tab lists every note that links to the open one (Markdown or wiki links, with the line and the linked heading); click one to open it at the link. **Unlinked mentions** finds the note's name in other notes as plain text, and **Link** turns a mention into a wiki link
 - **Renaming**: F2 on a heading renames it and updates every link to it, in the document and across the folder (after showing which notes change). Right-click a file or folder in the tree (or Shift+F10) to rename or move it, which updates links to it and its own relative links, or to delete it, which lists the links that would break
+- **Export**: **Export HTML** saves one self-contained page (only the CSS it uses, images embedded, math as MathML so no fonts are needed, code colours and diagrams included, no scripts) in the colour scheme on screen. **Print or save as PDF** (Ctrl+P) prints a light version of the same page; **Copy as HTML** puts it on the clipboard for email and documents
 - **Rendering**: CommonMark + GFM (tables, task lists, strikethrough, autolinks, footnotes), YAML/TOML frontmatter, and sanitized raw HTML
 - **GitHub alerts** (`> [!NOTE]` and the other four kinds) plus **Obsidian callouts** (custom titles, `[!type]-` / `[!type]+` folding, 25+ type aliases)
 - **Math**: inline `$…$` and display `$$…$$` via KaTeX
@@ -135,6 +136,8 @@ src/
   workspace/mentions.ts  unlinked mentions of a note's name (pure)
   workspace/rewrite.ts  link rewrites for heading renames and file moves (pure)
   ui/contextMenu.ts     small floating menu (the tree's right-click menu)
+  export/html.ts        HTML export, printing and Copy as HTML
+  export/css.ts         picks the CSS rules an export needs (pure)
   preview/parse.ts      the DOM-free parse half of the pipeline (also used by the worker)
   workspace/images.ts   object URLs for the folder's images, for the preview
   outline/toc.ts        table of contents generation and update
