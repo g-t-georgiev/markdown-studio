@@ -1,7 +1,21 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T11:24:23Z",
+  "generatedAt": "2026-12-03T11:32:44Z",
   "branches": [
+    {
+      "name": "chore/welcome-compat-note",
+      "sha": "5ddc974a1ad6c57f4df4314ef1a40b03e4f82bb0",
+      "date": "2026-12-03T13:32:29+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "docs: explain the welcome document's 0/8 compatibility score",
+      "path": "branch/chore-welcome-compat-note/",
+      "build": {
+        "branch": "chore/welcome-compat-note",
+        "sha": "5ddc974a1ad6c57f4df4314ef1a40b03e4f82bb0",
+        "run": "47096930243",
+        "builtAt": "2026-12-03T11:32:44Z"
+      }
+    },
     {
       "name": "dev",
       "sha": "ccaecd29a691c2379e4f112e6406a70e78ad266e",
