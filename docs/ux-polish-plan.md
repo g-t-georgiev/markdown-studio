@@ -47,7 +47,7 @@ Completion (CodeMirror autocomplete, contributed as Markdown language data):
 | `[[`                         | headings (as `#Heading`) and wiki targets already used                  |
 | `:sm` (2+ letters)           | emoji shortcodes with the emoji itself as the icon                      |
 
-Not in code, inline code, math or frontmatter.
+Not in code, inline code, HTML comments or frontmatter (the editor grammar has no math nodes, so math is not excluded).
 
 ## 3. Live link validation
 

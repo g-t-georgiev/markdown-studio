@@ -1,6 +1,7 @@
 import "github-markdown-css/github-markdown.css";
 import "./style.css";
 
+import { markdownLanguage } from "@codemirror/lang-markdown";
 import { EditorView } from "@codemirror/view";
 import { detectFeatures } from "./compat/detect.ts";
 import { evaluate, type Issue } from "./compat/evaluate.ts";
@@ -16,6 +17,8 @@ import {
   saveToHandle,
   type OpenedFile,
 } from "./files/fileService.ts";
+import { linkCompletionSource } from "./links/complete.ts";
+import { collectLinks, EMPTY_MODEL, type LinkModel } from "./links/model.ts";
 import { OutlinePanel } from "./outline/panel.ts";
 import { findToc, sectionAt, upsertToc } from "./outline/toc.ts";
 import type { RenderedMarkdown } from "./preview/pipeline.ts";
@@ -116,6 +119,7 @@ const preview = new Preview({
   },
   onRendered(doc, source) {
     latest = doc;
+    links = collectLinks(doc.tree, doc.headings);
     outline.update(doc.headings);
     updateSection();
     scheduleAnalysis(doc, source);
@@ -124,6 +128,8 @@ const preview = new Preview({
 
 /** The most recent render: its headings feed the outline. */
 let latest: RenderedMarkdown | null = null;
+/** Headings, targets and labels of the latest render, for link completion. */
+let links: LinkModel = EMPTY_MODEL;
 
 let renderTimer = 0;
 function scheduleRender(): void {
@@ -147,6 +153,7 @@ const view: EditorView = createEditor({
   },
   extensions: [
     compatHighlight,
+    markdownLanguage.data.of({ autocomplete: linkCompletionSource(() => links) }),
     EditorView.updateListener.of((u) => {
       if (u.selectionSet) updateSection();
     }),
