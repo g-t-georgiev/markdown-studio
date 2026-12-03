@@ -1,19 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T13:34:22Z",
+  "generatedAt": "2026-12-03T14:00:07Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "60f9834e89c9cd165866d7cd616c25247debe0a4",
-      "date": "2026-12-03T14:49:15+02:00",
+      "sha": "6a70be69bc464607e717d9704d1d29137b427e80",
+      "date": "2026-12-03T15:59:48+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "docs: plan the workspace step and reorder the roadmap",
+      "subject": "feat(workspace): open a folder with a file tree",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "60f9834e89c9cd165866d7cd616c25247debe0a4",
-        "run": "47109384144",
-        "builtAt": "2026-12-03T12:49:32Z"
+        "sha": "6a70be69bc464607e717d9704d1d29137b427e80",
+        "run": "47121671383",
+        "builtAt": "2026-12-03T14:00:07Z"
       }
     },
     {
@@ -98,20 +98,6 @@
         "sha": "c523282bf94fe293fe1a2029fa47105dde0d9c60",
         "run": "47113038990",
         "builtAt": "2026-12-03T13:11:21Z"
-      }
-    },
-    {
-      "name": "feature/workspace-folder",
-      "sha": "979739addc5d90ef0723ee550c41172df2d4a621",
-      "date": "2026-12-03T14:59:24+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(workspace): open a folder with a file tree",
-      "path": "branch/feature-workspace-folder/",
-      "build": {
-        "branch": "feature/workspace-folder",
-        "sha": "979739addc5d90ef0723ee550c41172df2d4a621",
-        "run": "47111066626",
-        "builtAt": "2026-12-03T12:59:45Z"
       }
     },
     {
