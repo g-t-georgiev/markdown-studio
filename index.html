@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Markdown Studio · Branch previews</title>
+    <link rel="icon" type="image/svg+xml" href="branch/main/favicon.svg" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #1f2328;
+        --muted: #59636e;
+        --border: #d1d9e0;
+        --card: #f6f8fa;
+        --accent: #0969da;
+        --ok: #1a7f37;
+        --warn: #9a6700;
+        --off: #818b98;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1117;
+          --fg: #f0f6fc;
+          --muted: #9198a1;
+          --border: #3d444d;
+          --card: #151b23;
+          --accent: #4493f8;
+          --ok: #3fb950;
+          --warn: #d29922;
+          --off: #656c76;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      main {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 48px 20px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 28px;
+      }
+      .sub {
+        margin: 0 0 32px;
+        color: var(--muted);
+      }
+      .sub a,
+      .meta a {
+        color: inherit;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 12px;
+      }
+      li {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--card);
+        transition: border-color 0.15s;
+      }
+      li:hover {
+        border-color: var(--accent);
+      }
+      .entry {
+        display: block;
+        padding: 14px 16px 0;
+        color: inherit;
+        text-decoration: none;
+      }
+      .head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .name {
+        font-weight: 600;
+        font-size: 16px;
+        color: var(--accent);
+      }
+      .tag {
+        font-size: 12px;
+        padding: 1px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+      .status {
+        margin-left: auto;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--muted);
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--off);
+      }
+      .status.ok .dot {
+        background: var(--ok);
+      }
+      .status.behind .dot {
+        background: var(--warn);
+      }
+      .subject {
+        margin: 8px 0 6px;
+      }
+      .meta {
+        padding: 0 16px 14px;
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 12px;
+      }
+      .empty,
+      .error {
+        color: var(--muted);
+      }
+      footer {
+        margin-top: 32px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Markdown Studio</h1>
+      <p class="sub" id="sub">Live builds of every active branch.</p>
+      <ul id="branches" aria-live="polite"></ul>
+      <footer id="footer"></footer>
+    </main>
+    <script>
+      const PINNED = ["main", "dev"];
+      const list = document.getElementById("branches");
+      const relative = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+      const absolute = new Intl.DateTimeFormat(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function ago(iso) {
+        const seconds = (new Date(iso).getTime() - Date.now()) / 1000;
+        const steps = [
+          ["year", 31536000],
+          ["month", 2592000],
+          ["week", 604800],
+          ["day", 86400],
+          ["hour", 3600],
+          ["minute", 60],
+        ];
+        for (const [unit, size] of steps) {
+          if (Math.abs(seconds) >= size) return relative.format(Math.round(seconds / size), unit);
+        }
+        return "just now";
+      }
+
+      function time(iso) {
+        const node = el("time", "", ago(iso));
+        node.dateTime = iso;
+        node.title = absolute.format(new Date(iso));
+        return node;
+      }
+
+      function render(data) {
+        const repoUrl = `https://github.com/${data.repo}`;
+        const sub = document.getElementById("sub");
+        sub.textContent = "Live builds of every active branch of ";
+        const repoLink = el("a", "", data.repo);
+        repoLink.href = repoUrl;
+        sub.append(repoLink, ".");
+
+        const branches = [...data.branches].sort((a, b) => {
+          const pa = PINNED.indexOf(a.name);
+          const pb = PINNED.indexOf(b.name);
+          if (pa !== pb) return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb);
+          return b.date.localeCompare(a.date);
+        });
+
+        list.replaceChildren();
+        if (!branches.length) list.append(el("li", "empty entry", "No branches yet."));
+
+        for (const b of branches) {
+          const item = el("li");
+          // The whole card links to the build; commit and branch links sit outside it.
+          const card = el(b.build ? "a" : "div", "entry");
+          if (b.build) card.href = b.path;
+
+          const head = el("div", "head");
+          head.append(el("span", "name", b.name));
+          if (PINNED.includes(b.name)) {
+            head.append(el("span", "tag", b.name === "main" ? "production" : "integration"));
+          }
+          const status = el("span", "status");
+          status.append(el("span", "dot"));
+          if (!b.build) {
+            status.append("no build yet");
+          } else if (b.build.sha === b.sha) {
+            status.classList.add("ok");
+            status.append("build up to date");
+          } else {
+            status.classList.add("behind");
+            status.append(`build is at ${b.build.sha.slice(0, 7)}`);
+          }
+          head.append(status);
+
+          card.append(head, el("div", "subject", b.subject));
+          item.append(card);
+
+          const meta = el("div", "meta");
+          const commit = el("a");
+          commit.href = `${repoUrl}/commit/${b.sha}`;
+          commit.append(el("code", "", b.sha.slice(0, 7)));
+          const author = el("span", "", b.author);
+          const tree = el("a", "", "source");
+          tree.href = `${repoUrl}/tree/${encodeURIComponent(b.name).replace(/%2F/g, "/")}`;
+          meta.append(commit, author, time(b.date), tree);
+          item.append(meta);
+          list.append(item);
+        }
+
+        document.getElementById("footer").textContent =
+          `Updated ${absolute.format(new Date(data.generatedAt))}.`;
+      }
+
+      fetch("branches.json", { cache: "no-store" })
+        .then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        })
+        .then(render)
+        .catch((err) => {
+          list.replaceChildren(el("li", "error entry", `Could not load branches: ${err.message}`));
+        });
+    </script>
+  </body>
+</html>
