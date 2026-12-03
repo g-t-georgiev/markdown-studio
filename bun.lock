@@ -16,6 +16,7 @@
         "@lezer/highlight": "^1.2.5",
         "@lezer/markdown": "^1.8.3",
         "codemirror": "^6.0.2",
+        "gemoji": "^8.1.0",
         "github-markdown-css": "^5.9.0",
         "katex": "^0.19.1",
         "mermaid": "^12.4.1",
@@ -35,6 +36,7 @@
         "shiki": "^4.6.0",
         "unified": "^11.0.5",
         "unist-util-visit": "^5.2.0",
+        "vfile": "^6.0.3",
       },
       "devDependencies": {
         "@types/hast": "^3.0.5",
