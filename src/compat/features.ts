@@ -24,6 +24,7 @@ export const FEATURES = [
   "superscript",
   "deflist",
   "container",
+  "image-data-uri",
 ] as const;
 
 export type StaticFeatureId = (typeof FEATURES)[number];
@@ -66,6 +67,7 @@ const LABELS: Record<StaticFeatureId, string> = {
   superscript: "Superscript (x^2^)",
   deflist: "Definition lists",
   container: "Custom containers (:::)",
+  "image-data-uri": "Embedded images (data: URIs)",
 };
 
 export function featureLabel(id: FeatureId): string {

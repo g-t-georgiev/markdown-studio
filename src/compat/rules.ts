@@ -47,13 +47,18 @@ export const PLATFORMS: Platform[] = [
     sources: [
       "https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax",
       "https://github.blog/changelog/2023-12-14-new-markdown-extension-alerts-provide-distinctive-styling-for-significant-content/",
+      // Data URIs: the GitLab issue documents that GitHub strips them too.
+      "https://gitlab.com/gitlab-org/gitlab/-/issues/299136",
     ],
   },
   {
     id: "gitlab",
     name: "GitLab",
     verifiedAt: "2026-12-03",
-    sources: ["https://docs.gitlab.com/user/markdown/"],
+    sources: [
+      "https://docs.gitlab.com/user/markdown/",
+      "https://gitlab.com/gitlab-org/gitlab/-/issues/299136",
+    ],
   },
   {
     id: "vscode",
@@ -142,6 +147,7 @@ const tableRules = (vscodeTasks: Rule): Partial<Record<StaticFeatureId, Rule>> =
 
 export const RULES: Matrix = {
   commonmark: {
+    "image-data-uri": YES,
     table: GFM_ONLY_IN_COMMONMARK,
     "table-align": GFM_ONLY_IN_COMMONMARK,
     strikethrough: GFM_ONLY_IN_COMMONMARK,
@@ -157,6 +163,7 @@ export const RULES: Matrix = {
     "html-attr:class": YES,
   },
   gfm: {
+    "image-data-uri": YES,
     ...tableRules(YES),
     "strike-single": YES,
     "alert-github": plainQuote("alerts are a GitHub.com extension"),
@@ -168,6 +175,9 @@ export const RULES: Matrix = {
     "html-attr:class": YES,
   },
   github: {
+    "image-data-uri": stripped(
+      "GitHub's sanitizer removes data: image sources; the image is blank",
+    ),
     ...tableRules(YES),
     "strike-single": YES,
     footnote: YES,
@@ -185,6 +195,9 @@ export const RULES: Matrix = {
     "html-attr:class": stripped("GitHub removes class attributes"),
   },
   gitlab: {
+    "image-data-uri": stripped(
+      "GitLab's sanitizer removes data: image sources; the image is blank",
+    ),
     ...tableRules(YES),
     "strike-single": YES,
     footnote: YES,
@@ -200,6 +213,7 @@ export const RULES: Matrix = {
     "html-attr:class": stripped("GitLab removes class attributes"),
   },
   vscode: {
+    "image-data-uri": YES,
     ...tableRules(raw("The built-in preview shows [ ] literally (needs an extension)")),
     "strike-single": raw("markdown-it only supports ~~double tildes~~"),
     footnote: raw("Needs the Markdown Footnotes extension"),
@@ -215,6 +229,7 @@ export const RULES: Matrix = {
     "html-attr:class": YES,
   },
   obsidian: {
+    "image-data-uri": YES,
     ...tableRules(YES),
     "strike-single": raw("Obsidian only supports ~~double tildes~~"),
     footnote: YES,
@@ -233,6 +248,7 @@ export const RULES: Matrix = {
     highlight: YES,
   },
   pandoc: {
+    "image-data-uri": YES,
     ...tableRules(YES),
     "strike-single": raw("Pandoc reads ~x~ as subscript, which cannot contain spaces"),
     footnote: YES,
@@ -253,6 +269,7 @@ export const RULES: Matrix = {
     container: partial("Becomes a fenced div with a class, unstyled"),
   },
   vitepress: {
+    "image-data-uri": YES,
     ...tableRules(YES),
     "strike-single": raw("markdown-it only supports ~~double tildes~~"),
     footnote: raw("Needs markdown-it-footnote"),
