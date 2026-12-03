@@ -45,6 +45,46 @@ function greet(name: string): string {
 > 2. Second
 >    - Nested bullet
 
+## Alerts
+
+> [!NOTE]
+> GitHub-style alerts: `NOTE`, `TIP`, `IMPORTANT`, `WARNING` and `CAUTION`.
+
+> [!TIP]
+> Obsidian callouts work too, including custom titles and folding.
+
+> [!warning]- Click to expand (an Obsidian fold callout)
+> This one starts collapsed.
+
+## Math
+
+Inline math like $e^{i\pi} + 1 = 0$, and display math:
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
+$$
+
+## Diagrams
+
+```mermaid
+flowchart LR
+  A[Write Markdown] --> B{Preview?}
+  B -- yes --> C[Rendered view]
+  B -- no --> D[Editor]
+  C <--> D
+```
+
+Hold <kbd>Ctrl</kbd> and scroll to zoom a diagram, or drag to pan it.
+
+## Diffs, emoji and footnotes
+
+```diff
+- old line
++ new line
+```
+
+Shortcodes become emoji :rocket: :sparkles:, and footnotes link both ways.[^1]
+
 <details>
 <summary>Raw HTML is supported (and sanitized)</summary>
 
@@ -54,4 +94,6 @@ You can use `<details>`, `<kbd>`, <mark>mark</mark>, H<sub>2</sub>O, x<sup>2</su
 
 ---
 
-Coming next: alerts, math, Mermaid diagrams, footnotes and the **platform compatibility analyzer**.
+Coming next: WikiLinks, `==highlights==`, definition lists and the **platform compatibility analyzer**.
+
+[^1]: Like this one. Click the arrow to jump back.

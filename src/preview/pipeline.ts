@@ -1,13 +1,18 @@
 import type { Element, Root as HastRoot } from "hast";
+import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
+import rehypeSlug from "rehype-slug";
 import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
 import remarkFrontmatter from "remark-frontmatter";
+import remarkGemoji from "remark-gemoji";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
+import { remarkAlerts } from "./remarkAlerts.ts";
 
 /** Block-level tags that get a `data-line` attribute for scroll sync and source mapping. */
 const LINE_TAGGED = new Set([
@@ -59,7 +64,26 @@ const schema: SanitizeSchema = {
     img: [...(defaultSchema.attributes?.img ?? []), "width", "height", "align", "loading"],
     source: ["srcSet", "media", "type"],
     abbr: ["title"],
-    code: [...(defaultSchema.attributes?.code ?? []), ["className", /^language-./]],
+    code: [
+      ...(defaultSchema.attributes?.code ?? []),
+      ["className", /^language-./, "math-inline", "math-display"],
+    ],
+    div: [
+      ...(defaultSchema.attributes?.div ?? []),
+      [
+        "className",
+        "markdown-alert",
+        "markdown-alert-note",
+        "markdown-alert-tip",
+        "markdown-alert-important",
+        "markdown-alert-warning",
+        "markdown-alert-caution",
+      ],
+      "dataAlertType",
+      "dataAlertSource",
+      "dataAlertFold",
+    ],
+    p: [...(defaultSchema.attributes?.p ?? []), ["className", "markdown-alert-title"]],
     input: [...(defaultSchema.attributes?.input ?? []), "dataLine"],
   },
 };
@@ -68,10 +92,17 @@ const processor = unified()
   .use(remarkParse)
   .use(remarkFrontmatter, ["yaml", "toml"])
   .use(remarkGfm)
+  .use(remarkMath)
+  .use(remarkGemoji)
+  .use(remarkAlerts)
   .use(remarkRehype, { allowDangerousHtml: true })
   .use(rehypeRaw)
   .use(rehypeSourceLines)
+  // GitHub-compatible heading ids (github-slugger), so `#anchor` links resolve.
+  .use(rehypeSlug)
   .use(rehypeSanitize, schema)
+  // KaTeX runs after sanitizing: its trusted output (MathML + spans) would not survive the allowlist.
+  .use(rehypeKatex, { strict: "ignore" })
   .use(rehypeStringify);
 
 export function renderMarkdown(source: string): string {

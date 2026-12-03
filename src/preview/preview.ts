@@ -1,3 +1,6 @@
+import "katex/dist/katex.min.css";
+import { enhanceAlerts, enhanceCode, installDiagramGestures, zoomDiagram } from "./enhance.ts";
+import { onThemeChange } from "./mermaid.ts";
 import { renderMarkdown } from "./pipeline.ts";
 
 export interface PreviewOptions {
@@ -22,6 +25,9 @@ export class Preview {
     this.root = opts.root;
     this.root.addEventListener("click", this.handleClick);
     this.root.addEventListener("dblclick", this.handleDblClick);
+    this.root.addEventListener("keydown", this.handleKeydown);
+    installDiagramGestures(this.root);
+    onThemeChange(() => this.refresh());
   }
 
   render(source: string): void {
@@ -31,8 +37,18 @@ export class Preview {
     this.enhance();
   }
 
+  /** Force a full re-render (e.g. after a theme change). */
+  refresh(): void {
+    const source = this.lastSource;
+    this.lastSource = null;
+    if (source !== null) this.render(source);
+  }
+
   /** Post-process rendered HTML: interactive tasks, copy buttons, safe external links. */
   private enhance(): void {
+    enhanceAlerts(this.root);
+    enhanceCode(this.root);
+
     for (const box of this.root.querySelectorAll<HTMLInputElement>(
       "li.task-list-item > input[type=checkbox]",
     )) {
@@ -69,6 +85,21 @@ export class Preview {
       return;
     }
 
+    const zoom = target.closest<HTMLButtonElement>(".diagram-controls button[data-zoom]");
+    if (zoom) {
+      const figure = zoom.closest<HTMLElement>(".mermaid-diagram");
+      if (figure) zoomDiagram(figure, zoom.dataset.zoom as "in" | "out" | "reset");
+      return;
+    }
+
+    const foldTitle = target.closest<HTMLElement>(
+      ".markdown-alert.foldable > .markdown-alert-title",
+    );
+    if (foldTitle) {
+      foldTitle.parentElement!.classList.toggle("collapsed");
+      return;
+    }
+
     const copy = target.closest<HTMLButtonElement>("button.copy-code");
     if (copy) {
       const code = copy.parentElement?.querySelector("code")?.textContent ?? "";
@@ -95,7 +126,19 @@ export class Preview {
     }
   };
 
+  private handleKeydown = (event: KeyboardEvent): void => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const foldTitle = (event.target as HTMLElement).closest<HTMLElement>(
+      ".markdown-alert.foldable > .markdown-alert-title",
+    );
+    if (foldTitle) {
+      event.preventDefault();
+      foldTitle.parentElement!.classList.toggle("collapsed");
+    }
+  };
+
   private handleDblClick = (event: MouseEvent): void => {
+    if ((event.target as HTMLElement).closest(".diagram-viewport, .diagram-controls")) return;
     const block = (event.target as HTMLElement).closest<HTMLElement>("[data-line]");
     if (block?.dataset.line) this.opts.onJumpToSource(Number(block.dataset.line));
   };
