@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T11:13:07Z",
+  "generatedAt": "2026-12-03T11:14:28Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "685e489dc4cf8d1b9a769ce03842c1840f873238",
-      "date": "2026-12-03T13:09:55+02:00",
+      "sha": "a81672438d6c47c4a158cf079fbc280599ff3a42",
+      "date": "2026-12-03T13:14:10+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore(ci): add regression tests, CI and per-branch Pages previews",
+      "subject": "feat(compat): add platform compatibility analyzer",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "685e489dc4cf8d1b9a769ce03842c1840f873238",
-        "run": "47093240327",
-        "builtAt": "2026-12-03T11:10:14Z"
-      }
-    },
-    {
-      "name": "feature/compat-analyzer",
-      "sha": "edbf02f95d766b4ee4288a7cc9e11f1bdb80560c",
-      "date": "2026-12-03T13:12:48+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "test(compat): make the analyzer perf test robust on CI runners",
-      "path": "branch/feature-compat-analyzer/",
-      "build": {
-        "branch": "feature/compat-analyzer",
-        "sha": "edbf02f95d766b4ee4288a7cc9e11f1bdb80560c",
-        "run": "47093721689",
-        "builtAt": "2026-12-03T11:13:07Z"
+        "sha": "a81672438d6c47c4a158cf079fbc280599ff3a42",
+        "run": "47093941466",
+        "builtAt": "2026-12-03T11:14:28Z"
       }
     },
     {
