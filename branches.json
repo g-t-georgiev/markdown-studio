@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T13:03:17Z",
+  "generatedAt": "2026-12-03T13:11:21Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "60f9834e89c9cd165866d7cd616c25247debe0a4",
         "run": "47109384144",
         "builtAt": "2026-12-03T12:49:32Z"
+      }
+    },
+    {
+      "name": "feature/workspace-checks",
+      "sha": "c523282bf94fe293fe1a2029fa47105dde0d9c60",
+      "date": "2026-12-03T15:10:57+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(workspace): complete and check links across files",
+      "path": "branch/feature-workspace-checks/",
+      "build": {
+        "branch": "feature/workspace-checks",
+        "sha": "c523282bf94fe293fe1a2029fa47105dde0d9c60",
+        "run": "47113038990",
+        "builtAt": "2026-12-03T13:11:21Z"
       }
     },
     {
