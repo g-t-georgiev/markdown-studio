@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T11:32:44Z",
+  "generatedAt": "2026-12-03T11:41:36Z",
   "branches": [
     {
       "name": "chore/welcome-compat-note",
@@ -28,6 +28,20 @@
         "sha": "ccaecd29a691c2379e4f112e6406a70e78ad266e",
         "run": "47095558146",
         "builtAt": "2026-12-03T11:24:23Z"
+      }
+    },
+    {
+      "name": "feature/outline",
+      "sha": "c3739a704c1cfde1eb7f9d045a1c5a95c0153917",
+      "date": "2026-12-03T13:41:05+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(outline): add an outline panel and table of contents",
+      "path": "branch/feature-outline/",
+      "build": {
+        "branch": "feature/outline",
+        "sha": "c3739a704c1cfde1eb7f9d045a1c5a95c0153917",
+        "run": "47098335210",
+        "builtAt": "2026-12-03T11:41:36Z"
       }
     },
     {
