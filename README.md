@@ -48,6 +48,7 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 - **Folders** (Chrome and Edge): **Open Folder** (or drop a folder on the window) shows a file tree in the side panel, next to the outline. Open files from the tree, create files and folders, and drag a file into the editor to link it. Unsaved changes ask Save / Don't save / Cancel; a file changed by another program reloads when you come back (or asks before you overwrite it). The folder reopens on the next visit, and the file menu lists recent folders and files
 - **Following links** in a folder: click a relative link or [[wiki link]] in the preview (or Ctrl+click it in the editor) to open the file at the linked heading; Alt+Left / Alt+Right and the mouse's back and forward buttons go back and forward. Wiki links resolve like Obsidian (exact path, then the same name anywhere, nearest first); a link to a missing note offers to create it. Relative images and ![[embeds]] show in the preview, and pasted images are saved next to the document (in its ssets/ folder if it has one)
 - **Links across files** in a folder: completion suggests files after `](` and `![](` (paths relative to the document), headings of another file after `](other.md#`, every note after `[[` (images after `![[`) and a note's headings after `[[Note#`. Link checks report missing files, `#anchors` that match no heading in the linked file, and wiki links that match no note (with a fix that creates it) or several. Every note's headings and links are indexed in a background worker and refreshed when files change
+- **Backlinks**: the side panel's Links tab lists every note that links to the open one (Markdown or wiki links, with the line and the linked heading); click one to open it at the link. **Unlinked mentions** finds the note's name in other notes as plain text, and **Link** turns a mention into a wiki link
 - **Rendering**: CommonMark + GFM (tables, task lists, strikethrough, autolinks, footnotes), YAML/TOML frontmatter, and sanitized raw HTML
 - **GitHub alerts** (`> [!NOTE]` and the other four kinds) plus **Obsidian callouts** (custom titles, `[!type]-` / `[!type]+` folding, 25+ type aliases)
 - **Math**: inline `$…$` and display `$$…$$` via KaTeX
@@ -115,7 +116,7 @@ src/
   compat/highlight.ts   editor decorations and F8 navigation
   compat/fixes.ts       quick fixes
   outline/panel.ts      outline view (filter, keyboard navigation, current section)
-  ui/sidePanel.ts       the left panel and its tabs (files, outline)
+  ui/sidePanel.ts       the left panel and its tabs (files, outline, links)
   ui/dialog.ts          modal dialogs (save changes?, names)
   workspace/host.ts     WorkspaceHost: what the app needs from a folder; in-memory host for tests
   workspace/browserHost.ts  WorkspaceHost over the File System Access API
@@ -129,6 +130,8 @@ src/
   workspace/index.ts    WorkspaceIndex: every note's headings and links, cached by modification time
   workspace/indexWorker.ts  runs the indexer off the main thread (workerShim.ts stands in for document)
   workspace/checks.ts   link checks across files (pure)
+  workspace/backlinks.ts  backlinks and unlinked mentions view
+  workspace/mentions.ts  unlinked mentions of a note's name (pure)
   preview/parse.ts      the DOM-free parse half of the pipeline (also used by the worker)
   workspace/images.ts   object URLs for the folder's images, for the preview
   outline/toc.ts        table of contents generation and update
