@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T11:50:38Z",
+  "generatedAt": "2026-12-03T11:52:51Z",
   "branches": [
     {
       "name": "chore/welcome-compat-note",
@@ -70,6 +70,20 @@
         "sha": "2d6b898fc4ec069472065d56f8c00ba27a8e6eee",
         "run": "47098742391",
         "builtAt": "2026-12-03T11:44:15Z"
+      }
+    },
+    {
+      "name": "feature/slash-commands",
+      "sha": "618a04660882c6c573416d30163a2394711a7e25",
+      "date": "2026-12-03T13:52:29+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(editor): add slash commands",
+      "path": "branch/feature-slash-commands/",
+      "build": {
+        "branch": "feature/slash-commands",
+        "sha": "618a04660882c6c573416d30163a2394711a7e25",
+        "run": "47100103896",
+        "builtAt": "2026-12-03T11:52:49Z"
       }
     },
     {
