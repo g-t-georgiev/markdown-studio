@@ -1,0 +1,335 @@
+import "github-markdown-css/github-markdown.css";
+import "./style.css";
+
+import type { EditorView } from "@codemirror/view";
+import { createEditor, setDoc } from "./editor/setup.ts";
+import {
+  openFile,
+  readDroppedFile,
+  saveAs,
+  saveToHandle,
+  type OpenedFile,
+} from "./files/fileService.ts";
+import { Preview, toggleTaskMarker } from "./preview/preview.ts";
+import welcome from "./sample.md?raw";
+import {
+  editorTopLine,
+  previewTopLine,
+  scrollEditorToLine,
+  scrollPreviewToLine,
+  ScrollSync,
+} from "./sync/scroll.ts";
+import { ModeToggle, type Mode } from "./ui/modeToggle.ts";
+
+const DRAFT_KEY = "markdown-studio:draft";
+const MODE_KEY = "markdown-studio:mode";
+const RENDER_DEBOUNCE_MS = 150;
+
+// ── DOM skeleton ─────────────────────────────────────────────
+
+const app = document.querySelector<HTMLDivElement>("#app")!;
+app.innerHTML = `
+  <div class="file-chip" title="File">
+    <button type="button" class="file-name"></button>
+    <div class="file-menu" hidden>
+      <button type="button" data-cmd="new">New<kbd>Ctrl+N</kbd></button>
+      <button type="button" data-cmd="open">Open…<kbd>Ctrl+O</kbd></button>
+      <button type="button" data-cmd="save">Save<kbd>Ctrl+S</kbd></button>
+      <button type="button" data-cmd="saveAs">Save as…<kbd>Ctrl+Shift+S</kbd></button>
+    </div>
+  </div>
+  <main class="panes">
+    <section class="pane editor-pane" aria-label="Markdown source"></section>
+    <section class="pane preview-pane" aria-label="Preview" tabindex="-1">
+      <article class="markdown-body"></article>
+    </section>
+  </main>
+  <div class="drop-overlay" hidden>Drop a Markdown file to open it</div>
+`;
+
+const editorPane = app.querySelector<HTMLElement>(".editor-pane")!;
+const previewPane = app.querySelector<HTMLElement>(".preview-pane")!;
+const fileChip = app.querySelector<HTMLElement>(".file-chip")!;
+const fileNameEl = app.querySelector<HTMLButtonElement>(".file-name")!;
+const fileMenu = app.querySelector<HTMLElement>(".file-menu")!;
+const dropOverlay = app.querySelector<HTMLElement>(".drop-overlay")!;
+
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+if (isMac)
+  for (const k of fileMenu.querySelectorAll("kbd"))
+    k.textContent = k.textContent!.replace("Ctrl+", "⌘");
+
+// ── Document state ───────────────────────────────────────────
+
+let current: OpenedFile = { name: "Untitled.md", content: "", handle: null };
+let savedContent = "";
+
+function loadInitialDoc(): string {
+  try {
+    const draft = localStorage.getItem(DRAFT_KEY);
+    if (draft) {
+      const parsed = JSON.parse(draft) as { name: string; content: string };
+      current.name = parsed.name;
+      return parsed.content;
+    }
+  } catch {
+    /* storage unavailable or corrupt: fall through */
+  }
+  current.name = "Welcome.md";
+  savedContent = welcome;
+  return welcome;
+}
+
+const initialDoc = loadInitialDoc();
+
+// ── Preview ──────────────────────────────────────────────────
+
+const preview = new Preview({
+  root: previewPane.querySelector<HTMLElement>(".markdown-body")!,
+  onToggleTask(line) {
+    const docLine = view.state.doc.line(line);
+    const next = toggleTaskMarker(docLine.text);
+    if (next === null) return;
+    const keep = previewPane.scrollTop;
+    view.dispatch({
+      changes: { from: docLine.from, to: docLine.to, insert: next },
+      userEvent: "input.toggleTask",
+    });
+    renderNow();
+    previewPane.scrollTop = keep;
+  },
+  onJumpToSource(line) {
+    if (mode === "preview") setMode("edit");
+    const pos = view.state.doc.line(Math.min(line, view.state.doc.lines)).from;
+    view.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
+    view.focus();
+  },
+});
+
+let renderTimer = 0;
+function scheduleRender(): void {
+  clearTimeout(renderTimer);
+  renderTimer = window.setTimeout(renderNow, RENDER_DEBOUNCE_MS);
+}
+function renderNow(): void {
+  clearTimeout(renderTimer);
+  preview.render(view.state.doc.toString());
+}
+
+// ── Editor ───────────────────────────────────────────────────
+
+const view: EditorView = createEditor({
+  parent: editorPane,
+  doc: initialDoc,
+  onChange(doc) {
+    updateTitle();
+    persistDraft(doc);
+    scheduleRender();
+  },
+});
+
+let draftTimer = 0;
+function persistDraft(doc: string): void {
+  clearTimeout(draftTimer);
+  draftTimer = window.setTimeout(() => {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ name: current.name, content: doc }));
+    } catch {
+      /* quota or privacy mode */
+    }
+  }, 400);
+}
+
+function isDirty(): boolean {
+  return view.state.doc.toString() !== savedContent;
+}
+
+function updateTitle(): void {
+  const dirty = isDirty();
+  fileNameEl.textContent = current.name;
+  fileNameEl.classList.toggle("dirty", dirty);
+  document.title = `${dirty ? "● " : ""}${current.name} — Markdown Studio`;
+}
+
+// ── Modes ────────────────────────────────────────────────────
+
+const scrollSync = new ScrollSync(view, previewPane);
+const toggle = new ModeToggle((m) => setMode(m === mode && m === "split" ? lastSingleMode : m));
+app.append(toggle.el);
+
+let mode: Mode = "preview";
+let lastSingleMode: Exclude<Mode, "split"> = "preview";
+
+function setMode(next: Mode, initial = false): void {
+  if (next === mode && !initial) return;
+
+  // Capture the reader's position in whatever is currently visible.
+  const line = initial ? 1 : mode === "edit" ? editorTopLine(view) : previewTopLine(previewPane);
+  const cursorLine = view.state.doc.lineAt(view.state.selection.main.head).number;
+  const from = mode;
+
+  mode = next;
+  if (next !== "split") lastSingleMode = next;
+  app.dataset.mode = next;
+  toggle.set(next);
+  scrollSync.enabled = next === "split";
+  try {
+    localStorage.setItem(MODE_KEY, next);
+  } catch {
+    /* ignore */
+  }
+
+  if (next !== "edit") renderNow();
+  if (initial) return;
+
+  view.requestMeasure();
+  requestAnimationFrame(() => {
+    if (next === "edit") {
+      scrollEditorToLine(view, line);
+      view.focus();
+    } else if (next === "preview") {
+      scrollPreviewToLine(previewPane, line);
+      if (from === "edit") preview.flashLine(cursorLine);
+      previewPane.focus({ preventScroll: true });
+    } else {
+      scrollEditorToLine(view, line);
+      scrollPreviewToLine(previewPane, line);
+    }
+    // A hidden editor only has estimated line heights; once CodeMirror has
+    // measured the real ones, correct the position.
+    if (next !== "preview") setTimeout(() => scrollEditorToLine(view, line), 80);
+  });
+}
+
+// ── File commands ────────────────────────────────────────────
+
+function loadFile(file: OpenedFile): void {
+  current = file;
+  savedContent = file.content;
+  setDoc(view, file.content);
+  updateTitle();
+  renderNow();
+  previewPane.scrollTop = 0;
+  view.scrollDOM.scrollTop = 0;
+}
+
+function confirmDiscard(): boolean {
+  return !isDirty() || confirm(`Discard unsaved changes to ${current.name}?`);
+}
+
+const commands = {
+  async new() {
+    if (!confirmDiscard()) return;
+    loadFile({ name: "Untitled.md", content: "", handle: null });
+    setMode("edit");
+  },
+  async open() {
+    if (!confirmDiscard()) return;
+    const file = await openFile();
+    if (file) loadFile(file);
+  },
+  async save() {
+    const content = view.state.doc.toString();
+    if (await saveToHandle(current.handle, content)) {
+      savedContent = content;
+      updateTitle();
+    } else {
+      await commands.saveAs();
+    }
+  },
+  async saveAs() {
+    const content = view.state.doc.toString();
+    const file = await saveAs(current.name, content);
+    if (file) {
+      current = { ...file };
+      savedContent = content;
+      updateTitle();
+      persistDraft(content);
+    }
+  },
+};
+type Command = keyof typeof commands;
+
+fileNameEl.addEventListener("click", () => (fileMenu.hidden = !fileMenu.hidden));
+fileMenu.addEventListener("click", (e) => {
+  const cmd = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-cmd]")?.dataset
+    .cmd as Command;
+  fileMenu.hidden = true;
+  if (cmd) void commands[cmd]().catch(reportError);
+});
+document.addEventListener("pointerdown", (e) => {
+  if (!fileChip.contains(e.target as Node)) fileMenu.hidden = true;
+});
+
+function reportError(err: unknown): void {
+  console.error(err);
+  alert(err instanceof Error ? err.message : String(err));
+}
+
+// ── Global shortcuts ─────────────────────────────────────────
+
+window.addEventListener(
+  "keydown",
+  (e) => {
+    const mod = isMac ? e.metaKey : e.ctrlKey;
+    if (!mod || e.altKey) return;
+    const key = e.key.toLowerCase();
+    let handled = true;
+    if (key === "e" && !e.shiftKey) setMode(mode === "edit" ? "preview" : "edit");
+    else if (key === "\\") setMode(mode === "split" ? lastSingleMode : "split");
+    else if (key === "s" && e.shiftKey) void commands.saveAs().catch(reportError);
+    else if (key === "s") void commands.save().catch(reportError);
+    else if (key === "o" && !e.shiftKey) void commands.open().catch(reportError);
+    else if (key === "n" && !e.shiftKey) void commands.new().catch(reportError);
+    else handled = false;
+    if (handled) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  },
+  { capture: true },
+);
+
+window.addEventListener("beforeunload", (e) => {
+  if (current.handle && isDirty()) e.preventDefault();
+});
+
+// ── Drag & drop ──────────────────────────────────────────────
+
+let dragDepth = 0;
+window.addEventListener("dragenter", (e) => {
+  if (!e.dataTransfer?.types.includes("Files")) return;
+  dragDepth++;
+  dropOverlay.hidden = false;
+});
+window.addEventListener("dragleave", () => {
+  if (--dragDepth <= 0) {
+    dragDepth = 0;
+    dropOverlay.hidden = true;
+  }
+});
+window.addEventListener("dragover", (e) => {
+  if (e.dataTransfer?.types.includes("Files")) e.preventDefault();
+});
+window.addEventListener("drop", (e) => {
+  dragDepth = 0;
+  dropOverlay.hidden = true;
+  const item = [...(e.dataTransfer?.items ?? [])].find((i) => i.kind === "file");
+  if (!item) return;
+  e.preventDefault();
+  if (!confirmDiscard()) return;
+  void readDroppedFile(item).then((f) => f && loadFile(f), reportError);
+});
+
+// ── Boot ─────────────────────────────────────────────────────
+
+const storedMode = (() => {
+  try {
+    return localStorage.getItem(MODE_KEY) as Mode | null;
+  } catch {
+    return null;
+  }
+})();
+updateTitle();
+setMode(storedMode === "edit" || storedMode === "split" ? storedMode : "preview", true);
+renderNow();

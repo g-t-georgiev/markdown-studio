@@ -1,0 +1,408 @@
+:root {
+  color-scheme: light dark;
+  --font-ui:
+    "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --surface: #ffffff;
+  --border: #d1d9e0;
+  --accent: #0969da;
+  --shadow: 0 1px 2px rgb(31 35 40 / 0.06), 0 6px 20px rgb(31 35 40 / 0.1);
+  --active-line: rgb(9 105 218 / 0.04);
+  --selection: rgb(9 105 218 / 0.18);
+  --selection-match: rgb(9 105 218 / 0.1);
+  --flash: rgb(255 212 59 / 0.35);
+
+  --md-heading: #0550ae;
+  --md-link: #0969da;
+  --md-code: #953800;
+  --md-quote: #59636e;
+  --md-mark: #8c959f;
+  --md-muted: #8c959f;
+  --md-tag: #116329;
+  --md-attr: #0550ae;
+  --md-string: #0a3069;
+  --md-keyword: #cf222e;
+  --md-number: #0550ae;
+  --md-func: #8250df;
+  --md-type: #953800;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --surface: #161b22;
+    --border: #30363d;
+    --accent: #4493f8;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.45);
+    --active-line: rgb(110 118 129 / 0.08);
+    --selection: rgb(56 139 253 / 0.3);
+    --selection-match: rgb(56 139 253 / 0.15);
+    --flash: rgb(187 128 9 / 0.3);
+
+    --md-heading: #79c0ff;
+    --md-link: #4493f8;
+    --md-code: #ffa657;
+    --md-quote: #9198a1;
+    --md-mark: #6e7681;
+    --md-muted: #6e7681;
+    --md-tag: #7ee787;
+    --md-attr: #79c0ff;
+    --md-string: #a5d6ff;
+    --md-keyword: #ff7b72;
+    --md-number: #79c0ff;
+    --md-func: #d2a8ff;
+    --md-type: #ffa657;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  overflow: hidden;
+}
+
+#app {
+  height: 100%;
+  position: relative;
+}
+
+/* ── Panes ─────────────────────────────────────────────── */
+
+.panes {
+  display: flex;
+  height: 100%;
+}
+
+.pane {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.preview-pane {
+  overflow-y: auto;
+  outline: none;
+  scrollbar-gutter: stable;
+}
+
+#app[data-mode="preview"] .editor-pane,
+#app[data-mode="edit"] .preview-pane {
+  display: none;
+}
+
+#app[data-mode="split"] .editor-pane {
+  border-right: 1px solid var(--border);
+}
+
+.markdown-body {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 56px 40px 40vh;
+  background: transparent;
+  font-family: var(--font-ui);
+}
+
+#app[data-mode="split"] .markdown-body {
+  padding-inline: 32px;
+}
+
+/* github-markdown-css paints its own background; let the app own it. */
+.markdown-body,
+.markdown-body pre {
+  color-scheme: inherit;
+}
+
+.markdown-body pre {
+  position: relative;
+}
+
+.markdown-body .flash {
+  animation: flash 1.2s ease-out;
+  border-radius: 4px;
+}
+
+@keyframes flash {
+  0%,
+  30% {
+    background-color: var(--flash);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.markdown-body li.task-list-item > input[type="checkbox"] {
+  cursor: pointer;
+}
+
+/* ── Copy button on code blocks ────────────────────────── */
+
+.copy-code {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--md-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    color 0.15s;
+}
+
+.markdown-body pre:hover .copy-code,
+.copy-code:focus-visible {
+  opacity: 1;
+}
+
+.copy-code:hover {
+  color: var(--fg);
+}
+
+.copy-code.copied {
+  opacity: 1;
+  color: #1a7f37;
+}
+
+/* ── Floating mode toggle (top-right) ──────────────────── */
+
+.mode-toggle {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.mode-pill {
+  position: relative;
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+}
+
+.mode-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: var(--accent);
+  transition:
+    transform 0.22s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.2s;
+}
+
+.mode-toggle[data-mode="edit"] .mode-thumb {
+  transform: translateX(100%);
+}
+
+.mode-toggle[data-mode="split"] .mode-thumb {
+  opacity: 0;
+}
+
+.mode-toggle button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--md-muted);
+}
+
+.mode-pill button {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 92px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 550;
+  transition: color 0.2s;
+}
+
+.mode-pill button:hover {
+  color: var(--fg);
+}
+
+.mode-pill button.active {
+  color: #fff;
+}
+
+.mode-split {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border) !important;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 82%, transparent) !important;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  opacity: 0.55;
+  transition:
+    opacity 0.15s,
+    color 0.15s;
+}
+
+.mode-toggle:hover .mode-split,
+.mode-split:focus-visible,
+.mode-split.active {
+  opacity: 1;
+}
+
+.mode-split.active {
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+
+.mode-toggle button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── File chip (top-left) ──────────────────────────────── */
+
+.file-chip {
+  position: fixed;
+  top: 14px;
+  left: 18px;
+  z-index: 20;
+  font-size: 13px;
+}
+
+.file-name {
+  font: inherit;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--md-muted);
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.file-name:hover,
+#app:not([data-mode="preview"]) .file-name,
+.file-chip:has(.file-menu:not([hidden])) .file-name {
+  color: var(--fg);
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.file-name.dirty::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 1px;
+}
+
+.file-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.file-menu button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.file-menu button:hover {
+  background: var(--selection-match);
+}
+
+.file-menu kbd {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--md-muted);
+}
+
+/* ── Drop overlay ──────────────────────────────────────── */
+
+.drop-overlay {
+  position: fixed;
+  inset: 12px;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  color: var(--accent);
+  font-size: 18px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.drop-overlay[hidden] {
+  display: none;
+}
+
+/* Keep editor content clear of the floating chrome. */
+.editor-pane .cm-editor {
+  height: 100%;
+}
+
+.editor-pane .cm-editor.cm-focused {
+  outline: none;
+}
