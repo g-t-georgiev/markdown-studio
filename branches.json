@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T11:10:14Z",
+  "generatedAt": "2026-12-03T11:13:07Z",
   "branches": [
     {
       "name": "dev",
@@ -18,16 +18,16 @@
     },
     {
       "name": "feature/compat-analyzer",
-      "sha": "d09dac51b35a0bdf987a9e1e63f67c43826e921b",
-      "date": "2026-12-03T13:06:51+02:00",
+      "sha": "edbf02f95d766b4ee4288a7cc9e11f1bdb80560c",
+      "date": "2026-12-03T13:12:48+02:00",
       "author": "Georgi Georgiev",
-      "subject": "docs: document the compatibility analyzer",
+      "subject": "test(compat): make the analyzer perf test robust on CI runners",
       "path": "branch/feature-compat-analyzer/",
       "build": {
         "branch": "feature/compat-analyzer",
-        "sha": "d09dac51b35a0bdf987a9e1e63f67c43826e921b",
-        "run": "47092813077",
-        "builtAt": "2026-12-03T11:07:36Z"
+        "sha": "edbf02f95d766b4ee4288a7cc9e11f1bdb80560c",
+        "run": "47093721689",
+        "builtAt": "2026-12-03T11:13:07Z"
       }
     },
     {
