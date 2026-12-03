@@ -2,7 +2,8 @@ name: Branch previews
 
 # Builds every pushed branch into gh-pages under branch/<name>/ (slashes become dashes)
 # and refreshes the landing page data (branches.json). Builds of deleted branches are
-# pruned on the next deploy.
+# pruned on the next deploy. A manual run (workflow_dispatch) builds the branch it runs on;
+# sync-dev.yml uses this, since its push to dev cannot trigger this workflow by itself.
 #
 # One-time setup: Settings → Pages → Build and deployment → "Deploy from a branch",
 # branch `gh-pages`, folder `/ (root)`.
@@ -32,12 +33,12 @@ jobs:
           fetch-depth: 0
 
       - uses: oven-sh/setup-bun@v2
-        if: github.event_name == 'push'
+        if: github.event_name != 'delete'
         with:
           bun-version: 1.4.4
 
       - name: Build with a relative base
-        if: github.event_name == 'push'
+        if: github.event_name != 'delete'
         run: |
           bun install --frozen-lockfile
           bunx tsc
@@ -54,7 +55,7 @@ jobs:
           fi
 
       - name: Publish this branch's build
-        if: github.event_name == 'push'
+        if: github.event_name != 'delete'
         env:
           BRANCH: ${{ github.ref_name }}
         run: |
