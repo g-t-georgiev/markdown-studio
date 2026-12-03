@@ -1,19 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T15:11:57Z",
+  "generatedAt": "2026-12-03T15:13:46Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "1263021cf9aeba2cb3cf6cd6229b29639248e8bb",
-      "date": "2026-12-03T17:11:24+02:00",
+      "sha": "372a9c958db5863f63b9fd10d1aaf5dd2a803f3f",
+      "date": "2026-12-03T17:13:28+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(workspace): show backlinks and unlinked mentions",
+      "subject": "feat(workspace): rename headings and files with their links",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "1263021cf9aeba2cb3cf6cd6229b29639248e8bb",
-        "run": "47135538762",
-        "builtAt": "2026-12-03T15:11:41Z"
+        "sha": "372a9c958db5863f63b9fd10d1aaf5dd2a803f3f",
+        "run": "47135953555",
+        "builtAt": "2026-12-03T15:13:45Z"
       }
     },
     {
@@ -28,20 +28,6 @@
         "sha": "cae387f2159a52b8ffcb739df0ed0d4de9741485",
         "run": "47116342347",
         "builtAt": "2026-12-03T13:30:25Z"
-      }
-    },
-    {
-      "name": "feature/heading-rename",
-      "sha": "db07951ef70648a90484183467e175534cfd40cc",
-      "date": "2026-12-03T15:21:34+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(workspace): rename headings and files with their links",
-      "path": "branch/feature-heading-rename/",
-      "build": {
-        "branch": "feature/heading-rename",
-        "sha": "db07951ef70648a90484183467e175534cfd40cc",
-        "run": "47114872836",
-        "builtAt": "2026-12-03T13:21:53Z"
       }
     },
     {
