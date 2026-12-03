@@ -368,10 +368,11 @@ VuePress- and VitePress-style \`:::\` containers render like alerts.
     "text": "<kbd>",
   },
   {
-    "detail": "kbd",
-    "feature": "html-tag:kbd",
-    "line": 120,
-    "text": "<kbd>",
+    "detail": "note",
+    "feature": "alert-github",
+    "line": 119,
+    "text": "> [!NOTE]
+> This document mixes every dialect on purpose, so it scores 0/8: no single platform renders all of it. Expand **GitHub** and click **Fix all for GitHub** to rewrite what breaks there into portable syntax; <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes it.",
   },
   {
     "detail": "kbd",
@@ -388,24 +389,42 @@ VuePress- and VitePress-style \`:::\` containers render like alerts.
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 120,
+    "line": 123,
     "text": "<kbd>",
   },
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 121,
+    "line": 123,
     "text": "<kbd>",
   },
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 121,
+    "line": 123,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 123,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 124,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 124,
     "text": "<kbd>",
   },
   {
     "feature": "footnote",
-    "line": 123,
+    "line": 126,
     "text": "[^1]: Like this one. Click the arrow to jump back.",
   },
 ]

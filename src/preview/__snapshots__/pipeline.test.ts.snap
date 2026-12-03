@@ -127,15 +127,19 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <hr data-line="113">
 <h2 data-line="115" id="will-it-render-elsewhere">Will it render elsewhere?</h2>
 <p data-line="117">The badge next to the mode toggle (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd>) shows how many of eight platforms (CommonMark, GFM, GitHub, GitLab, VS Code, Obsidian, Pandoc, VitePress) render this document fully. Tick the platforms you publish to and the badge colour follows them.</p>
+<div class="markdown-alert markdown-alert-note" data-alert-type="note" data-alert-source="github" data-line="119">
+<p class="markdown-alert-title">Note</p>
+<p data-line="119">This document mixes every dialect on purpose, so it scores 0/8: no single platform renders all of it. Expand <strong>GitHub</strong> and click <strong>Fix all for GitHub</strong> to rewrite what breaks there into portable syntax; <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes it.</p>
+</div>
 <ul>
-<li data-line="119">Expand a platform to see what breaks and why</li>
-<li data-line="120"><strong>Show</strong> highlights every occurrence in the editor; <kbd>F8</kbd> and <kbd>Shift</kbd> + <kbd>F8</kbd> move between them, <kbd>Esc</kbd> clears</li>
-<li data-line="121"><strong>Fix</strong> rewrites it portably, for example <code>==x==</code> into <code>&#x3C;mark>x&#x3C;/mark></code> or <code>[[Page]]</code> into <code>[Page](Page.md)</code>; <kbd>Ctrl</kbd> + <kbd>.</kbd> fixes the syntax under the cursor</li>
+<li data-line="122">Expand a platform to see what breaks and why</li>
+<li data-line="123"><strong>Show</strong> highlights every occurrence in the editor; <kbd>F8</kbd> and <kbd>Shift</kbd> + <kbd>F8</kbd> move between them, <kbd>Esc</kbd> clears</li>
+<li data-line="124"><strong>Fix</strong> rewrites it portably, for example <code>==x==</code> into <code>&#x3C;mark>x&#x3C;/mark></code> or <code>[[Page]]</code> into <code>[Page](Page.md)</code>; <kbd>Ctrl</kbd> + <kbd>.</kbd> fixes the syntax under the cursor</li>
 </ul>
 <section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
 <ol>
-<li id="user-content-fn-1" data-line="123">
-<p data-line="123">Like this one. Click the arrow to jump back. <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+<li id="user-content-fn-1" data-line="126">
+<p data-line="126">Like this one. Click the arrow to jump back. <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
 </li>
 </ol>
 </section>"
