@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T15:13:59Z",
+  "generatedAt": "2026-12-03T15:15:46Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "372a9c958db5863f63b9fd10d1aaf5dd2a803f3f",
-      "date": "2026-12-03T17:13:28+02:00",
+      "sha": "931bece4c2b07cd93a150ab0cb8a91e526415428",
+      "date": "2026-12-03T17:15:28+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(workspace): rename headings and files with their links",
+      "subject": "feat(export): export HTML, print to PDF and copy as HTML",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "372a9c958db5863f63b9fd10d1aaf5dd2a803f3f",
-        "run": "47135953555",
-        "builtAt": "2026-12-03T15:13:45Z"
-      }
-    },
-    {
-      "name": "feature/export",
-      "sha": "cae387f2159a52b8ffcb739df0ed0d4de9741485",
-      "date": "2026-12-03T15:30:01+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(export): export HTML, print to PDF and copy as HTML",
-      "path": "branch/feature-export/",
-      "build": {
-        "branch": "feature/export",
-        "sha": "cae387f2159a52b8ffcb739df0ed0d4de9741485",
-        "run": "47116342347",
-        "builtAt": "2026-12-03T13:30:25Z"
+        "sha": "931bece4c2b07cd93a150ab0cb8a91e526415428",
+        "run": "47136357660",
+        "builtAt": "2026-12-03T15:15:46Z"
       }
     },
     {
