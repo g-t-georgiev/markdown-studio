@@ -10,10 +10,12 @@ allowed-tools: Bash(git branch *), Bash(git checkout -b *), Bash(git switch -c *
 Task or branch hint: `$ARGUMENTS`
 
 ## 1. Check Existing Branch Conventions
+
 1. Run `git branch -a` to inspect existing local and remote branch prefixes (`feat/` vs `feature/`, `fix/` vs `bugfix/`).
 2. Read `CLAUDE.md` if present for team-specific branch or ticket prefixes.
 
 ## 2. Format Rules
+
 Use `<type>/<description>`:
 
 - **Allowed Types:**
@@ -30,5 +32,6 @@ Use `<type>/<description>`:
   - Keep concise (3–5 words max after the prefix).
 
 ## 3. Execution
+
 - Never branch off a dirty working tree without warning the user first (`git status --short`).
 - Create and switch using `git switch -c <branch-name>` (or `git checkout -b <branch-name>`).
