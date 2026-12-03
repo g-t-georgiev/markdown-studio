@@ -15,6 +15,7 @@ import { remarkAlerts } from "./remarkAlerts.ts";
 import { remarkEmojiHits } from "./remarkEmojiHits.ts";
 import { normalizeContainerFences, remarkContainers } from "./remarkContainers.ts";
 import { rehypeHeadings, type Heading } from "./rehypeHeadings.ts";
+import { remarkHeadingIds } from "./remarkHeadingIds.ts";
 import { remarkInlineExtensions } from "./remarkInline.ts";
 
 /*
@@ -39,6 +40,8 @@ export const remarkPlugins: PluggableList = [
   remarkGemoji,
   remarkAlerts,
   remarkInlineExtensions,
+  // `## Title {#id}`: a custom heading id (runs last, on the final heading text).
+  remarkHeadingIds,
 ];
 
 /** The remark half: parse plus mdast transforms. */

@@ -54,7 +54,7 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 - **Mermaid diagrams**, theme-aware, with Ctrl+wheel zoom, drag to pan and zoom buttons; Mermaid only loads when a document contains a diagram
 - **Syntax-highlighted code blocks** via Shiki (GitHub light/dark themes, grammars loaded on demand, including `diff`)
 - **Emoji shortcodes** (`:rocket:`) and GitHub-compatible heading anchors
-- **Extended syntax** (Obsidian, Pandoc, VuePress): `==highlight==`, `H~2~O` / `x^2^`, `[[Wiki Links]]` (aliases, `#heading`, `![[embeds]]`), definition lists, and `:::` containers (`::: tip Title`, `::: details`). The editor highlights all of these too
+- **Extended syntax** (Obsidian, Pandoc, VuePress): `==highlight==`, `H~2~O` / `x^2^`, `[[Wiki Links]]` (aliases, `#heading`, `![[embeds]]`), definition lists, `:::` containers (`::: tip Title`, `::: details`) and custom heading ids (`## Title {#id}`, Pandoc and VitePress). The editor highlights all of these too
 - **Platform Compatibility Analyzer**: a badge next to the mode toggle shows how many of eight platforms (CommonMark, GFM, GitHub, GitLab, VS Code, Obsidian, Pandoc, VitePress) render the document fully, coloured by the platforms you target. Each platform lists its issues; **Show** highlights them in the editor (`F8` / `Shift+F8` to cycle) and **Fix** rewrites them portably (`==x==` → `<mark>x</mark>`, `[[Page]]` → `[Page](Page.md)`, callouts and containers → GitHub alerts, and more). The rules, with sources and verification dates, live in `src/compat/rules.ts`
 - **Outline**: a filterable list of headings that follows the section you are in; click to jump. **Insert TOC** writes a linked table of contents (plain Markdown, so it renders everywhere) and refreshes it when run again
 - **Link IntelliSense**: completion for heading anchors after `](#`, link targets already used in the document after `](`, reference labels after `][`, footnotes after `[^`, wiki pages and headings after `[[`, and emoji after `:` plus two letters
@@ -100,6 +100,7 @@ src/
   preview/remarkAlerts.ts GitHub alerts + Obsidian callouts
   preview/remarkInline.ts  ==mark==, ~sub~, ^sup^, [[wiki links]], ![[embeds]]
   preview/remarkContainers.ts  ::: containers (VuePress + directive syntax)
+  preview/remarkHeadingIds.ts  ## Title {#id} custom heading ids
   preview/preview.ts    preview DOM, task toggling, copy buttons
   preview/enhance.ts    alert icons/folding, Shiki + Mermaid mounting, diagram pan/zoom
   preview/highlight.ts  lazy Shiki highlighter with cache
