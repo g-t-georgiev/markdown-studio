@@ -1,7 +1,7 @@
 import type { Html, Link, Nodes, Root } from "mdast";
 import type { Position } from "unist";
 import { visit } from "unist-util-visit";
-import { parseMarkdown } from "../preview/pipeline.ts";
+import { parseMarkdown, type ParsedMarkdown } from "../preview/pipeline.ts";
 import { createLocator, type Locator } from "../preview/positions.ts";
 import type { FeatureHit, FeatureId } from "./features.ts";
 
@@ -100,9 +100,14 @@ function htmlHits(
   }
 }
 
-/** Walk the parsed document and report every non-core syntax feature with its source range. */
-export function detectFeatures(source: string): FeatureHit[] {
-  const { tree, file } = parseMarkdown(source);
+/**
+ * Walk the parsed document and report every non-core syntax feature with its source range.
+ * Pass the preview's parse (`renderDocument`) to avoid parsing twice.
+ */
+export function detectFeatures(
+  source: string,
+  { tree, file }: ParsedMarkdown = parseMarkdown(source),
+): FeatureHit[] {
   return detectInTree(tree, String(file.value), source, file.data.emojiShortcodes ?? []);
 }
 
