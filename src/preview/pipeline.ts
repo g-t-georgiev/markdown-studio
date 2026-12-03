@@ -19,6 +19,7 @@ import { visit } from "unist-util-visit";
 import { remarkAlerts } from "./remarkAlerts.ts";
 import { remarkEmojiHits } from "./remarkEmojiHits.ts";
 import { normalizeContainerFences, remarkContainers } from "./remarkContainers.ts";
+import { rehypeHeadings, type Heading } from "./rehypeHeadings.ts";
 import { remarkInlineExtensions } from "./remarkInline.ts";
 
 /** Block-level tags that get a `data-line` attribute for scroll sync and source mapping. */
@@ -143,6 +144,8 @@ const renderer = unified()
   .use(rehypeSourceLines)
   // GitHub-compatible heading ids (github-slugger), so `#anchor` links resolve.
   .use(rehypeSlug)
+  // Records the ids rehype-slug just assigned (outline, link completion and validation).
+  .use(rehypeHeadings)
   .use(rehypeSanitize, schema)
   // KaTeX runs after sanitizing: its trusted output (MathML + spans) would not survive the allowlist.
   .use(rehypeKatex, { strict: "ignore" })
@@ -163,6 +166,8 @@ export function parseMarkdown(source: string): ParsedMarkdown {
 
 export interface RenderedMarkdown extends ParsedMarkdown {
   html: string;
+  /** Every heading with the id the preview gave it, in document order. */
+  headings: Heading[];
 }
 
 /**
@@ -172,7 +177,8 @@ export interface RenderedMarkdown extends ParsedMarkdown {
 export function renderDocument(source: string): RenderedMarkdown {
   const parsed = parseMarkdown(source);
   const hast = renderer.runSync(parsed.tree, parsed.file) as HastRoot;
-  return { ...parsed, html: renderer.stringify(hast, parsed.file) };
+  const html = renderer.stringify(hast, parsed.file);
+  return { ...parsed, html, headings: parsed.file.data.headings ?? [] };
 }
 
 export function renderMarkdown(source: string): string {

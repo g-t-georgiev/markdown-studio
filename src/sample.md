@@ -28,6 +28,7 @@ Use the floating toggle in the top-right corner, or press <kbd>Ctrl</kbd> + <kbd
 | Insert link           |          <kbd>Ctrl</kbd> + <kbd>K</kbd>           |
 | Strikethrough         | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> |
 | Open / Save           |   <kbd>Ctrl</kbd> + <kbd>O</kbd> / <kbd>S</kbd>   |
+| Outline and TOC       | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd> |
 
 Lists, task lists and blockquotes continue automatically when you press <kbd>Enter</kbd>. Press <kbd>Enter</kbd> on an empty item to end the list.
 

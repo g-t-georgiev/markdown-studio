@@ -139,5 +139,6 @@ describe("performance", () => {
     // ~20 ms locally. Parsing (~1 s for 10k lines) is shared with the preview, so a budget
     // well below that still catches the analyzer accidentally parsing again.
     expect(best).toBeLessThan(150);
-  });
+    // Building the fixture parses 10k lines, which alone can take seconds on a busy runner.
+  }, 30_000);
 });

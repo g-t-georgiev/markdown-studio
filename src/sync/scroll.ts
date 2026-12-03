@@ -53,10 +53,11 @@ function previewAnchors(container: HTMLElement): Anchor[] {
   return anchors;
 }
 
-export function previewTopLine(container: HTMLElement): number {
+/** The source line at the top of the preview, or `offset` pixels below it. */
+export function previewTopLine(container: HTMLElement, offset = 0): number {
   const anchors = previewAnchors(container);
   if (!anchors.length) return 1;
-  const y = container.scrollTop;
+  const y = container.scrollTop + offset;
   let i = 0;
   while (i + 1 < anchors.length && anchors[i + 1].top <= y) i++;
   const a = anchors[i];
