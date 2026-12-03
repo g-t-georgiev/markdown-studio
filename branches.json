@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T13:11:21Z",
+  "generatedAt": "2026-12-03T13:13:23Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "60f9834e89c9cd165866d7cd616c25247debe0a4",
         "run": "47109384144",
         "builtAt": "2026-12-03T12:49:32Z"
+      }
+    },
+    {
+      "name": "feature/heading-ids",
+      "sha": "ae8df99dd7aa9c016d5809fae880e929e7bb453c",
+      "date": "2026-12-03T15:13:03+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(syntax): support custom heading ids ({#id})",
+      "path": "branch/feature-heading-ids/",
+      "build": {
+        "branch": "feature/heading-ids",
+        "sha": "ae8df99dd7aa9c016d5809fae880e929e7bb453c",
+        "run": "47113394799",
+        "builtAt": "2026-12-03T13:13:23Z"
       }
     },
     {
