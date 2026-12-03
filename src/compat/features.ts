@@ -25,6 +25,7 @@ export const FEATURES = [
   "deflist",
   "container",
   "image-data-uri",
+  "heading-id-attr",
 ] as const;
 
 export type StaticFeatureId = (typeof FEATURES)[number];
@@ -68,6 +69,7 @@ const LABELS: Record<StaticFeatureId, string> = {
   deflist: "Definition lists",
   container: "Custom containers (:::)",
   "image-data-uri": "Embedded images (data: URIs)",
+  "heading-id-attr": "Custom heading ids ({#id})",
 };
 
 export function featureLabel(id: FeatureId): string {
