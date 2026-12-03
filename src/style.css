@@ -874,7 +874,7 @@ body {
   box-shadow: inset -3px 0 0 #d29922;
 }
 
-/* ── Outline ───────────────────────────────────────────── */
+/* ── Side panel (files, outline) ───────────────────────── */
 
 .file-chip {
   display: flex;
@@ -882,7 +882,7 @@ body {
   gap: 4px;
 }
 
-.outline-toggle {
+.side-toggle {
   display: grid;
   place-items: center;
   width: 32px;
@@ -897,33 +897,33 @@ body {
     border-color 0.15s;
 }
 
-.outline-toggle:hover,
-.outline-toggle.active {
+.side-toggle:hover,
+.side-toggle.active {
   color: var(--fg);
   border-color: var(--border);
   background: color-mix(in srgb, var(--surface) 82%, transparent);
   backdrop-filter: blur(12px);
 }
 
-.outline-toggle.active {
+.side-toggle.active {
   color: var(--accent);
 }
 
-.outline-toggle:focus-visible {
+.side-toggle:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.outline {
+.side-panel {
   position: fixed;
   top: 58px;
   left: 18px;
+  bottom: 18px;
   z-index: 15;
   display: flex;
   flex-direction: column;
   width: 270px;
-  max-height: calc(100% - 76px);
-  padding: 10px;
+  padding: 8px 10px 10px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: color-mix(in srgb, var(--surface) 92%, transparent);
@@ -932,19 +932,70 @@ body {
   font-size: 13px;
 }
 
-.outline[hidden] {
+.side-panel[hidden],
+.side-tab[hidden],
+.side-head[hidden],
+.side-empty[hidden] {
   display: none;
 }
 
-.outline-head {
+.side-tabs {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 2px 8px;
+  gap: 2px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
 }
 
-.outline-toc {
-  padding: 3px 8px;
+.side-tabs button {
+  margin-bottom: -1px;
+  padding: 5px 9px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--md-muted);
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.side-tabs button:hover {
+  color: var(--fg);
+}
+
+.side-tabs button.active {
+  border-bottom-color: var(--accent);
+  color: var(--fg);
+}
+
+.side-tab {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.side-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.side-filter {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.side-action,
+.side-icon {
+  flex: none;
+  padding: 4px 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: none;
@@ -954,21 +1005,31 @@ body {
   cursor: pointer;
 }
 
-.outline-toc:hover {
+.side-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 6px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.side-action.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.side-action:hover,
+.side-icon:hover {
   background: var(--selection-match);
 }
 
-.outline-filter {
-  margin-bottom: 6px;
-  padding: 5px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--fg);
-  font: inherit;
+.side-action.primary:hover {
+  background: color-mix(in srgb, var(--accent) 85%, #000);
 }
 
-.outline-list {
+.side-list {
   flex: 1 1 auto;
   min-height: 0;
   margin: 0;
@@ -977,8 +1038,10 @@ body {
   list-style: none;
 }
 
-.outline-list button {
-  display: block;
+.side-list button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   width: 100%;
   overflow: hidden;
   padding: 4px 10px;
@@ -989,35 +1052,85 @@ body {
   color: var(--md-quote);
   font: inherit;
   text-align: left;
-  text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
 }
 
+.outline-list button {
+  display: block;
+  text-overflow: ellipsis;
+}
+
+.outline-list button[data-depth="1"],
+.outline-list button[data-depth="2"],
+.tree-list button {
+  color: var(--fg);
+}
+
 .outline-list button[data-depth="1"],
 .outline-list button[data-depth="2"] {
-  color: var(--fg);
   font-weight: 550;
 }
 
-.outline-list button:hover,
-.outline-list button:focus-visible {
+.side-list button:hover,
+.side-list button:focus-visible {
   background: var(--selection-match);
   outline: none;
 }
 
-.outline-list button.current {
+.side-list button.current {
   border-left-color: var(--accent);
   color: var(--accent);
 }
 
-.outline-empty {
+.side-empty {
   margin: 8px 2px;
   color: var(--md-muted);
 }
 
-.outline-empty[hidden] {
-  display: none;
+.side-empty p {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.side-empty .side-action {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 6px 8px;
+}
+
+/* ── File tree ─────────────────────────────────────────── */
+
+.tree-twisty {
+  flex: none;
+  width: 10px;
+  color: var(--md-muted);
+  font-size: 10px;
+}
+
+.tree-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--md-muted);
+}
+
+.tree-folder .tree-icon {
+  color: color-mix(in srgb, var(--accent) 70%, var(--md-muted));
+}
+
+.tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tree-list button.other,
+.tree-list button.image {
+  color: var(--md-muted);
+}
+
+.tree-list button.current .tree-icon {
+  color: var(--accent);
 }
 
 /* Headings land below the floating toolbars when jumped to. */
@@ -1025,9 +1138,121 @@ body {
   scroll-margin-top: 64px;
 }
 
-/* Wide enough: give the outline its own column instead of covering the text. */
+/* Wide enough: give the side panel its own column instead of covering the text. */
 @media (min-width: 1100px) {
-  #app[data-outline] .panes {
+  #app[data-side] .panes {
     padding-left: 300px;
   }
+}
+
+/* ── File menu: recent list ────────────────────────────── */
+
+.file-recent {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.file-recent[hidden],
+.file-menu button[hidden] {
+  display: none;
+}
+
+.file-menu-heading {
+  padding: 4px 10px 2px;
+  color: var(--md-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ── Dialogs ───────────────────────────────────────────── */
+
+.app-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 20px 22px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+}
+
+.app-dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+.app-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.app-dialog-body {
+  margin-bottom: 14px;
+  color: var(--md-quote);
+  line-height: 1.5;
+}
+
+.app-dialog-body ul {
+  max-height: 240px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+  overflow-y: auto;
+}
+
+.app-dialog-body code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.app-dialog label {
+  display: grid;
+  gap: 6px;
+  color: var(--md-muted);
+  font-size: 12px;
+}
+
+.app-dialog input {
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+}
+
+.app-dialog-error {
+  margin: 6px 0 0;
+  color: #cf222e;
+  font-size: 12px;
+}
+
+.app-dialog-error[hidden] {
+  display: none;
+}
+
+.app-dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.app-dialog-buttons button {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.app-dialog-buttons button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
 }

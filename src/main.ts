@@ -2,6 +2,7 @@ import "github-markdown-css/github-markdown.css";
 import "./style.css";
 
 import { markdownLanguage } from "@codemirror/lang-markdown";
+import { Transaction } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { detectFeatures } from "./compat/detect.ts";
 import { evaluate, type Issue } from "./compat/evaluate.ts";
@@ -15,17 +16,18 @@ import { slashCompletionSource } from "./editor/slash.ts";
 import { tableAssist } from "./editor/tableAssist.ts";
 import {
   openFile,
-  readDroppedFile,
+  readDropped,
   saveImageNextTo,
   saveAs,
   saveToHandle,
   type OpenedFile,
 } from "./files/fileService.ts";
+import { imageMarkdown } from "./files/images.ts";
 import { linkCompletionSource } from "./links/complete.ts";
 import { linkLint, showLinkIssues } from "./links/lint.ts";
 import { collectLinks, EMPTY_MODEL, type LinkModel } from "./links/model.ts";
 import { validateLinks } from "./links/validate.ts";
-import { OutlinePanel } from "./outline/panel.ts";
+import { OutlineView } from "./outline/panel.ts";
 import { findToc, sectionAt, upsertToc } from "./outline/toc.ts";
 import type { RenderedMarkdown } from "./preview/pipeline.ts";
 import type { Heading } from "./preview/rehypeHeadings.ts";
@@ -38,11 +40,36 @@ import {
   scrollPreviewToLine,
   ScrollSync,
 } from "./sync/scroll.ts";
+import { askText, askToSave, showDialog } from "./ui/dialog.ts";
 import { ModeToggle, type Mode } from "./ui/modeToggle.ts";
+import { SidePanel } from "./ui/sidePanel.ts";
+import {
+  BrowserHost,
+  hasFolderAccess,
+  hasPermission,
+  pickFolder,
+} from "./workspace/browserHost.ts";
+import type { WorkspaceHost } from "./workspace/host.ts";
+import {
+  basename,
+  hrefFor,
+  isImage,
+  isMarkdown,
+  join,
+  relativePath,
+  stem,
+} from "./workspace/paths.ts";
+import { addRecent, getRecent, removeRecent, type RecentEntry } from "./workspace/recent.ts";
+import { FileTreeView } from "./workspace/tree.ts";
+import { Workspace } from "./workspace/workspace.ts";
 
 const DRAFT_KEY = "markdown-studio:draft";
 const MODE_KEY = "markdown-studio:mode";
+const FOLDER_OPEN_KEY = "markdown-studio:folder-open";
 const RENDER_DEBOUNCE_MS = 150;
+
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+const keys = (combo: string) => (isMac ? combo.replace("Ctrl+", "⌘") : combo);
 
 // ── DOM skeleton ─────────────────────────────────────────────
 
@@ -51,10 +78,13 @@ app.innerHTML = `
   <div class="file-chip" title="File">
     <button type="button" class="file-name"></button>
     <div class="file-menu" hidden>
-      <button type="button" data-cmd="new">New<kbd>Ctrl+N</kbd></button>
-      <button type="button" data-cmd="open">Open…<kbd>Ctrl+O</kbd></button>
-      <button type="button" data-cmd="save">Save<kbd>Ctrl+S</kbd></button>
-      <button type="button" data-cmd="saveAs">Save as…<kbd>Ctrl+Shift+S</kbd></button>
+      <button type="button" data-cmd="new">New<kbd>${keys("Ctrl+N")}</kbd></button>
+      <button type="button" data-cmd="open">Open…<kbd>${keys("Ctrl+O")}</kbd></button>
+      <button type="button" data-cmd="openFolder" ${hasFolderAccess ? "" : "hidden"}>Open Folder…<kbd>${keys("Ctrl+Shift+Alt+O")}</kbd></button>
+      <button type="button" data-cmd="closeFolder" hidden>Close Folder</button>
+      <button type="button" data-cmd="save">Save<kbd>${keys("Ctrl+S")}</kbd></button>
+      <button type="button" data-cmd="saveAs">Save as…<kbd>${keys("Ctrl+Shift+S")}</kbd></button>
+      <div class="file-recent" hidden></div>
     </div>
   </div>
   <main class="panes">
@@ -63,7 +93,7 @@ app.innerHTML = `
       <article class="markdown-body"></article>
     </section>
   </main>
-  <div class="drop-overlay" hidden>Drop a Markdown file to open it</div>
+  <div class="drop-overlay" hidden>${hasFolderAccess ? "Drop a Markdown file or a folder to open it" : "Drop a Markdown file to open it"}</div>
 `;
 
 const editorPane = app.querySelector<HTMLElement>(".editor-pane")!;
@@ -71,24 +101,24 @@ const previewPane = app.querySelector<HTMLElement>(".preview-pane")!;
 const fileChip = app.querySelector<HTMLElement>(".file-chip")!;
 const fileNameEl = app.querySelector<HTMLButtonElement>(".file-name")!;
 const fileMenu = app.querySelector<HTMLElement>(".file-menu")!;
+const recentEl = app.querySelector<HTMLElement>(".file-recent")!;
+const closeFolderItem = app.querySelector<HTMLButtonElement>("[data-cmd=closeFolder]")!;
 const dropOverlay = app.querySelector<HTMLElement>(".drop-overlay")!;
-
-const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
-if (isMac)
-  for (const k of fileMenu.querySelectorAll("kbd"))
-    k.textContent = k.textContent!.replace("Ctrl+", "⌘");
 
 // ── Document state ───────────────────────────────────────────
 
 let current: OpenedFile = { name: "Untitled.md", content: "", handle: null };
 let savedContent = "";
+/** The workspace path of the document saved as a draft, restored once its folder reopens. */
+let draftPath: string | undefined;
 
 function loadInitialDoc(): string {
   try {
     const draft = localStorage.getItem(DRAFT_KEY);
     if (draft) {
-      const parsed = JSON.parse(draft) as { name: string; content: string };
+      const parsed = JSON.parse(draft) as { name: string; content: string; path?: string };
       current.name = parsed.name;
+      draftPath = parsed.path;
       return parsed.content;
     }
   } catch {
@@ -100,6 +130,12 @@ function loadInitialDoc(): string {
 }
 
 const initialDoc = loadInitialDoc();
+
+// ── Workspace ────────────────────────────────────────────────
+
+const workspace = new Workspace();
+/** A folder remembered from the last visit, waiting for the user to grant access again. */
+let pendingFolder: RecentEntry | null = null;
 
 // ── Preview ──────────────────────────────────────────────────
 
@@ -198,7 +234,10 @@ function persistDraft(doc: string): void {
   clearTimeout(draftTimer);
   draftTimer = window.setTimeout(() => {
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ name: current.name, content: doc }));
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ name: current.name, content: doc, path: current.path }),
+      );
     } catch {
       /* quota or privacy mode */
     }
@@ -209,11 +248,16 @@ function isDirty(): boolean {
   return view.state.doc.toString() !== savedContent;
 }
 
+function displayName(): string {
+  return current.path ?? current.name;
+}
+
 function updateTitle(): void {
   const dirty = isDirty();
-  fileNameEl.textContent = current.name;
+  fileNameEl.textContent = displayName();
   fileNameEl.classList.toggle("dirty", dirty);
-  document.title = `${dirty ? "● " : ""}${current.name} — Markdown Studio`;
+  const folder = workspace.host ? ` — ${workspace.host.name}` : "";
+  document.title = `${dirty ? "● " : ""}${current.name}${folder} — Markdown Studio`;
 }
 
 // ── Compatibility analyzer ───────────────────────────────
@@ -303,25 +347,64 @@ toggle.el.prepend(compat.el);
 let mode: Mode = "preview";
 let lastSingleMode: Exclude<Mode, "split"> = "preview";
 
-// ── Outline ──────────────────────────────────────────────────
+// ── Side panel: files and outline ────────────────────────────
 
-const outline = new OutlinePanel({
-  onJump: jumpToHeading,
-  onInsertToc: insertToc,
+const side = new SidePanel({
   onToggle(open) {
-    app.toggleAttribute("data-outline", open);
+    app.toggleAttribute("data-side", open);
     view.requestMeasure();
     if (open) updateSection();
   },
-  shortcut: isMac ? "⌘⇧O" : "Ctrl+Shift+O",
+  onTab: () => updateSection(),
 });
-fileChip.prepend(outline.button);
-app.append(outline.panel);
-app.toggleAttribute("data-outline", outline.isOpen);
+
+const tree = new FileTreeView({
+  supported: hasFolderAccess,
+  visible: () => side.showing("files"),
+  onOpen: (path) => void openPath(path).catch(reportError),
+  onOpenFolder: () => void commands.openFolder().catch(reportError),
+  onReopen: () => void reopenFolder().catch(reportError),
+  onNewFile: (folder) => void newFileIn(folder).catch(reportError),
+  onNewFolder: (folder) => void newFolderIn(folder).catch(reportError),
+  dragText: (path) => linkTo(path),
+});
+
+const outline = new OutlineView({
+  onJump: jumpToHeading,
+  onInsertToc: insertToc,
+  visible: () => side.showing("outline"),
+});
+
+side.addTab({
+  id: "files",
+  label: "Files",
+  shortcut: keys("Ctrl+Shift+E"),
+  el: tree.el,
+  onShow: () => tree.render(),
+  focus: () => tree.focus(),
+});
+side.addTab({
+  id: "outline",
+  label: "Outline",
+  shortcut: keys("Ctrl+Shift+O"),
+  el: outline.el,
+  onShow: () => outline.render(),
+  focus: () => outline.focus(),
+});
+fileChip.prepend(side.button);
+app.append(side.panel);
+side.restore("outline");
+app.toggleAttribute("data-side", side.isOpen);
+
+workspace.subscribe(() => {
+  tree.setWorkspace(workspace.host?.name ?? null, workspace.host ? workspace.listing : null);
+  closeFolderItem.hidden = !workspace.host;
+  updateTitle();
+});
 
 /** Highlight the section the reader is in: at the cursor when editing, at the top when reading. */
 function updateSection(): void {
-  if (!latest || !outline.isOpen) return;
+  if (!latest || !side.showing("outline")) return;
   const line =
     mode === "preview"
       ? // Probe just below the floating toolbars, where a jumped-to heading lands.
@@ -334,7 +417,7 @@ let sectionFrame = 0;
 previewPane.addEventListener(
   "scroll",
   () => {
-    if (mode !== "preview" || !outline.isOpen) return;
+    if (mode !== "preview" || !side.showing("outline")) return;
     cancelAnimationFrame(sectionFrame);
     sectionFrame = requestAnimationFrame(updateSection);
   },
@@ -421,29 +504,230 @@ function loadFile(file: OpenedFile): void {
   savedContent = file.content;
   setDoc(view, file.content);
   updateTitle();
+  tree.setCurrent(file.path ?? null);
   renderNow();
   previewPane.scrollTop = 0;
   view.scrollDOM.scrollTop = 0;
 }
 
-function confirmDiscard(): boolean {
-  return !isDirty() || confirm(`Discard unsaved changes to ${current.name}?`);
+/** Before replacing the document: offer to save unsaved changes. false if the user cancelled. */
+async function guardUnsaved(): Promise<boolean> {
+  if (!isDirty()) return true;
+  const choice = await askToSave(current.name);
+  if (choice === "cancel") return false;
+  if (choice === "discard") return true;
+  await commands.save();
+  return !isDirty();
+}
+
+/** A Markdown link (or image) from the open document to a workspace file. */
+function linkTo(path: string): string {
+  const href = hrefFor(current.path ? relativePath(current.path, path) : path);
+  return isImage(path) ? imageMarkdown(stem(path), href) : `[${stem(path)}](${href})`;
+}
+
+/** Open a file of the workspace. false if it was not opened (cancelled or missing). */
+async function openPath(path: string): Promise<boolean> {
+  const host = workspace.host;
+  if (!host) return false;
+  if (path === current.path) return true;
+  if (!isMarkdown(path)) {
+    // Not something the editor shows: let the browser open it.
+    const url = URL.createObjectURL(await host.readBlob(path));
+    window.open(url, "_blank", "noopener");
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    return false;
+  }
+  if (!(await guardUnsaved())) return false;
+  const [content, stat] = await Promise.all([host.read(path), host.stat(path)]);
+  loadFile({ name: basename(path), content, handle: null, path, modified: stat?.modified });
+  return true;
+}
+
+async function saveToWorkspace(content: string): Promise<boolean> {
+  const host = workspace.host!;
+  const path = current.path!;
+  const stat = await host.stat(path);
+  if (stat && current.modified !== undefined && stat.modified !== current.modified) {
+    const answer = await showDialog({
+      title: `${basename(path)} changed on disk`,
+      body: "Another program changed this file after it was opened here. Save anyway and replace those changes?",
+      buttons: [
+        { label: "Overwrite", value: true, primary: true },
+        { label: "Cancel", value: false },
+      ],
+    });
+    if (!answer?.value) return false;
+  }
+  await host.write(path, content);
+  current.modified = (await host.stat(path))?.modified;
+  savedContent = content;
+  updateTitle();
+  if (!stat) void workspace.refresh();
+  return true;
+}
+
+/** If the open file was changed by another program and has no unsaved edits here, reload it. */
+async function reloadIfChanged(): Promise<void> {
+  const host = workspace.host;
+  const path = current.path;
+  if (!host || !path) return;
+  const stat = await host.stat(path);
+  if (!stat || stat.modified === current.modified || path !== current.path || isDirty()) return;
+  const content = await host.read(path);
+  const before = view.state.doc.toString();
+  const change = minimalChange(before, content);
+  current.modified = stat.modified;
+  savedContent = content;
+  if (change) view.dispatch({ changes: change, annotations: Transaction.addToHistory.of(false) });
+  updateTitle();
+}
+
+function rememberFolderOpen(open: boolean): void {
+  try {
+    localStorage.setItem(FOLDER_OPEN_KEY, String(open));
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Open `host` as the workspace. The document stays unless it belonged to the previous folder;
+ * an untouched document is replaced by the folder's README or index.
+ */
+async function openWorkspace(
+  host: WorkspaceHost,
+  handle?: FileSystemDirectoryHandle,
+  restoring = false,
+): Promise<void> {
+  if (!restoring && current.path && !(await guardUnsaved())) return;
+  await workspace.open(host);
+  pendingFolder = null;
+  tree.setPending(null);
+  rememberFolderOpen(true);
+  if (handle) void addRecent({ kind: "folder", name: host.name, handle });
+
+  if (restoring && draftPath && workspace.has(draftPath)) {
+    // The draft was this folder's file: reattach it, keeping its unsaved edits.
+    const path = workspace.actual(draftPath)!;
+    current.path = path;
+    current.name = basename(path);
+    savedContent = await host.read(path);
+    current.modified = (await host.stat(path))?.modified;
+    tree.setCurrent(path);
+    updateTitle();
+  } else if (!restoring) {
+    const landing = ["README.md", "readme.md", "index.md"].find((f) => workspace.has(f));
+    if (current.path || (!isDirty() && !current.handle && landing)) {
+      if (landing) await openPath(workspace.actual(landing)!);
+      else loadFile({ name: "Untitled.md", content: "", handle: null });
+    }
+  }
+  if (!restoring) side.open("files");
+}
+
+async function reopenFolder(): Promise<void> {
+  const entry = pendingFolder;
+  if (!entry) return;
+  if (!(await hasPermission(entry.handle, true))) return;
+  await openWorkspace(new BrowserHost(entry.handle as FileSystemDirectoryHandle), undefined, true);
+}
+
+async function closeWorkspace(): Promise<void> {
+  if (current.path && !(await guardUnsaved())) return;
+  if (current.path) {
+    // Keep the text on screen, detached from the folder it no longer has access to.
+    current = { name: current.name, content: savedContent, handle: null };
+    savedContent = "";
+  }
+  workspace.close();
+  rememberFolderOpen(false);
+  tree.setCurrent(null);
+  updateTitle();
+}
+
+const validName = (folder: string) => (value: string) => {
+  const name = value.trim();
+  if (!name) return "Enter a name";
+  if (/[\\:*?"<>|]/.test(name)) return 'A name cannot contain \\ : * ? " < > |';
+  const path = join(folder, name);
+  if (!path) return "That is outside the folder";
+  if (workspace.has(path) || workspace.hasFolder(path) || workspace.has(`${path}.md`))
+    return "That name is taken";
+  return null;
+};
+
+async function newFileIn(folder: string): Promise<void> {
+  const host = workspace.host;
+  if (!host) return;
+  const name = await askText(
+    "New file",
+    folder ? `In ${folder}/` : "In the folder root",
+    "Untitled.md",
+    {
+      action: "Create",
+      select: [0, "Untitled".length],
+      validate: validName(folder),
+    },
+  );
+  if (!name) return;
+  const path = join(folder, /\.[a-z0-9]+$/i.test(name) ? name : `${name}.md`)!;
+  if (!(await guardUnsaved())) return;
+  await host.write(path, "");
+  await workspace.refresh();
+  await openPath(path);
+  setMode("edit");
+  view.focus();
+}
+
+async function newFolderIn(folder: string): Promise<void> {
+  const host = workspace.host;
+  if (!host) return;
+  const name = await askText("New folder", folder ? `In ${folder}/` : "In the folder root", "", {
+    action: "Create",
+    validate: validName(folder),
+  });
+  if (!name) return;
+  await host.createFolder(join(folder, name)!);
+  await workspace.refresh();
+}
+
+/** A dialog-picked file: inside the workspace it becomes a workspace document. */
+async function adopt(file: OpenedFile): Promise<OpenedFile> {
+  const host = workspace.host;
+  if (!(host instanceof BrowserHost) || !file.handle) return file;
+  const path = await host.pathOf(file.handle);
+  return path ? { ...file, path } : file;
 }
 
 const commands = {
   async new() {
-    if (!confirmDiscard()) return;
+    if (!(await guardUnsaved())) return;
     loadFile({ name: "Untitled.md", content: "", handle: null });
     setMode("edit");
   },
   async open() {
-    if (!confirmDiscard()) return;
-    const file = await openFile();
-    if (file) loadFile(file);
+    if (!(await guardUnsaved())) return;
+    const host = workspace.host;
+    const file = await openFile(host instanceof BrowserHost ? host.root : undefined);
+    if (!file) return;
+    const adopted = await adopt(file);
+    loadFile(adopted);
+    if (!adopted.path && file.handle)
+      void addRecent({ kind: "file", name: file.name, handle: file.handle });
+  },
+  async openFolder() {
+    const handle = await pickFolder();
+    if (handle) await openWorkspace(new BrowserHost(handle), handle);
+  },
+  async closeFolder() {
+    await closeWorkspace();
   },
   async save() {
     const content = view.state.doc.toString();
-    if (await saveToHandle(current.handle, content)) {
+    if (current.path && workspace.host) {
+      await saveToWorkspace(content);
+    } else if (await saveToHandle(current.handle, content)) {
       savedContent = content;
       updateTitle();
     } else {
@@ -452,10 +736,20 @@ const commands = {
   },
   async saveAs() {
     const content = view.state.doc.toString();
-    const file = await saveAs(current.name, content);
+    const host = workspace.host;
+    const file = await saveAs(
+      current.name,
+      content,
+      host instanceof BrowserHost ? host.root : undefined,
+    );
     if (file) {
-      current = { ...file };
+      current = await adopt(file);
+      if (current.path) {
+        current.modified = (await workspace.host?.stat(current.path))?.modified;
+        void workspace.refresh();
+      }
       savedContent = content;
+      tree.setCurrent(current.path ?? null);
       updateTitle();
       persistDraft(content);
     }
@@ -463,11 +757,70 @@ const commands = {
 };
 type Command = keyof typeof commands;
 
-fileNameEl.addEventListener("click", () => (fileMenu.hidden = !fileMenu.hidden));
+async function openRecent(entry: RecentEntry): Promise<void> {
+  if (!(await hasPermission(entry.handle, true))) return;
+  try {
+    if (entry.kind === "folder") {
+      await openWorkspace(
+        new BrowserHost(entry.handle as FileSystemDirectoryHandle),
+        entry.handle as FileSystemDirectoryHandle,
+      );
+      return;
+    }
+    if (!(await guardUnsaved())) return;
+    const handle = entry.handle as FileSystemFileHandle;
+    const file = await handle.getFile();
+    loadFile(
+      await adopt({
+        name: file.name,
+        content: await file.text(),
+        handle,
+        modified: file.lastModified,
+      }),
+    );
+    void addRecent({ kind: "file", name: file.name, handle });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "NotFoundError") {
+      await removeRecent(entry);
+      reportError(new Error(`${entry.name} no longer exists`));
+    } else throw err;
+  }
+}
+
+let recentEntries: RecentEntry[] = [];
+async function renderRecent(): Promise<void> {
+  recentEntries = hasFolderAccess ? await getRecent() : [];
+  const buttons = recentEntries.map((entry, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.recent = String(i);
+    b.textContent = entry.name;
+    const kind = document.createElement("kbd");
+    kind.textContent = entry.kind === "folder" ? "folder" : "file";
+    b.append(kind);
+    return b;
+  });
+  const heading = document.createElement("div");
+  heading.className = "file-menu-heading";
+  heading.textContent = "Recent";
+  recentEl.replaceChildren(heading, ...buttons);
+  recentEl.hidden = !buttons.length;
+}
+
+fileNameEl.addEventListener("click", () => {
+  fileMenu.hidden = !fileMenu.hidden;
+  if (!fileMenu.hidden) void renderRecent();
+});
 fileMenu.addEventListener("click", (e) => {
-  const cmd = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-cmd]")?.dataset
-    .cmd as Command;
+  const button = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+  if (!button) return;
   fileMenu.hidden = true;
+  const recent = button.dataset.recent;
+  if (recent !== undefined) {
+    void openRecent(recentEntries[Number(recent)]).catch(reportError);
+    return;
+  }
+  const cmd = button.dataset.cmd as Command | undefined;
   if (cmd) void commands[cmd]().catch(reportError);
 });
 document.addEventListener("pointerdown", (e) => {
@@ -485,11 +838,16 @@ window.addEventListener(
   "keydown",
   (e) => {
     const mod = isMac ? e.metaKey : e.ctrlKey;
-    if (!mod || e.altKey) return;
+    if (!mod) return;
     const key = e.key.toLowerCase();
     let handled = true;
-    if (key === "k" && e.shiftKey) compat.toggle();
-    else if (key === "o" && e.shiftKey) outline.toggle();
+    if (e.altKey) {
+      if (key === "o" && e.shiftKey && hasFolderAccess)
+        void commands.openFolder().catch(reportError);
+      else handled = false;
+    } else if (key === "k" && e.shiftKey) compat.toggle();
+    else if (key === "o" && e.shiftKey) side.toggle("outline");
+    else if (key === "e" && e.shiftKey) side.toggle("files");
     else if (key === "e" && !e.shiftKey) setMode(mode === "edit" ? "preview" : "edit");
     else if (key === "\\") setMode(mode === "split" ? lastSingleMode : "split");
     else if (key === "s" && e.shiftKey) void commands.saveAs().catch(reportError);
@@ -506,7 +864,16 @@ window.addEventListener(
 );
 
 window.addEventListener("beforeunload", (e) => {
-  if (current.handle && isDirty()) e.preventDefault();
+  if ((current.handle || current.path) && isDirty()) e.preventDefault();
+});
+
+// No file watching in the browser: look again when the user comes back to the app.
+let lastFocusCheck = 0;
+window.addEventListener("focus", () => {
+  if (!workspace.host || Date.now() - lastFocusCheck < 1500) return;
+  lastFocusCheck = Date.now();
+  void workspace.refresh().catch(() => undefined);
+  void reloadIfChanged().catch(() => undefined);
 });
 
 // ── Drag & drop ──────────────────────────────────────────────
@@ -541,8 +908,17 @@ window.addEventListener("drop", (e) => {
   const item = [...(e.dataTransfer?.items ?? [])].find((i) => i.kind === "file");
   if (!item) return;
   e.preventDefault();
-  if (!confirmDiscard()) return;
-  void readDroppedFile(item).then((f) => f && loadFile(f), reportError);
+  const reading = readDropped(item);
+  void (async () => {
+    const dropped = await reading;
+    if (!dropped) return;
+    if ("folder" in dropped) {
+      await openWorkspace(new BrowserHost(dropped.folder), dropped.folder);
+      return;
+    }
+    if (!(await guardUnsaved())) return;
+    loadFile(await adopt(dropped.file));
+  })().catch(reportError);
 });
 
 // ── Boot ─────────────────────────────────────────────────────
@@ -557,3 +933,35 @@ const storedMode = (() => {
 updateTitle();
 setMode(storedMode === "edit" || storedMode === "split" ? storedMode : "preview", true);
 renderNow();
+
+/** Reopen the folder that was open last time (silently if the browser still allows it). */
+async function restoreFolder(): Promise<void> {
+  if (!hasFolderAccess) return;
+  try {
+    if (localStorage.getItem(FOLDER_OPEN_KEY) !== "true") return;
+  } catch {
+    return;
+  }
+  const folder = (await getRecent()).find((r) => r.kind === "folder");
+  if (!folder) return;
+  if (await hasPermission(folder.handle, false)) {
+    await openWorkspace(
+      new BrowserHost(folder.handle as FileSystemDirectoryHandle),
+      undefined,
+      true,
+    );
+  } else {
+    pendingFolder = folder;
+    tree.setPending(folder.name);
+  }
+}
+void restoreFolder().catch((err) => console.warn("Could not reopen the folder", err));
+
+if (import.meta.env.DEV) {
+  // Lets browser tests open a folder (e.g. an origin-private one) without a picker.
+  (window as unknown as Record<string, unknown>).__studio = {
+    openFolder: (handle: FileSystemDirectoryHandle) =>
+      openWorkspace(new BrowserHost(handle), handle),
+    workspace,
+  };
+}
