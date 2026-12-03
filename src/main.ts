@@ -10,6 +10,7 @@ import { canFix, fixHit, fixSource, minimalChange } from "./compat/fixes.ts";
 import { compatHighlight, showHits } from "./compat/highlight.ts";
 import { CompatPanel } from "./compat/ui.ts";
 import { createEditor, setDoc } from "./editor/setup.ts";
+import { slashCompletionSource } from "./editor/slash.ts";
 import {
   openFile,
   readDroppedFile,
@@ -157,6 +158,7 @@ const view: EditorView = createEditor({
     compatHighlight,
     linkLint,
     markdownLanguage.data.of({ autocomplete: linkCompletionSource(() => links) }),
+    markdownLanguage.data.of({ autocomplete: slashCompletionSource(() => insertToc()) }),
     EditorView.updateListener.of((u) => {
       if (u.selectionSet) updateSection();
     }),
