@@ -1,19 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T12:12:13Z",
+  "generatedAt": "2026-12-03T12:14:03Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "0fb50b2f49e834fd3dcfad890467f26025e5d588",
-      "date": "2026-12-03T14:11:31+02:00",
+      "sha": "22a0a1f06373064be857f2429930327a70d6b558",
+      "date": "2026-12-03T14:13:46+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(outline): add an outline panel and table of contents",
+      "subject": "feat(editor): complete links, references, footnotes and emoji",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "0fb50b2f49e834fd3dcfad890467f26025e5d588",
-        "run": "47103198143",
-        "builtAt": "2026-12-03T12:11:59Z"
+        "sha": "22a0a1f06373064be857f2429930327a70d6b558",
+        "run": "47103563164",
+        "builtAt": "2026-12-03T12:14:03Z"
       }
     },
     {
@@ -28,20 +28,6 @@
         "sha": "9bde1d73f8c0495ca20f6a60aa70e3f3d31226a9",
         "run": "47101427344",
         "builtAt": "2026-12-03T12:01:01Z"
-      }
-    },
-    {
-      "name": "feature/link-completion",
-      "sha": "2df297108a8363b6cb0162317f7fc83bf8bd65b6",
-      "date": "2026-12-03T13:46:20+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(editor): complete links, references, footnotes and emoji",
-      "path": "branch/feature-link-completion/",
-      "build": {
-        "branch": "feature/link-completion",
-        "sha": "2df297108a8363b6cb0162317f7fc83bf8bd65b6",
-        "run": "47099145138",
-        "builtAt": "2026-12-03T11:46:46Z"
       }
     },
     {
