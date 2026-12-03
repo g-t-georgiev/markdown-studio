@@ -27,10 +27,12 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 
 ## Roadmap
 
-1. ~~Core loop~~ 2. ~~Rich syntax~~ 3. ~~Extended syntax~~
-2. **Platform Compatibility Analyzer** (next): walk the mdast/hast (`data-syntax`, node types, raw HTML tags), evaluate against a per-platform ruleset (CommonMark, GFM, GitHub.com, VS Code, Obsidian, GitLab, Pandoc), show a badge next to the mode toggle, click-to-highlight lines, and quick fixes (e.g. `==x==` → `<mark>x</mark>`).
-3. UX polish: slash commands, table assistant, link/path IntelliSense, live link validation, outline/TOC, image paste.
-4. Desktop shell (Tauri): opening files from wiki/relative links.
+1. ~~Core loop~~
+2. ~~Rich syntax~~
+3. ~~Extended syntax~~
+4. **Platform Compatibility Analyzer** (next; full plan in `docs/compat-analyzer-plan.md`): walk the mdast/hast (`data-syntax`, node types, raw HTML tags), evaluate against a per-platform ruleset (CommonMark, GFM, GitHub.com, GitLab, VS Code, Obsidian, Pandoc, VitePress), show a badge next to the mode toggle, click-to-highlight lines, and quick fixes (e.g. `==x==` → `<mark>x</mark>`).
+5. UX polish: slash commands, table assistant, link/path IntelliSense, live link validation, outline/TOC, image paste.
+6. Desktop shell (Tauri): opening files from wiki/relative links.
 
 ## Gotchas
 
