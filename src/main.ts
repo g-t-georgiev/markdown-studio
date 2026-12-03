@@ -1,7 +1,8 @@
 import "github-markdown-css/github-markdown.css";
 import "./style.css";
 
-import type { EditorView } from "@codemirror/view";
+import { markdownLanguage } from "@codemirror/lang-markdown";
+import { EditorView } from "@codemirror/view";
 import { detectFeatures } from "./compat/detect.ts";
 import { evaluate, type Issue } from "./compat/evaluate.ts";
 import type { FeatureHit } from "./compat/features.ts";
@@ -9,14 +10,25 @@ import { canFix, fixHit, fixSource, minimalChange } from "./compat/fixes.ts";
 import { compatHighlight, showHits } from "./compat/highlight.ts";
 import { CompatPanel } from "./compat/ui.ts";
 import { createEditor, setDoc } from "./editor/setup.ts";
+import { imageFiles, imagePaste, insertImages, type ImageHost } from "./editor/imagePaste.ts";
+import { slashCompletionSource } from "./editor/slash.ts";
+import { tableAssist } from "./editor/tableAssist.ts";
 import {
   openFile,
   readDroppedFile,
+  saveImageNextTo,
   saveAs,
   saveToHandle,
   type OpenedFile,
 } from "./files/fileService.ts";
+import { linkCompletionSource } from "./links/complete.ts";
+import { linkLint, showLinkIssues } from "./links/lint.ts";
+import { collectLinks, EMPTY_MODEL, type LinkModel } from "./links/model.ts";
+import { validateLinks } from "./links/validate.ts";
+import { OutlinePanel } from "./outline/panel.ts";
+import { findToc, sectionAt, upsertToc } from "./outline/toc.ts";
 import type { RenderedMarkdown } from "./preview/pipeline.ts";
+import type { Heading } from "./preview/rehypeHeadings.ts";
 import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import welcome from "./sample.md?raw";
 import {
@@ -111,10 +123,43 @@ const preview = new Preview({
     view.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
     view.focus();
   },
-  onRendered: scheduleAnalysis,
+  resolveImage(src) {
+    let path = src;
+    try {
+      path = decodeURIComponent(src);
+    } catch {
+      /* keep as written */
+    }
+    return sessionImages.get(src) ?? sessionImages.get(path);
+  },
+  onRendered(doc, source) {
+    latest = doc;
+    links = collectLinks(doc.tree, doc.headings);
+    outline.update(doc.headings);
+    updateSection();
+    scheduleAnalysis(doc, source);
+  },
 });
 
+/** The most recent render: its headings feed the outline. */
+let latest: RenderedMarkdown | null = null;
+/** Headings, targets and labels of the latest render, for link completion. */
+let links: LinkModel = EMPTY_MODEL;
+
 let renderTimer = 0;
+
+/** Images saved beside the document this session, by path: the browser cannot read that folder. */
+const sessionImages = new Map<string, string>();
+
+const imageHost: ImageHost = {
+  save: (image, name) => saveImageNextTo(current.handle, image, name),
+  remember(path, image) {
+    const old = sessionImages.get(path);
+    if (old) URL.revokeObjectURL(old);
+    sessionImages.set(path, URL.createObjectURL(image));
+  },
+  onError: (err) => reportError(err),
+};
 function scheduleRender(): void {
   clearTimeout(renderTimer);
   renderTimer = window.setTimeout(renderNow, RENDER_DEBOUNCE_MS);
@@ -134,7 +179,17 @@ const view: EditorView = createEditor({
     persistDraft(doc);
     scheduleRender();
   },
-  extensions: [compatHighlight],
+  extensions: [
+    compatHighlight,
+    linkLint,
+    tableAssist,
+    imagePaste(imageHost),
+    markdownLanguage.data.of({ autocomplete: linkCompletionSource(() => links) }),
+    markdownLanguage.data.of({ autocomplete: slashCompletionSource(() => insertToc()) }),
+    EditorView.updateListener.of((u) => {
+      if (u.selectionSet) updateSection();
+    }),
+  ],
   extraKeys: [{ key: "Mod-.", run: () => fixAtCursor() }],
 });
 
@@ -183,6 +238,7 @@ function scheduleAnalysis(doc: RenderedMarkdown, source: string): void {
   analysisHandle = whenIdle(() => {
     analyzed = { source, hits: detectFeatures(source, doc) };
     compat.update(evaluate(analyzed.hits));
+    showLinkIssues(view, validateLinks(source, doc, doc.headings), source);
   });
 }
 
@@ -247,6 +303,75 @@ toggle.el.prepend(compat.el);
 let mode: Mode = "preview";
 let lastSingleMode: Exclude<Mode, "split"> = "preview";
 
+// ── Outline ──────────────────────────────────────────────────
+
+const outline = new OutlinePanel({
+  onJump: jumpToHeading,
+  onInsertToc: insertToc,
+  onToggle(open) {
+    app.toggleAttribute("data-outline", open);
+    view.requestMeasure();
+    if (open) updateSection();
+  },
+  shortcut: isMac ? "⌘⇧O" : "Ctrl+Shift+O",
+});
+fileChip.prepend(outline.button);
+app.append(outline.panel);
+app.toggleAttribute("data-outline", outline.isOpen);
+
+/** Highlight the section the reader is in: at the cursor when editing, at the top when reading. */
+function updateSection(): void {
+  if (!latest || !outline.isOpen) return;
+  const line =
+    mode === "preview"
+      ? // Probe just below the floating toolbars, where a jumped-to heading lands.
+        Math.floor(previewTopLine(previewPane, 72))
+      : view.state.doc.lineAt(view.state.selection.main.head).number;
+  outline.setCurrent(sectionAt(latest.headings, line));
+}
+
+let sectionFrame = 0;
+previewPane.addEventListener(
+  "scroll",
+  () => {
+    if (mode !== "preview" || !outline.isOpen) return;
+    cancelAnimationFrame(sectionFrame);
+    sectionFrame = requestAnimationFrame(updateSection);
+  },
+  { passive: true },
+);
+
+function jumpToHeading(heading: Heading): void {
+  outline.setCurrent(latest?.headings.indexOf(heading) ?? -1);
+  if (mode === "preview") {
+    previewPane
+      .querySelector(`[id="${CSS.escape(heading.id)}"]`)
+      ?.scrollIntoView({ block: "start" });
+    return;
+  }
+  const pos = view.state.doc.line(Math.min(heading.line, view.state.doc.lines)).from;
+  view.dispatch({
+    selection: { anchor: pos },
+    effects: EditorView.scrollIntoView(pos, { y: "start", yMargin: 56 }),
+  });
+  view.focus();
+}
+
+/** Insert a table of contents at the cursor, or refresh the one the document already has. */
+function insertToc(): void {
+  renderNow();
+  const source = view.state.doc.toString();
+  const blocks = (latest?.tree.children ?? []).flatMap((n) =>
+    n.position ? [{ start: n.position.start.line, end: n.position.end.line }] : [],
+  );
+  const change = upsertToc(source, view.state.selection.main.head, latest?.headings ?? [], blocks);
+  if (!change) return;
+  // A new TOC lands at the cursor, so show where; refreshing one in place needs no switch.
+  if (mode === "preview" && !findToc(source)) setMode("edit");
+  view.dispatch({ changes: change, userEvent: "input.toc", scrollIntoView: true });
+  renderNow();
+}
+
 function setMode(next: Mode, initial = false): void {
   if (next === mode && !initial) return;
 
@@ -267,6 +392,7 @@ function setMode(next: Mode, initial = false): void {
   }
 
   if (next !== "edit") renderNow();
+  updateSection();
   if (initial) return;
 
   view.requestMeasure();
@@ -363,6 +489,7 @@ window.addEventListener(
     const key = e.key.toLowerCase();
     let handled = true;
     if (key === "k" && e.shiftKey) compat.toggle();
+    else if (key === "o" && e.shiftKey) outline.toggle();
     else if (key === "e" && !e.shiftKey) setMode(mode === "edit" ? "preview" : "edit");
     else if (key === "\\") setMode(mode === "split" ? lastSingleMode : "split");
     else if (key === "s" && e.shiftKey) void commands.saveAs().catch(reportError);
@@ -402,6 +529,15 @@ window.addEventListener("dragover", (e) => {
 window.addEventListener("drop", (e) => {
   dragDepth = 0;
   dropOverlay.hidden = true;
+  if (e.defaultPrevented) return; // the editor took it (an image dropped onto the text)
+  const images = imageFiles(e.dataTransfer?.files);
+  if (images.length) {
+    // Images go into the document at the cursor; only Markdown files replace it.
+    e.preventDefault();
+    if (mode === "preview") setMode("edit");
+    void insertImages(view, images, imageHost);
+    return;
+  }
   const item = [...(e.dataTransfer?.items ?? [])].find((i) => i.kind === "file");
   if (!item) return;
   e.preventDefault();

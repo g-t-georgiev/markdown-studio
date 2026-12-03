@@ -28,8 +28,13 @@ Use the floating toggle in the top-right corner, or press <kbd>Ctrl</kbd> + <kbd
 | Insert link           |          <kbd>Ctrl</kbd> + <kbd>K</kbd>           |
 | Strikethrough         | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> |
 | Open / Save           |   <kbd>Ctrl</kbd> + <kbd>O</kbd> / <kbd>S</kbd>   |
+| Outline and TOC       | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd> |
 
 Lists, task lists and blockquotes continue automatically when you press <kbd>Enter</kbd>. Press <kbd>Enter</kbd> on an empty item to end the list.
+
+Type <kbd>/</kbd> at the start of a line for a menu of blocks (tables, alerts, diagrams, a table of contents…); <kbd>Tab</kbd> moves between the placeholders. Inside a table, <kbd>Tab</kbd> moves between cells and <kbd>Enter</kbd> adds a row, and the pipes line up as you go. Paste or drop an image to add it.
+
+Links complete as you type: `](#` suggests this document's headings, `[[` its wiki pages, `[^` its footnotes, and `:` plus two letters an emoji. Broken anchors, references and footnotes are underlined as you type: hover for a fix, or press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> for the list.
 
 ## Code
 
@@ -115,6 +120,9 @@ VuePress- and VitePress-style `:::` containers render like alerts.
 ## Will it render elsewhere?
 
 The badge next to the mode toggle (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd>) shows how many of eight platforms (CommonMark, GFM, GitHub, GitLab, VS Code, Obsidian, Pandoc, VitePress) render this document fully. Tick the platforms you publish to and the badge colour follows them.
+
+> [!NOTE]
+> This document mixes every dialect on purpose, so it scores 0/8: no single platform renders all of it. Expand **GitHub** and click **Fix all for GitHub** to rewrite what breaks there into portable syntax; <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes it.
 
 - Expand a platform to see what breaks and why
 - **Show** highlights every occurrence in the editor; <kbd>F8</kbd> and <kbd>Shift</kbd> + <kbd>F8</kbd> move between them, <kbd>Esc</kbd> clears

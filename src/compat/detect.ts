@@ -1,13 +1,14 @@
 import type { Html, Link, Nodes, Root } from "mdast";
-import type { Position } from "unist";
 import { visit } from "unist-util-visit";
 import { parseMarkdown, type ParsedMarkdown } from "../preview/pipeline.ts";
-import { createLocator, type Locator } from "../preview/positions.ts";
+import { SourceMap, type SourceRange } from "../preview/positions.ts";
 import type { FeatureHit, FeatureId } from "./features.ts";
 
 const HTML_TAG = /<([a-zA-Z][a-zA-Z0-9-]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
 const STYLE_ATTR = /(?:^|\s)style\s*=/i;
 const CLASS_ATTR = /(?:^|\s)class\s*=/i;
+const DATA_SRC = /(?:^|\s)src\s*=\s*["']?data:/i;
+const DATA_URL = /^data:/i;
 
 const SYNTAX_FEATURES = new Set<string>([
   "highlight",
@@ -26,66 +27,11 @@ interface HProps {
   dataContainer?: string;
 }
 
-/**
- * Maps positions in the parsed (fence-normalised) text back to the original source.
- * Normalisation keeps line numbers but rewrites `::: kind Title` lines, so on those lines
- * only whole-line ranges are reliable.
- */
-class SourceMap {
-  readonly original: Locator;
-  readonly parsed: Locator;
-  private readonly changedLines = new Set<number>();
-  private readonly identical: boolean;
-
-  constructor(original: string, parsed: string) {
-    this.original = createLocator(original);
-    this.parsed = createLocator(parsed);
-    this.identical = original === parsed;
-    if (!this.identical) {
-      const a = original.split("\n");
-      const b = parsed.split("\n");
-      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) this.changedLines.add(i + 1);
-    }
-  }
-
-  /** Whole-line range covering lines `start`..`end`. */
-  lines(start: number, end: number): Pick<FeatureHit, "line" | "endLine" | "from" | "to"> {
-    return {
-      line: start,
-      endLine: end,
-      from: this.original.lineStart(start),
-      to: this.original.lineEnd(end),
-    };
-  }
-
-  range(position: Position): Pick<FeatureHit, "line" | "endLine" | "from" | "to"> {
-    const { start, end } = position;
-    if (this.identical) {
-      return { line: start.line, endLine: end.line, from: start.offset!, to: end.offset! };
-    }
-    if (this.changedLines.has(start.line) || this.changedLines.has(end.line)) {
-      return this.lines(start.line, end.line);
-    }
-    const at = (line: number, column: number) =>
-      Math.min(this.original.lineStart(line) + column - 1, this.original.lineEnd(line));
-    return {
-      line: start.line,
-      endLine: end.line,
-      from: at(start.line, start.column),
-      to: at(end.line, end.column),
-    };
-  }
-
-  offsets(from: number, to: number): Pick<FeatureHit, "line" | "endLine" | "from" | "to"> {
-    return this.range(this.parsed.position(from, to));
-  }
-}
-
 function htmlHits(
   node: Html,
   parsedSource: string,
   map: SourceMap,
-  push: (feature: FeatureId, range: ReturnType<SourceMap["range"]>, detail?: string) => void,
+  push: (feature: FeatureId, range: SourceRange, detail?: string) => void,
 ): void {
   const start = node.position!.start.offset!;
   const whole = map.range(node.position!);
@@ -97,6 +43,7 @@ function htmlHits(
     push(`html-tag:${tag}`, range, tag);
     if (STYLE_ATTR.test(m[2])) push("html-attr:style", range, tag);
     if (CLASS_ATTR.test(m[2])) push("html-attr:class", range, tag);
+    if (tag === "img" && DATA_SRC.test(m[2])) push("image-data-uri", range, tag);
   }
 }
 
@@ -119,7 +66,7 @@ export function detectInTree(
 ): FeatureHit[] {
   const map = new SourceMap(source, parsedSource);
   const hits: FeatureHit[] = [];
-  const push = (feature: FeatureId, range: ReturnType<SourceMap["range"]>, detail?: string) => {
+  const push = (feature: FeatureId, range: SourceRange, detail?: string) => {
     hits.push(detail === undefined ? { feature, ...range } : { feature, ...range, detail });
   };
 
@@ -162,6 +109,10 @@ export function detectInTree(
           push("autolink-literal", range(), (node as Link).url);
         break;
       }
+      case "image":
+      case "definition":
+        if (DATA_URL.test(node.url)) push("image-data-uri", range());
+        break;
       case "footnoteReference":
       case "footnoteDefinition":
         push("footnote", range());

@@ -75,7 +75,8 @@ tags: [markdown, editor]
 | Inline code           |          <kbd>Ctrl</kbd> + <kbd>\`</kbd>           |
 | Insert link           |          <kbd>Ctrl</kbd> + <kbd>K</kbd>           |
 | Strikethrough         | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> |
-| Open / Save           |   <kbd>Ctrl</kbd> + <kbd>O</kbd> / <kbd>S</kbd>   |",
+| Open / Save           |   <kbd>Ctrl</kbd> + <kbd>O</kbd> / <kbd>S</kbd>   |
+| Outline and TOC       | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd> |",
   },
   {
     "feature": "table-align",
@@ -188,51 +189,111 @@ tags: [markdown, editor]
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 32,
+    "line": 31,
     "text": "<kbd>",
   },
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 32,
+    "line": 31,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 31,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 33,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 33,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 35,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 35,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 35,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 35,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 37,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 37,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 37,
     "text": "<kbd>",
   },
   {
     "detail": "note",
     "feature": "alert-github",
-    "line": 50,
+    "line": 55,
     "text": "> [!NOTE]
 > GitHub-style alerts: \`NOTE\`, \`TIP\`, \`IMPORTANT\`, \`WARNING\` and \`CAUTION\`.",
   },
   {
     "detail": "tip",
     "feature": "alert-github",
-    "line": 53,
+    "line": 58,
     "text": "> [!TIP]
 > Obsidian callouts work too, including custom titles and folding.",
   },
   {
     "detail": "warning",
     "feature": "callout-obsidian",
-    "line": 56,
+    "line": 61,
     "text": "> [!warning]- Click to expand (an Obsidian fold callout)
 > This one starts collapsed.",
   },
   {
     "feature": "math-inline",
-    "line": 61,
+    "line": 66,
     "text": "$e^{i\\pi} + 1 = 0$",
   },
   {
     "feature": "math-block",
-    "line": 63,
+    "line": 68,
     "text": "$$
 \\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}
 $$",
   },
   {
     "feature": "mermaid",
-    "line": 69,
+    "line": 74,
     "text": "\`\`\`mermaid
 flowchart LR
   A[Write Markdown] --> B{Preview?}
@@ -244,89 +305,89 @@ flowchart LR
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 77,
+    "line": 82,
     "text": "<kbd>",
   },
   {
     "detail": "rocket",
     "feature": "emoji-shortcode",
-    "line": 86,
+    "line": 91,
     "text": ":rocket:",
   },
   {
     "detail": "sparkles",
     "feature": "emoji-shortcode",
-    "line": 86,
+    "line": 91,
     "text": ":sparkles:",
   },
   {
     "feature": "footnote",
-    "line": 86,
+    "line": 91,
     "text": "[^1]",
   },
   {
     "detail": "details",
     "feature": "html-tag:details",
-    "line": 88,
+    "line": 93,
     "text": "<details>",
   },
   {
     "detail": "summary",
     "feature": "html-tag:summary",
-    "line": 89,
+    "line": 94,
     "text": "<summary>",
   },
   {
     "detail": "mark",
     "feature": "html-tag:mark",
-    "line": 91,
+    "line": 96,
     "text": "<mark>",
   },
   {
     "detail": "sub",
     "feature": "html-tag:sub",
-    "line": 91,
+    "line": 96,
     "text": "<sub>",
   },
   {
     "detail": "sup",
     "feature": "html-tag:sup",
-    "line": 91,
+    "line": 96,
     "text": "<sup>",
   },
   {
     "feature": "highlight",
-    "line": 99,
+    "line": 104,
     "text": "==highlighted text==",
   },
   {
     "feature": "subscript",
-    "line": 99,
+    "line": 104,
     "text": "~2~",
   },
   {
     "feature": "superscript",
-    "line": 99,
+    "line": 104,
     "text": "^2^",
   },
   {
     "feature": "wikilink",
-    "line": 99,
+    "line": 104,
     "text": "[[Wiki Links]]",
   },
   {
     "feature": "wikilink",
-    "line": 99,
+    "line": 104,
     "text": "[[Another Note|aliased links]]",
   },
   {
     "feature": "wikilink",
-    "line": 99,
+    "line": 104,
     "text": "[[#Math|links to headings]]",
   },
   {
     "feature": "deflist",
-    "line": 101,
+    "line": 106,
     "text": "Markdown Studio
 : A focused Markdown editor and previewer.
 : Definition lists come from Pandoc and PHP Markdown Extra.
@@ -336,7 +397,7 @@ flowchart LR
   {
     "detail": "tip",
     "feature": "container",
-    "line": 105,
+    "line": 110,
     "text": "::: tip Containers
 VuePress- and VitePress-style \`:::\` containers render like alerts.
 :::",
@@ -344,7 +405,7 @@ VuePress- and VitePress-style \`:::\` containers render like alerts.
   {
     "detail": "details",
     "feature": "container",
-    "line": 109,
+    "line": 114,
     "text": "::: details Click to reveal
 \`::: details\` blocks turn into collapsible sections.
 :::",
@@ -352,60 +413,79 @@ VuePress- and VitePress-style \`:::\` containers render like alerts.
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 117,
+    "line": 122,
     "text": "<kbd>",
   },
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 117,
+    "line": 122,
     "text": "<kbd>",
   },
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 117,
+    "line": 122,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "note",
+    "feature": "alert-github",
+    "line": 124,
+    "text": "> [!NOTE]
+> This document mixes every dialect on purpose, so it scores 0/8: no single platform renders all of it. Expand **GitHub** and click **Fix all for GitHub** to rewrite what breaks there into portable syntax; <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes it.",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 125,
     "text": "<kbd>",
   },
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 120,
+    "line": 125,
     "text": "<kbd>",
   },
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 120,
+    "line": 128,
     "text": "<kbd>",
   },
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 120,
+    "line": 128,
     "text": "<kbd>",
   },
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 120,
+    "line": 128,
     "text": "<kbd>",
   },
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 121,
+    "line": 128,
     "text": "<kbd>",
   },
   {
     "detail": "kbd",
     "feature": "html-tag:kbd",
-    "line": 121,
+    "line": 129,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 129,
     "text": "<kbd>",
   },
   {
     "feature": "footnote",
-    "line": 123,
+    "line": 131,
     "text": "[^1]: Like this one. Click the arrow to jump back.",
   },
 ]
