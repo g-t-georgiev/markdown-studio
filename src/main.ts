@@ -2,6 +2,9 @@ import "github-markdown-css/github-markdown.css";
 import "./style.css";
 
 import type { EditorView } from "@codemirror/view";
+import { detectFeatures } from "./compat/detect.ts";
+import { evaluate, type Issue } from "./compat/evaluate.ts";
+import { CompatPanel } from "./compat/ui.ts";
 import { createEditor, setDoc } from "./editor/setup.ts";
 import {
   openFile,
@@ -10,6 +13,7 @@ import {
   saveToHandle,
   type OpenedFile,
 } from "./files/fileService.ts";
+import type { RenderedMarkdown } from "./preview/pipeline.ts";
 import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import welcome from "./sample.md?raw";
 import {
@@ -104,6 +108,7 @@ const preview = new Preview({
     view.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
     view.focus();
   },
+  onRendered: scheduleAnalysis,
 });
 
 let renderTimer = 0;
@@ -151,11 +156,48 @@ function updateTitle(): void {
   document.title = `${dirty ? "● " : ""}${current.name} — Markdown Studio`;
 }
 
+// ── Compatibility analyzer ───────────────────────────────
+
+const compat = new CompatPanel({
+  onShow: showIssue,
+  onFix: () => {},
+  canFix: () => false,
+});
+
+// Safari has no requestIdleCallback.
+const hasIdle = typeof (window as Partial<Window>).requestIdleCallback === "function";
+const whenIdle = (fn: () => void): number =>
+  hasIdle ? requestIdleCallback(fn, { timeout: 1000 }) : window.setTimeout(fn, 50);
+const cancelIdle = (handle: number): void =>
+  hasIdle ? cancelIdleCallback(handle) : clearTimeout(handle);
+
+let analysisHandle = 0;
+/** Analyse when the browser is idle, reusing the parse the preview just made. */
+function scheduleAnalysis(doc: RenderedMarkdown, source: string): void {
+  cancelIdle(analysisHandle);
+  analysisHandle = whenIdle(() => compat.update(evaluate(detectFeatures(source, doc))));
+}
+
+function showIssue(issue: Issue): void {
+  const switching = mode === "preview";
+  if (switching) setMode("edit");
+  const hit = issue.hits[0];
+  // Wait for setMode's own scroll correction before revealing the hit.
+  setTimeout(
+    () => {
+      view.dispatch({ selection: { anchor: hit.from, head: hit.to }, scrollIntoView: true });
+      view.focus();
+    },
+    switching ? 120 : 0,
+  );
+}
+
 // ── Modes ────────────────────────────────────────────────────
 
 const scrollSync = new ScrollSync(view, previewPane);
 const toggle = new ModeToggle((m) => setMode(m === mode && m === "split" ? lastSingleMode : m));
 app.append(toggle.el);
+toggle.el.prepend(compat.el);
 
 let mode: Mode = "preview";
 let lastSingleMode: Exclude<Mode, "split"> = "preview";
@@ -275,7 +317,8 @@ window.addEventListener(
     if (!mod || e.altKey) return;
     const key = e.key.toLowerCase();
     let handled = true;
-    if (key === "e" && !e.shiftKey) setMode(mode === "edit" ? "preview" : "edit");
+    if (key === "k" && e.shiftKey) compat.toggle();
+    else if (key === "e" && !e.shiftKey) setMode(mode === "edit" ? "preview" : "edit");
     else if (key === "\\") setMode(mode === "split" ? lastSingleMode : "split");
     else if (key === "s" && e.shiftKey) void commands.saveAs().catch(reportError);
     else if (key === "s") void commands.save().catch(reportError);
