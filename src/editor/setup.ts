@@ -30,6 +30,7 @@ import {
 } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 import { formatting, formattingKeymap } from "./formatting.ts";
+import { extendedSyntaxHighlight, markdownExtensions } from "./syntaxExtensions.ts";
 
 /** Markdown-aware highlighting driven by CSS variables so it follows the app theme. */
 const markdownHighlight = HighlightStyle.define([
@@ -84,9 +85,17 @@ export interface EditorOptions {
   doc: string;
   onChange: (doc: string) => void;
   extraKeys?: Parameters<typeof keymap.of>[0];
+  /** Additional extensions, e.g. the compatibility highlights. */
+  extensions?: Extension[];
 }
 
-export function createEditor({ parent, doc, onChange, extraKeys = [] }: EditorOptions): EditorView {
+export function createEditor({
+  parent,
+  doc,
+  onChange,
+  extraKeys = [],
+  extensions: extra = [],
+}: EditorOptions): EditorView {
   const extensions: Extension = [
     lineNumbers(),
     highlightActiveLineGutter(),
@@ -105,8 +114,9 @@ export function createEditor({ parent, doc, onChange, extraKeys = [] }: EditorOp
     highlightSelectionMatches(),
     EditorView.lineWrapping,
     // markdown() adds Enter-continues-lists/quotes/tasks and Backspace-removes-markup by default.
-    markdown({ base: markdownLanguage, codeLanguages: languages }),
+    markdown({ base: markdownLanguage, codeLanguages: languages, extensions: markdownExtensions }),
     syntaxHighlighting(markdownHighlight),
+    syntaxHighlighting(extendedSyntaxHighlight),
     formatting,
     theme,
     Prec.high(keymap.of([...extraKeys, ...formattingKeymap])),
@@ -122,6 +132,7 @@ export function createEditor({ parent, doc, onChange, extraKeys = [] }: EditorOp
     EditorView.updateListener.of((update) => {
       if (update.docChanged) onChange(update.state.doc.toString());
     }),
+    ...extra,
   ];
 
   return new EditorView({ parent, state: EditorState.create({ doc, extensions }) });

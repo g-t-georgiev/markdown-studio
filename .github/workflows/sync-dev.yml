@@ -1,0 +1,55 @@
+name: Sync dev with main
+
+# Merging dev into main leaves main one merge commit ahead, so GitHub reports dev as
+# "behind main". After every push to main, fast-forward dev to it.
+#
+# A fast-forward never rewrites dev. If dev cannot be fast-forwarded (a hotfix went into
+# main while dev moved on), the job fails and asks for a main → dev pull request instead.
+#
+# Pushes made with GITHUB_TOKEN do not trigger other workflows, so this one starts the
+# branch preview build for dev itself.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: sync-dev
+  cancel-in-progress: false
+
+permissions:
+  contents: write # push dev
+  actions: write # start the Pages build
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fast-forward dev to main
+        id: sync
+        run: |
+          git fetch origin main dev
+          if git merge-base --is-ancestor origin/main origin/dev; then
+            echo "dev already contains main; nothing to do"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! git merge-base --is-ancestor origin/dev origin/main; then
+            echo "::error title=dev has diverged from main::dev has commits that are not on main, so it cannot be fast-forwarded. Open a pull request from main into dev."
+            exit 1
+          fi
+          # Not forced: the server rejects it if dev moved in the meantime.
+          git push origin "$(git rev-parse origin/main):refs/heads/dev"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build the dev preview
+        if: steps.sync.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref dev --repo "$GITHUB_REPOSITORY"

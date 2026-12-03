@@ -38,11 +38,17 @@ function previewAnchors(container: HTMLElement): Anchor[] {
   const base = container.getBoundingClientRect().top - container.scrollTop;
   const anchors: Anchor[] = [];
   let lastLine = 0;
+  let lastTop = -Infinity;
   for (const el of container.querySelectorAll<HTMLElement>("[data-line]")) {
     const line = Number(el.dataset.line);
     if (!line || line < lastLine) continue; // keep monotonic order
-    anchors.push({ line, top: el.getBoundingClientRect().top - base });
+    // Skip content without a layout box (collapsed callouts, closed <details>).
+    if (el.getClientRects().length === 0) continue;
+    const top = el.getBoundingClientRect().top - base;
+    if (top < lastTop) continue;
+    anchors.push({ line, top });
     lastLine = line;
+    lastTop = top;
   }
   return anchors;
 }

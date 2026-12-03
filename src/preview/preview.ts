@@ -1,4 +1,7 @@
-import { renderMarkdown } from "./pipeline.ts";
+import "katex/dist/katex.min.css";
+import { enhanceAlerts, enhanceCode, installDiagramGestures, zoomDiagram } from "./enhance.ts";
+import { onThemeChange } from "./mermaid.ts";
+import { renderDocument, type RenderedMarkdown } from "./pipeline.ts";
 
 export interface PreviewOptions {
   /** The `.markdown-body` article that receives rendered HTML. */
@@ -7,6 +10,8 @@ export interface PreviewOptions {
   onToggleTask: (line: number) => void;
   /** Called on double-click, with the 1-based source line of the nearest block. */
   onJumpToSource: (line: number) => void;
+  /** Called after each render with the parsed document (shared with the compatibility analyzer). */
+  onRendered?: (doc: RenderedMarkdown, source: string) => void;
 }
 
 const COPY_ICON = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"/><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg>`;
@@ -22,17 +27,32 @@ export class Preview {
     this.root = opts.root;
     this.root.addEventListener("click", this.handleClick);
     this.root.addEventListener("dblclick", this.handleDblClick);
+    this.root.addEventListener("keydown", this.handleKeydown);
+    installDiagramGestures(this.root);
+    onThemeChange(() => this.refresh());
   }
 
   render(source: string): void {
     if (source === this.lastSource) return;
     this.lastSource = source;
-    this.root.innerHTML = renderMarkdown(source);
+    const doc = renderDocument(source);
+    this.root.innerHTML = doc.html;
     this.enhance();
+    this.opts.onRendered?.(doc, source);
+  }
+
+  /** Force a full re-render (e.g. after a theme change). */
+  refresh(): void {
+    const source = this.lastSource;
+    this.lastSource = null;
+    if (source !== null) this.render(source);
   }
 
   /** Post-process rendered HTML: interactive tasks, copy buttons, safe external links. */
   private enhance(): void {
+    enhanceAlerts(this.root);
+    enhanceCode(this.root);
+
     for (const box of this.root.querySelectorAll<HTMLInputElement>(
       "li.task-list-item > input[type=checkbox]",
     )) {
@@ -69,6 +89,21 @@ export class Preview {
       return;
     }
 
+    const zoom = target.closest<HTMLButtonElement>(".diagram-controls button[data-zoom]");
+    if (zoom) {
+      const figure = zoom.closest<HTMLElement>(".mermaid-diagram");
+      if (figure) zoomDiagram(figure, zoom.dataset.zoom as "in" | "out" | "reset");
+      return;
+    }
+
+    const foldTitle = target.closest<HTMLElement>(
+      ".markdown-alert.foldable > .markdown-alert-title",
+    );
+    if (foldTitle) {
+      foldTitle.parentElement!.classList.toggle("collapsed");
+      return;
+    }
+
     const copy = target.closest<HTMLButtonElement>("button.copy-code");
     if (copy) {
       const code = copy.parentElement?.querySelector("code")?.textContent ?? "";
@@ -92,10 +127,28 @@ export class Preview {
         event.preventDefault();
         dest.scrollIntoView({ behavior: "smooth", block: "start" });
       }
+      return;
+    }
+
+    // Relative links (incl. [[wiki links]]) would navigate the whole app away.
+    // Opening linked files arrives with the desktop shell; until then, stay put.
+    const relative = target.closest<HTMLAnchorElement>("a[href]");
+    if (relative && relative.target !== "_blank") event.preventDefault();
+  };
+
+  private handleKeydown = (event: KeyboardEvent): void => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const foldTitle = (event.target as HTMLElement).closest<HTMLElement>(
+      ".markdown-alert.foldable > .markdown-alert-title",
+    );
+    if (foldTitle) {
+      event.preventDefault();
+      foldTitle.parentElement!.classList.toggle("collapsed");
     }
   };
 
   private handleDblClick = (event: MouseEvent): void => {
+    if ((event.target as HTMLElement).closest(".diagram-viewport, .diagram-controls")) return;
     const block = (event.target as HTMLElement).closest<HTMLElement>("[data-line]");
     if (block?.dataset.line) this.opts.onJumpToSource(Number(block.dataset.line));
   };

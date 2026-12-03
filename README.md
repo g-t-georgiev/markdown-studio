@@ -1,16 +1,27 @@
 # Markdown Studio
 
-A standalone Markdown editor and previewer with VS Code-grade editing, the richest practical Markdown dialect support, and (coming soon) a live **Platform Compatibility Analyzer** that tells you where your document will render correctly (GitHub, VS Code, Obsidian, GitLab, Pandoc, CommonMark).
+A standalone Markdown editor and previewer with VS Code-grade editing, the richest practical Markdown dialect support, and a live **Platform Compatibility Analyzer** that tells you where your document will render correctly (GitHub, VS Code, Obsidian, GitLab, Pandoc, CommonMark).
 
 ## Stack
 
-| Layer                     | Choice                                                                                                 |
-| :------------------------ | :----------------------------------------------------------------------------------------------------- |
-| Toolchain                 | [Vite+](https://viteplus.dev) (`vp`: dev server, Rolldown build, Oxlint, Oxfmt, Vitest)                |
-| Runtime / package manager | [Bun](https://bun.sh)                                                                                  |
-| Language                  | TypeScript (strict, erasable syntax only)                                                              |
-| Editor                    | CodeMirror 6 (`@codemirror/lang-markdown` + nested code-block languages)                               |
-| Rendering                 | unified: remark-parse → remark-gfm → remark-frontmatter → remark-rehype → rehype-raw → rehype-sanitize |
+| Layer                     | Choice                                                                                                                                                                 |
+| :------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Toolchain                 | [Vite+](https://viteplus.dev) (`vp`: dev server, Rolldown build, Oxlint, Oxfmt, Vitest)                                                                                |
+| Runtime / package manager | [Bun](https://bun.sh)                                                                                                                                                  |
+| Language                  | TypeScript (strict, erasable syntax only)                                                                                                                              |
+| Editor                    | CodeMirror 6 (`@codemirror/lang-markdown` + nested code-block languages)                                                                                               |
+| Rendering                 | unified: remark-parse → frontmatter → gfm → math → gemoji → alerts → remark-rehype → rehype-raw → slug → sanitize → KaTeX; Shiki and Mermaid run lazily in the preview |
+
+## Branching and conventions
+
+- `main`: production/release branch; `dev`: integration branch
+- Work happens on short-lived branches from `dev`, named per [Conventional Branch](https://conventional-branch.github.io) (`feature/…`, `fix/…`, `hotfix/…`, `release/…`, `chore/…`), merged back into `dev` through a pull request
+- `dev` is released to `main` through a pull request
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org); review comments follow [Conventional Comments](https://conventionalcomments.org)
+
+## CI and previews
+
+Every push and pull request runs format, lint, type-check, tests and a build. Every branch is also built to GitHub Pages; the landing page lists the active branches with their latest commit and links to each build. After a release (`dev` merged into `main`), `dev` is fast-forwarded to `main` automatically.
 
 ## Getting started
 
@@ -20,6 +31,7 @@ Requires [Bun](https://bun.sh) (`powershell -c "irm bun.sh/install.ps1 | iex"` o
 bun install
 bun run dev      # vp dev   → http://localhost:5173
 bun run check    # vp check → format + lint + type-check
+bun run test     # vp test   → Vitest in watch mode (bunx vp test run for a single run)
 bun run build    # tsc && vp build
 ```
 
@@ -33,7 +45,14 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 - **Interactive preview**: click task checkboxes to update the source, double-click a block to jump to it in the editor, copy buttons on code blocks
 - **Editor**: Markdown and code-block syntax highlighting, list, task and blockquote continuation on Enter, auto-closing brackets, wrap-on-type for `* _ \` ~ = ( [ <`, smart URL paste (`[selection](url)`), search, folding, multi-cursor
 - **Files**: open, save and save as through the File System Access API (Chromium/Edge), drag and drop, and automatic draft recovery
-- **Rendering**: CommonMark + GFM (tables, task lists, strikethrough, autolinks), YAML/TOML frontmatter, and sanitized raw HTML
+- **Rendering**: CommonMark + GFM (tables, task lists, strikethrough, autolinks, footnotes), YAML/TOML frontmatter, and sanitized raw HTML
+- **GitHub alerts** (`> [!NOTE]` and the other four kinds) plus **Obsidian callouts** (custom titles, `[!type]-` / `[!type]+` folding, 25+ type aliases)
+- **Math**: inline `$…$` and display `$$…$$` via KaTeX
+- **Mermaid diagrams**, theme-aware, with Ctrl+wheel zoom, drag to pan and zoom buttons; Mermaid only loads when a document contains a diagram
+- **Syntax-highlighted code blocks** via Shiki (GitHub light/dark themes, grammars loaded on demand, including `diff`)
+- **Emoji shortcodes** (`:rocket:`) and GitHub-compatible heading anchors
+- **Extended syntax** (Obsidian, Pandoc, VuePress): `==highlight==`, `H~2~O` / `x^2^`, `[[Wiki Links]]` (aliases, `#heading`, `![[embeds]]`), definition lists, and `:::` containers (`::: tip Title`, `::: details`). The editor highlights all of these too
+- **Platform Compatibility Analyzer**: a badge next to the mode toggle shows how many of eight platforms (CommonMark, GFM, GitHub, GitLab, VS Code, Obsidian, Pandoc, VitePress) render the document fully, coloured by the platforms you target. Each platform lists its issues; **Show** highlights them in the editor (`F8` / `Shift+F8` to cycle) and **Fix** rewrites them portably (`==x==` → `<mark>x</mark>`, `[[Page]]` → `[Page](Page.md)`, callouts and containers → GitHub alerts, and more). The rules, with sources and verification dates, live in `src/compat/rules.ts`
 - Light and dark themes that follow the system setting
 
 ### Shortcuts
@@ -45,6 +64,9 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 | Bold / Italic / Strikethrough | `Ctrl+B` / `Ctrl+I` / `Ctrl+Shift+X`            |
 | Inline code / Link            | ``Ctrl+` `` / `Ctrl+K`                          |
 | New / Open / Save / Save as   | `Ctrl+N` / `Ctrl+O` / `Ctrl+S` / `Ctrl+Shift+S` |
+| Compatibility popover         | `Ctrl+Shift+K`                                  |
+| Next / previous issue         | `F8` / `Shift+F8`                               |
+| Fix syntax under the cursor   | `Ctrl+.`                                        |
 
 ## Project layout
 
@@ -53,17 +75,32 @@ src/
   main.ts               app shell, modes, file commands, shortcuts
   editor/setup.ts       CodeMirror 6 configuration and theme
   editor/formatting.ts  wrap-on-type, formatting keymap, smart paste
+  editor/syntaxExtensions.ts  Lezer parsers so the editor highlights extended syntax
   preview/pipeline.ts   unified pipeline + sanitize schema + source-line mapping
+  preview/remarkAlerts.ts GitHub alerts + Obsidian callouts
+  preview/remarkInline.ts  ==mark==, ~sub~, ^sup^, [[wiki links]], ![[embeds]]
+  preview/remarkContainers.ts  ::: containers (VuePress + directive syntax)
   preview/preview.ts    preview DOM, task toggling, copy buttons
+  preview/enhance.ts    alert icons/folding, Shiki + Mermaid mounting, diagram pan/zoom
+  preview/highlight.ts  lazy Shiki highlighter with cache
+  preview/mermaid.ts    lazy, theme-aware Mermaid renderer with cache
   sync/scroll.ts        line-based scroll mapping and split-view sync
   files/fileService.ts  File System Access API with fallbacks
   ui/modeToggle.ts      floating Preview/Edit/Split control
+  compat/detect.ts      feature detection on the shared mdast, with source ranges
+  compat/rules.ts       per-platform support matrix (sources, verification dates)
+  compat/evaluate.ts    per-platform reports and the badge summary
+  compat/ui.ts          badge + popover
+  compat/highlight.ts   editor decorations and F8 navigation
+  compat/fixes.ts       quick fixes
+pages/index.html        GitHub Pages landing page (branch previews)
 ```
 
 ## Roadmap
 
 1. ~~Core loop: editor, preview, floating toggle, scroll sync~~
-2. Rich syntax: GitHub alerts, footnotes, KaTeX math, Mermaid, emoji, Shiki highlighting, WikiLinks, `==highlight==`, definition lists, containers, sub/superscript
-3. Platform Compatibility Analyzer: an AST walk produces a per-platform report, with click-to-highlight and quick fixes
-4. UX polish: slash commands, table assistant, link/path IntelliSense, live link validation, outline/TOC, image paste
-5. Desktop shell (Tauri)
+2. ~~Rich syntax: GitHub alerts, footnotes, KaTeX math, Mermaid, emoji, Shiki highlighting~~
+3. ~~Extended syntax: WikiLinks, `==highlight==`, definition lists, `:::` containers, `~sub~` / `^sup^`~~
+4. ~~Platform Compatibility Analyzer: an AST walk produces a per-platform report, with click-to-highlight and quick fixes~~
+5. UX polish: slash commands, table assistant, link/path IntelliSense, live link validation, outline/TOC, image paste
+6. Desktop shell (Tauri)

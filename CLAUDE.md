@@ -1,0 +1,51 @@
+# Markdown Studio: notes for Claude
+
+Standalone Markdown editor and previewer: VS Code-grade editing, the richest practical Markdown dialect support, and (next) a live Platform Compatibility Analyzer. The full product spec is in the claude.ai project "Markdown preview + editor".
+
+## Stack and commands
+
+- **Vite+** (`vp`): dev server, Rolldown build, Oxlint, Oxfmt, Vitest. **Bun** is the package manager and runtime. TypeScript is strict with `erasableSyntaxOnly`, so no parameter properties and no enums.
+- `bun install`, `bun run dev`, `bun run check` (format + lint + type-check; must pass before committing), `bunx vp test run` (Vitest, once; `bun run test` watches), `bun run build`.
+- Imports must come from `vite-plus` (enforced by lint), e.g. `import { defineConfig } from "vite-plus"`. Tests use `vite-plus/test`.
+
+## Branching, commits and reviews
+
+- `main`: production/release. `dev`: integration (on the remote). Both change only through pull requests.
+- Flow: branch from `dev` → open a PR into `dev` → merge (merge commit) → delete the branch. When `dev` is ready, a PR from `dev` into `main` releases it.
+- Branch names follow [Conventional Branch](https://conventional-branch.github.io): `feature/`, `fix/` (or `bugfix/`), `hotfix/`, `release/`, `chore/`, then a short lowercase-hyphenated description (`feature/compat-analyzer`, `fix/scroll-sync-jump`). No `polish/`: use `feature/` or `chore/`.
+- Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org): `type(scope): description` (imperative, lowercase, no period, ≤ 72 chars), then a short bullet body. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Scopes in use: `preview`, `editor`, `syntax`, `compat`, `ui`, `sync`, `files`, `pages`, `ci`, `skills`.
+- Review comments follow [Conventional Comments](https://conventionalcomments.org) (`issue (blocking): …`, `suggestion (non-blocking): …`).
+- Project skills in `.claude/skills` (`conventional-branch`, `conventional-commits`, `conventional-comments`) spell these out.
+
+## CI and branch previews
+
+- `.github/workflows/ci.yml`: check, test and build on every push and PR.
+- `.github/workflows/pages.yml`: builds each pushed branch with a relative base into the `gh-pages` branch at `branch/<name with / as ->/`, prunes deleted branches, and writes `branches.json`. The landing page source is `pages/index.html`. A branch only deploys once it contains the workflow. A manual run builds the branch it runs on.
+- `.github/workflows/sync-dev.yml`: after every push to `main` (a release), fast-forwards `dev` to `main` so `dev` is never "behind main", then starts the `dev` preview build. If `dev` has diverged (e.g. after a hotfix) it fails instead of merging; then open a `main` → `dev` PR.
+
+## Architecture
+
+- `src/main.ts`: app shell. Modes (preview/edit/split) live in `#app[data-mode]`; also file commands, global shortcuts and drag and drop.
+- `src/editor/`: CodeMirror 6 setup, formatting helpers (wrap-on-type, smart URL paste), and Lezer extensions for extended syntax.
+- `src/preview/pipeline.ts`: unified pipeline. Order matters:
+  remark-parse → frontmatter → gfm (`singleTilde: false`) → math → definition lists → directive → containers → emoji hits (records `:shortcode:` positions) → gemoji → alerts → inline extensions → remark-rehype → rehype-raw → source lines (`data-line`) → slug → **sanitize** → KaTeX (after sanitize on purpose).
+- Sanitize allowlist: use the `allow(tag, attrs, classes)` helper. It merges class names into the single `className` rule that hast-util-sanitize honours.
+- Every custom syntax node carries `data-syntax="…"` (highlight, subscript, superscript, strike-single, wikilink, wikiembed, container) and alerts carry `data-alert-source` (github/obsidian). These exist to feed the compatibility analyzer.
+- `src/preview/enhance.ts`: post-render DOM work: alert icons/folding, lazy Shiki highlighting (`highlight.ts`), lazy Mermaid (`mermaid.ts`) with pan/zoom. Async results apply only if the node is still connected, and are cached for flicker-free re-renders.
+- `src/compat/`: compatibility analyzer. `detect.ts` walks the mdast the preview already parsed (`renderDocument` returns it; parsing dominates the cost), `rules.ts` holds the matrix (a rule can depend on the hit detail, e.g. HTML tag or container kind), `fixes.ts` holds pure `(hit, source) => change` fixes applied in passes.
+- `src/sync/scroll.ts`: position is exchanged as fractional 1-based source lines via `data-line` anchors. This powers mode switching and split-view sync.
+
+## Roadmap
+
+1. ~~Core loop~~
+2. ~~Rich syntax~~
+3. ~~Extended syntax~~
+4. ~~Platform Compatibility Analyzer~~ (`src/compat/`; plan in `docs/compat-analyzer-plan.md`). `rules.ts` is the source of truth for the matrix; re-verify it against each platform's docs and bump `verifiedAt` when changing it.
+5. **UX polish** (next): slash commands, table assistant, link/path IntelliSense, live link validation, outline/TOC, image paste.
+6. Desktop shell (Tauri): opening files from wiki/relative links.
+
+## Gotchas
+
+- Single-tilde `~x~` means subscript without spaces and strikethrough with spaces (GitHub renders both as strikethrough). The analyzer should flag this.
+- Text/leaf directives (`:name`, `::name`) are restored to source text; only `:::` containers change meaning. `::: kind Title` is normalised to `:::kind[Title]` before parsing (line count preserved).
+- Relative links in the preview are intercepted (no navigation) until the desktop shell can open files.

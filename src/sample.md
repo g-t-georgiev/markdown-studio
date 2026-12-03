@@ -45,6 +45,46 @@ function greet(name: string): string {
 > 2. Second
 >    - Nested bullet
 
+## Alerts
+
+> [!NOTE]
+> GitHub-style alerts: `NOTE`, `TIP`, `IMPORTANT`, `WARNING` and `CAUTION`.
+
+> [!TIP]
+> Obsidian callouts work too, including custom titles and folding.
+
+> [!warning]- Click to expand (an Obsidian fold callout)
+> This one starts collapsed.
+
+## Math
+
+Inline math like $e^{i\pi} + 1 = 0$, and display math:
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
+$$
+
+## Diagrams
+
+```mermaid
+flowchart LR
+  A[Write Markdown] --> B{Preview?}
+  B -- yes --> C[Rendered view]
+  B -- no --> D[Editor]
+  C <--> D
+```
+
+Hold <kbd>Ctrl</kbd> and scroll to zoom a diagram, or drag to pan it.
+
+## Diffs, emoji and footnotes
+
+```diff
+- old line
++ new line
+```
+
+Shortcodes become emoji :rocket: :sparkles:, and footnotes link both ways.[^1]
+
 <details>
 <summary>Raw HTML is supported (and sanitized)</summary>
 
@@ -54,4 +94,30 @@ You can use `<details>`, `<kbd>`, <mark>mark</mark>, H<sub>2</sub>O, x<sup>2</su
 
 ---
 
-Coming next: alerts, math, Mermaid diagrams, footnotes and the **platform compatibility analyzer**.
+## Extended syntax
+
+Beyond GitHub: ==highlighted text==, H~2~O and E = mc^2^, plus [[Wiki Links]], [[Another Note|aliased links]] and [[#Math|links to headings]].
+
+Markdown Studio
+: A focused Markdown editor and previewer.
+: Definition lists come from Pandoc and PHP Markdown Extra.
+
+::: tip Containers
+VuePress- and VitePress-style `:::` containers render like alerts.
+:::
+
+::: details Click to reveal
+`::: details` blocks turn into collapsible sections.
+:::
+
+---
+
+## Will it render elsewhere?
+
+The badge next to the mode toggle (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd>) shows how many of eight platforms (CommonMark, GFM, GitHub, GitLab, VS Code, Obsidian, Pandoc, VitePress) render this document fully. Tick the platforms you publish to and the badge colour follows them.
+
+- Expand a platform to see what breaks and why
+- **Show** highlights every occurrence in the editor; <kbd>F8</kbd> and <kbd>Shift</kbd> + <kbd>F8</kbd> move between them, <kbd>Esc</kbd> clears
+- **Fix** rewrites it portably, for example `==x==` into `<mark>x</mark>` or `[[Page]]` into `[Page](Page.md)`; <kbd>Ctrl</kbd> + <kbd>.</kbd> fixes the syntax under the cursor
+
+[^1]: Like this one. Click the arrow to jump back.

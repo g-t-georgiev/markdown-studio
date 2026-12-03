@@ -14,6 +14,7 @@
   --selection: rgb(9 105 218 / 0.18);
   --selection-match: rgb(9 105 218 / 0.1);
   --flash: rgb(255 212 59 / 0.35);
+  --md-highlight-bg: rgb(255 212 59 / 0.4);
 
   --md-heading: #0550ae;
   --md-link: #0969da;
@@ -42,6 +43,7 @@
     --selection: rgb(56 139 253 / 0.3);
     --selection-match: rgb(56 139 253 / 0.15);
     --flash: rgb(187 128 9 / 0.3);
+    --md-highlight-bg: rgb(187 128 9 / 0.4);
 
     --md-heading: #79c0ff;
     --md-link: #4493f8;
@@ -405,4 +407,469 @@ body {
 
 .editor-pane .cm-editor.cm-focused {
   outline: none;
+}
+
+/* ── Alerts / callouts ─────────────────────────────────── */
+
+.markdown-body .markdown-alert .markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.markdown-body .alert-icon {
+  flex: none;
+}
+
+.markdown-body .markdown-alert.foldable > .markdown-alert-title {
+  cursor: pointer;
+  user-select: none;
+}
+
+.markdown-body .alert-fold {
+  margin-left: 2px;
+  transition: transform 0.15s;
+  transform: rotate(90deg);
+}
+
+.markdown-body .markdown-alert.collapsed .alert-fold {
+  transform: none;
+}
+
+.markdown-body .markdown-alert.collapsed > :not(.markdown-alert-title) {
+  display: none;
+}
+
+.markdown-body .markdown-alert.collapsed > .markdown-alert-title {
+  margin-bottom: 0;
+}
+
+/* ── Code highlighting (Shiki dual theme via CSS variables) ─ */
+
+.markdown-body pre.highlighted code span {
+  color: var(--shiki-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  .markdown-body pre.highlighted code span {
+    color: var(--shiki-dark);
+  }
+}
+
+.markdown-body pre[data-lang]::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 6px;
+  right: 46px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--md-muted);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.markdown-body pre[data-lang]:hover::before {
+  opacity: 1;
+}
+
+/* ── Math ──────────────────────────────────────────────── */
+
+.markdown-body .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+
+/* ── Mermaid diagrams ──────────────────────────────────── */
+
+.markdown-body .mermaid-diagram {
+  position: relative;
+  margin: 0 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.markdown-body .diagram-viewport {
+  padding: 16px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.markdown-body .mermaid-diagram.panning .diagram-viewport {
+  cursor: grabbing;
+}
+
+.markdown-body .diagram-canvas {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  transform-origin: 0 0;
+}
+
+.markdown-body .diagram-canvas svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-body .mermaid-diagram.zoomed .diagram-canvas svg {
+  max-width: none;
+}
+
+.markdown-body .diagram-status {
+  padding: 24px;
+  color: var(--md-muted);
+  font-size: 13px;
+}
+
+.markdown-body .diagram-error {
+  margin: 0;
+  white-space: pre-wrap;
+  color: #cf222e;
+  background: transparent;
+  font-size: 12px;
+}
+
+.markdown-body .diagram-controls {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.markdown-body .mermaid-diagram:hover .diagram-controls,
+.markdown-body .diagram-controls:focus-within {
+  opacity: 1;
+}
+
+.markdown-body .diagram-controls button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  font: 15px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+/* ── Footnotes ─────────────────────────────────────────── */
+
+.markdown-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Extended syntax ───────────────────────────────────── */
+
+.markdown-body mark {
+  background-color: var(--md-highlight-bg);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+.markdown-body a.wikilink {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.markdown-body a.wikilink::before {
+  content: "⟦";
+  opacity: 0.35;
+  margin-right: 1px;
+}
+
+.markdown-body a.wikilink::after {
+  content: "⟧";
+  opacity: 0.35;
+  margin-left: 1px;
+}
+
+.markdown-body dl dt {
+  margin-top: 16px;
+  font-weight: 600;
+  font-style: normal;
+}
+
+.markdown-body dl dd {
+  margin: 4px 0 0 0;
+  padding-left: 16px;
+}
+
+.markdown-body .custom-container {
+  margin-bottom: 16px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.markdown-body .custom-container > .container-title {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.markdown-body .custom-container > :last-child {
+  margin-bottom: 0;
+}
+
+/* ── Compatibility badge + popover ─────────────────────── */
+
+.compat {
+  --ok: #1a7f37;
+  --warn: #9a6700;
+  --error: #d1242f;
+  position: relative;
+}
+
+@media (prefers-color-scheme: dark) {
+  .compat {
+    --ok: #3fb950;
+    --warn: #d29922;
+    --error: #f85149;
+  }
+}
+
+.compat-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent) !important;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  color: var(--fg) !important;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.compat-dot {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 10px;
+  color: #fff;
+  background: var(--ok);
+}
+
+.compat[data-status="warn"] .compat-dot {
+  background: var(--warn);
+}
+
+.compat[data-status="error"] .compat-dot {
+  background: var(--error);
+}
+
+.compat-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(420px, calc(100vw - 36px));
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--fg);
+  font-size: 13px;
+}
+
+.compat-popover:focus {
+  outline: none;
+}
+
+.compat-head,
+.compat-foot {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+}
+
+.compat-head {
+  border-bottom: 1px solid var(--border);
+}
+
+.compat-hint,
+.compat-foot {
+  color: var(--md-muted);
+  font-size: 12px;
+}
+
+.compat-foot {
+  border-top: 1px solid var(--border);
+}
+
+.compat-row + .compat-row {
+  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.compat-row-head {
+  display: flex;
+  align-items: center;
+  padding-right: 14px;
+}
+
+.compat-expand {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px !important;
+  text-align: left;
+  color: var(--fg) !important;
+}
+
+.compat-expand:not(:disabled):hover {
+  background: var(--active-line) !important;
+}
+
+.compat-expand:disabled {
+  cursor: default;
+}
+
+.compat-status {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 11px;
+  color: #fff;
+  background: var(--ok);
+}
+
+.compat-row[data-level="partial"] .compat-status {
+  background: var(--warn);
+}
+
+.compat-row[data-level="broken"] .compat-status {
+  background: var(--error);
+}
+
+.compat-name {
+  font-weight: 600;
+}
+
+.compat-count {
+  margin-left: auto;
+  color: var(--md-muted);
+}
+
+.compat-expand[aria-expanded="true"] .compat-count::after {
+  content: " ▴";
+}
+
+.compat-expand[aria-expanded="false"]:not(:disabled) .compat-count::after {
+  content: " ▾";
+}
+
+.compat-target {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.compat-issues {
+  margin: 0;
+  padding: 0 14px 6px 42px;
+  list-style: none;
+}
+
+.compat-issue {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0 6px 10px;
+  border-left: 3px solid var(--warn);
+}
+
+.compat-issue[data-severity="raw"],
+.compat-issue[data-severity="stripped"],
+.compat-issue[data-severity="plain"] {
+  border-left-color: var(--error);
+}
+
+.compat-issue + .compat-issue {
+  margin-top: 4px;
+}
+
+.compat-issue-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.compat-issue-title {
+  font-weight: 550;
+}
+
+.compat-issue-note {
+  color: var(--md-muted);
+  font-size: 12px;
+}
+
+.compat-unverified {
+  padding: 0 6px;
+  border: 1px dashed var(--md-muted);
+  border-radius: 999px;
+  color: var(--md-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.compat-issue-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.compat-issue-actions button,
+.compat-fix-all {
+  padding: 2px 8px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 6px;
+  color: var(--fg) !important;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.compat-issue-actions button:hover,
+.compat-fix-all:hover {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+.compat-fix-all {
+  margin: 0 14px 10px 42px;
+}
+
+/* Editor highlights for "Show" */
+.cm-compat-hit-line {
+  background: color-mix(in srgb, var(--warn-hit, #d29922) 10%, transparent);
+}
+
+.cm-compat-hit {
+  background: color-mix(in srgb, var(--warn-hit, #d29922) 28%, transparent);
+  border-radius: 3px;
+}
+
+.cm-compat-hit-current {
+  outline: 2px solid var(--accent);
+}
+
+.cm-gutterElement.cm-compat-gutter-hit {
+  box-shadow: inset -3px 0 0 #d29922;
 }

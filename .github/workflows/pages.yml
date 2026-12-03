@@ -1,0 +1,111 @@
+name: Branch previews
+
+# Builds every pushed branch into gh-pages under branch/<name>/ (slashes become dashes)
+# and refreshes the landing page data (branches.json). Builds of deleted branches are
+# pruned on the next deploy. A manual run (workflow_dispatch) builds the branch it runs on;
+# sync-dev.yml uses this, since its push to dev cannot trigger this workflow by itself.
+#
+# One-time setup: Settings → Pages → Build and deployment → "Deploy from a branch",
+# branch `gh-pages`, folder `/ (root)`.
+
+on:
+  push:
+    branches-ignore: [gh-pages]
+  delete:
+  workflow_dispatch:
+
+# Deploys share one gh-pages branch, so run them one at a time and never cancel.
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the pushed commit with all branches
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        if: github.event_name != 'delete'
+        with:
+          bun-version: 1.4.4
+
+      - name: Build with a relative base
+        if: github.event_name != 'delete'
+        run: |
+          bun install --frozen-lockfile
+          bunx tsc
+          bunx vp build --base ./
+
+      - name: Check out gh-pages
+        run: |
+          git fetch --prune origin
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git worktree add site origin/gh-pages
+            git -C site switch -C gh-pages
+          else
+            git worktree add --orphan -b gh-pages site
+          fi
+
+      - name: Publish this branch's build
+        if: github.event_name != 'delete'
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          slug="${BRANCH//\//-}"
+          rm -rf "site/branch/$slug"
+          mkdir -p site/branch
+          cp -r dist "site/branch/$slug"
+          jq -n --arg branch "$BRANCH" --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" \
+            --arg builtAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{branch: $branch, sha: $sha, run: $run, builtAt: $builtAt}' > "site/branch/$slug/build.json"
+
+      - name: Prune builds of deleted branches
+        run: |
+          mkdir -p site/branch
+          git ls-remote --heads origin | sed 's|.*refs/heads/||; s|/|-|g' | sort > live.txt
+          for dir in site/branch/*/; do
+            [ -d "$dir" ] || continue
+            name="$(basename "$dir")"
+            grep -qxF "$name" live.txt || { echo "Pruning $name"; rm -rf "$dir"; }
+          done
+
+      - name: Write the landing page and branches.json
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          cp pages/index.html site/index.html 2>/dev/null || git show origin/dev:pages/index.html > site/index.html
+          touch site/.nojekyll
+          git for-each-ref refs/remotes/origin \
+            --format='%(refname:lstrip=3)%09%(objectname)%09%(committerdate:iso-strict)%09%(authorname)%09%(subject)' \
+            | grep -vE $'^(HEAD|gh-pages)\t' > refs.tsv || true
+          entries='[]'
+          while IFS=$'\t' read -r name sha date author subject; do
+            slug="${name//\//-}"
+            build='null'
+            [ -f "site/branch/$slug/build.json" ] && build="$(cat "site/branch/$slug/build.json")"
+            entries="$(jq -c --arg name "$name" --arg sha "$sha" --arg date "$date" --arg author "$author" \
+              --arg subject "$subject" --arg path "branch/$slug/" --argjson build "$build" \
+              '. + [{name: $name, sha: $sha, date: $date, author: $author, subject: $subject, path: $path, build: $build}]' \
+              <<< "$entries")"
+          done < refs.tsv
+          jq -n --arg repo "$REPO" --arg generatedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --argjson branches "$entries" \
+            '{repo: $repo, generatedAt: $generatedAt, branches: $branches}' > site/branches.json
+          cat site/branches.json
+
+      - name: Commit and push gh-pages
+        run: |
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to publish"; exit 0; fi
+          git commit -m "chore(pages): deploy ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}"
+          git push origin gh-pages
