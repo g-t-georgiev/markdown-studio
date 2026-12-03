@@ -19,6 +19,10 @@ export function linkDiagnostics(issues: LinkIssue[], source: string): Diagnostic
           {
             name: fix.label,
             apply(view: EditorView) {
+              if (fix.run) {
+                fix.run();
+                return;
+              }
               if (view.state.doc.toString() !== source) return;
               view.dispatch({
                 changes: fix.changes,

@@ -89,6 +89,12 @@ export function detectInTree(
     }
 
     switch (node.type) {
+      case "heading": {
+        const id = node.data?.customId;
+        // The whole first line: the fix moves the id in front of the heading text.
+        if (id) push("heading-id-attr", map.lines(position.start.line, position.start.line), id);
+        break;
+      }
       case "table":
         push("table", range());
         if (node.align?.some((a) => a !== null))

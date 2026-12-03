@@ -18,6 +18,8 @@ export interface LinkFix {
   changes: TextChange[];
   /** Where to put the cursor afterwards (offset in the changed document). */
   select?: number;
+  /** Instead of changing the text, do this (e.g. create a missing file). */
+  run?: () => void;
 }
 
 export interface LinkIssue {

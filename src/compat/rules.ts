@@ -137,6 +137,9 @@ const plainQuote = (where: string) =>
 
 type Matrix = Record<PlatformId, Partial<Record<StaticFeatureId, Rule>>>;
 
+/** Heading attributes are not part of CommonMark, GFM or markdown-it's defaults. */
+const HEADING_ID_TEXT = raw("Shown as text after the heading; links to #id do not reach it");
+
 const tableRules = (vscodeTasks: Rule): Partial<Record<StaticFeatureId, Rule>> => ({
   table: YES,
   "table-align": YES,
@@ -148,6 +151,7 @@ const tableRules = (vscodeTasks: Rule): Partial<Record<StaticFeatureId, Rule>> =
 export const RULES: Matrix = {
   commonmark: {
     "image-data-uri": YES,
+    "heading-id-attr": HEADING_ID_TEXT,
     table: GFM_ONLY_IN_COMMONMARK,
     "table-align": GFM_ONLY_IN_COMMONMARK,
     strikethrough: GFM_ONLY_IN_COMMONMARK,
@@ -164,6 +168,7 @@ export const RULES: Matrix = {
   },
   gfm: {
     "image-data-uri": YES,
+    "heading-id-attr": HEADING_ID_TEXT,
     ...tableRules(YES),
     "strike-single": YES,
     "alert-github": plainQuote("alerts are a GitHub.com extension"),
@@ -175,6 +180,7 @@ export const RULES: Matrix = {
     "html-attr:class": YES,
   },
   github: {
+    "heading-id-attr": HEADING_ID_TEXT,
     "image-data-uri": stripped(
       "GitHub's sanitizer removes data: image sources; the image is blank",
     ),
@@ -195,6 +201,7 @@ export const RULES: Matrix = {
     "html-attr:class": stripped("GitHub removes class attributes"),
   },
   gitlab: {
+    "heading-id-attr": HEADING_ID_TEXT,
     "image-data-uri": stripped(
       "GitLab's sanitizer removes data: image sources; the image is blank",
     ),
@@ -214,6 +221,7 @@ export const RULES: Matrix = {
   },
   vscode: {
     "image-data-uri": YES,
+    "heading-id-attr": HEADING_ID_TEXT,
     ...tableRules(raw("The built-in preview shows [ ] literally (needs an extension)")),
     "strike-single": raw("markdown-it only supports ~~double tildes~~"),
     footnote: raw("Needs the Markdown Footnotes extension"),
@@ -230,6 +238,9 @@ export const RULES: Matrix = {
   },
   obsidian: {
     "image-data-uri": YES,
+    "heading-id-attr": raw(
+      "Shown as text; Obsidian links to headings by their text (or a ^block id)",
+    ),
     ...tableRules(YES),
     "strike-single": raw("Obsidian only supports ~~double tildes~~"),
     footnote: YES,
@@ -249,6 +260,7 @@ export const RULES: Matrix = {
   },
   pandoc: {
     "image-data-uri": YES,
+    "heading-id-attr": YES,
     ...tableRules(YES),
     "strike-single": raw("Pandoc reads ~x~ as subscript, which cannot contain spaces"),
     footnote: YES,
@@ -270,6 +282,7 @@ export const RULES: Matrix = {
   },
   vitepress: {
     "image-data-uri": YES,
+    "heading-id-attr": YES,
     ...tableRules(YES),
     "strike-single": raw("markdown-it only supports ~~double tildes~~"),
     footnote: raw("Needs markdown-it-footnote"),

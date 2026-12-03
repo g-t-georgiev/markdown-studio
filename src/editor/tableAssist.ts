@@ -1,4 +1,4 @@
-import { syntaxTree } from "@codemirror/language";
+import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import { EditorSelection, Prec, type EditorState, type Extension } from "@codemirror/state";
 import { EditorView, keymap, showTooltip, type Tooltip, type TooltipView } from "@codemirror/view";
 import {
@@ -28,7 +28,8 @@ interface TableAt {
 }
 
 export function tableAt(state: EditorState, pos: number): TableAt | null {
-  let node = syntaxTree(state).resolveInner(pos, -1);
+  // The initial parse is time-limited and may stop short of `pos` on a busy machine.
+  let node = (ensureSyntaxTree(state, pos, 50) ?? syntaxTree(state)).resolveInner(pos, -1);
   while (node.name !== "Table" && node.parent) node = node.parent;
   if (node.name !== "Table") return null;
   const first = state.doc.lineAt(node.from);
@@ -230,7 +231,10 @@ function createToolbar(view: EditorView): TooltipView {
 const toolbar = showTooltip.compute(["selection", "doc"], (state): Tooltip | null => {
   const sel = state.selection.main;
   if (state.selection.ranges.length > 1) return null;
-  let node = syntaxTree(state).resolveInner(sel.head, -1);
+  let node = (ensureSyntaxTree(state, sel.head, 50) ?? syntaxTree(state)).resolveInner(
+    sel.head,
+    -1,
+  );
   while (node.name !== "Table" && node.parent) node = node.parent;
   if (node.name !== "Table") return null;
   return { pos: state.doc.lineAt(node.from).from, above: true, create: createToolbar };

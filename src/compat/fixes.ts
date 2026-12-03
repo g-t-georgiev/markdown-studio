@@ -87,6 +87,12 @@ function tomlToYaml(body: string[]): string[] | null {
 }
 
 const FIXERS: Partial<Record<FeatureId, Fixer>> = {
+  // `## Title {#id}` → `## <a id="id"></a>Title`: links to #id keep working everywhere.
+  "heading-id-attr": (t, hit) => {
+    const m = /^( {0,3}#{1,6}[ \t]+)?(.*?)[ \t]*\{#([^\s{}#]+)\}[ \t]*(?:[ \t]#+[ \t]*)?$/.exec(t);
+    if (!m || m[3] !== hit.detail) return null;
+    return `${m[1] ?? ""}<a id="${escapeAttr(m[3])}"></a>${m[2]}`;
+  },
   highlight: (t) => (/^==[\s\S]+==$/.test(t) ? `<mark>${t.slice(2, -2)}</mark>` : null),
   subscript: (t) => (/^~([^~]+)~$/.test(t) ? `<sub>${t.slice(1, -1)}</sub>` : null),
   superscript: (t) => (/^\^([^^]+)\^$/.test(t) ? `<sup>${t.slice(1, -1)}</sup>` : null),

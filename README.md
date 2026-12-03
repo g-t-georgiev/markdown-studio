@@ -45,13 +45,20 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 - **Interactive preview**: click task checkboxes to update the source, double-click a block to jump to it in the editor, copy buttons on code blocks
 - **Editor**: Markdown and code-block syntax highlighting, list, task and blockquote continuation on Enter, auto-closing brackets, wrap-on-type for `* _ \` ~ = ( [ <`, smart URL paste (`[selection](url)`), search, folding, multi-cursor
 - **Files**: open, save and save as through the File System Access API (Chromium/Edge), drag and drop, and automatic draft recovery
+- **Folders** (Chrome and Edge): **Open Folder** (or drop a folder on the window) shows a file tree in the side panel, next to the outline. Open files from the tree, create files and folders, and drag a file into the editor to link it. Unsaved changes ask Save / Don't save / Cancel; a file changed by another program reloads when you come back (or asks before you overwrite it). The folder reopens on the next visit, and the file menu lists recent folders and files
+- **Following links** in a folder: click a relative link or `[[wiki link]]` in the preview (or Ctrl+click it in the editor) to open the file at the linked heading; Alt+Left / Alt+Right and the mouse's back and forward buttons go back and forward. Wiki links resolve like Obsidian (exact path, then the same name anywhere, nearest first); a link to a missing note offers to create it. Relative images and `![[embeds]]` show in the preview, and pasted images are saved next to the document (in its `assets/` folder if it has one)
+- **Links across files** in a folder: completion suggests files after `](` and `![](` (paths relative to the document), headings of another file after `](other.md#`, every note after `[[` (images after `![[`) and a note's headings after `[[Note#`. Link checks report missing files, `#anchors` that match no heading in the linked file, and wiki links that match no note (with a fix that creates it) or several. Every note's headings and links are indexed in a background worker and refreshed when files change
+- **Backlinks**: the side panel's Links tab lists every note that links to the open one (Markdown or wiki links, with the line and the linked heading); click one to open it at the link. **Unlinked mentions** finds the note's name in other notes as plain text, and **Link** turns a mention into a wiki link
+- **Renaming**: F2 on a heading renames it and updates every link to it, in the document and across the folder (after showing which notes change). Right-click a file or folder in the tree (or Shift+F10) to rename or move it, which updates links to it and its own relative links, or to delete it, which lists the links that would break
+- **Export**: **Export HTML** saves one self-contained page (only the CSS it uses, images embedded, math as MathML so no fonts are needed, code colours and diagrams included, no scripts) in the colour scheme on screen. **Print or save as PDF** (Ctrl+P) prints a light version of the same page; **Copy as HTML** puts it on the clipboard for email and documents
+- **Installable app** (Chrome and Edge): install Markdown Studio from the address bar to get its own window, open `.md` files from the file manager with it, and use it offline
 - **Rendering**: CommonMark + GFM (tables, task lists, strikethrough, autolinks, footnotes), YAML/TOML frontmatter, and sanitized raw HTML
 - **GitHub alerts** (`> [!NOTE]` and the other four kinds) plus **Obsidian callouts** (custom titles, `[!type]-` / `[!type]+` folding, 25+ type aliases)
 - **Math**: inline `$…$` and display `$$…$$` via KaTeX
 - **Mermaid diagrams**, theme-aware, with Ctrl+wheel zoom, drag to pan and zoom buttons; Mermaid only loads when a document contains a diagram
 - **Syntax-highlighted code blocks** via Shiki (GitHub light/dark themes, grammars loaded on demand, including `diff`)
 - **Emoji shortcodes** (`:rocket:`) and GitHub-compatible heading anchors
-- **Extended syntax** (Obsidian, Pandoc, VuePress): `==highlight==`, `H~2~O` / `x^2^`, `[[Wiki Links]]` (aliases, `#heading`, `![[embeds]]`), definition lists, and `:::` containers (`::: tip Title`, `::: details`). The editor highlights all of these too
+- **Extended syntax** (Obsidian, Pandoc, VuePress): `==highlight==`, `H~2~O` / `x^2^`, `[[Wiki Links]]` (aliases, `#heading`, `![[embeds]]`), definition lists, `:::` containers (`::: tip Title`, `::: details`) and custom heading ids (`## Title {#id}`, Pandoc and VitePress). The editor highlights all of these too
 - **Platform Compatibility Analyzer**: a badge next to the mode toggle shows how many of eight platforms (CommonMark, GFM, GitHub, GitLab, VS Code, Obsidian, Pandoc, VitePress) render the document fully, coloured by the platforms you target. Each platform lists its issues; **Show** highlights them in the editor (`F8` / `Shift+F8` to cycle) and **Fix** rewrites them portably (`==x==` → `<mark>x</mark>`, `[[Page]]` → `[Page](Page.md)`, callouts and containers → GitHub alerts, and more). The rules, with sources and verification dates, live in `src/compat/rules.ts`
 - **Outline**: a filterable list of headings that follows the section you are in; click to jump. **Insert TOC** writes a linked table of contents (plain Markdown, so it renders everywhere) and refreshes it when run again
 - **Link IntelliSense**: completion for heading anchors after `](#`, link targets already used in the document after `](`, reference labels after `][`, footnotes after `[^`, wiki pages and headings after `[[`, and emoji after `:` plus two letters
@@ -70,7 +77,10 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 | Bold / Italic / Strikethrough | `Ctrl+B` / `Ctrl+I` / `Ctrl+Shift+X`            |
 | Inline code / Link            | ``Ctrl+` `` / `Ctrl+K`                          |
 | New / Open / Save / Save as   | `Ctrl+N` / `Ctrl+O` / `Ctrl+S` / `Ctrl+Shift+S` |
-| Outline                       | `Ctrl+Shift+O`                                  |
+| Files / Outline panel         | `Ctrl+Shift+E` / `Ctrl+Shift+O`                 |
+| Open folder                   | `Ctrl+Shift+Alt+O`                              |
+| Follow link in the editor     | `Ctrl+click`                                    |
+| Back / forward (linked files) | `Alt+Left` / `Alt+Right`                        |
 | Compatibility popover         | `Ctrl+Shift+K`                                  |
 | Next / previous issue         | `F8` / `Shift+F8`                               |
 | Fix syntax under the cursor   | `Ctrl+.`                                        |
@@ -94,6 +104,7 @@ src/
   preview/remarkAlerts.ts GitHub alerts + Obsidian callouts
   preview/remarkInline.ts  ==mark==, ~sub~, ^sup^, [[wiki links]], ![[embeds]]
   preview/remarkContainers.ts  ::: containers (VuePress + directive syntax)
+  preview/remarkHeadingIds.ts  ## Title {#id} custom heading ids
   preview/preview.ts    preview DOM, task toggling, copy buttons
   preview/enhance.ts    alert icons/folding, Shiki + Mermaid mounting, diagram pan/zoom
   preview/highlight.ts  lazy Shiki highlighter with cache
@@ -107,7 +118,30 @@ src/
   compat/ui.ts          badge + popover
   compat/highlight.ts   editor decorations and F8 navigation
   compat/fixes.ts       quick fixes
-  outline/panel.ts      outline panel (filter, keyboard navigation, current section)
+  outline/panel.ts      outline view (filter, keyboard navigation, current section)
+  ui/sidePanel.ts       the left panel and its tabs (files, outline, links)
+  ui/dialog.ts          modal dialogs (save changes?, names)
+  workspace/host.ts     WorkspaceHost: what the app needs from a folder; in-memory host for tests
+  workspace/browserHost.ts  WorkspaceHost over the File System Access API
+  workspace/paths.ts    workspace paths, link and wiki link resolution (pure)
+  workspace/workspace.ts  the open folder and its file list
+  workspace/tree.ts     file tree view
+  workspace/recent.ts   recent folders and files (IndexedDB)
+  workspace/linkAt.ts   the link under the cursor, for Ctrl+click (pure)
+  workspace/history.ts  back and forward through linked files
+  workspace/indexer.ts  a document's headings and outgoing links, with positions (pure)
+  workspace/index.ts    WorkspaceIndex: every note's headings and links, cached by modification time
+  workspace/indexWorker.ts  runs the indexer off the main thread (workerShim.ts stands in for document)
+  workspace/checks.ts   link checks across files (pure)
+  workspace/backlinks.ts  backlinks and unlinked mentions view
+  workspace/mentions.ts  unlinked mentions of a note's name (pure)
+  workspace/rewrite.ts  link rewrites for heading renames and file moves (pure)
+  ui/contextMenu.ts     small floating menu (the tree's right-click menu)
+  export/html.ts        HTML export, printing and Copy as HTML
+  export/css.ts         picks the CSS rules an export needs (pure)
+  pwa/serviceWorker.ts  the service worker source, generated at build time (plugin in vite.config.ts)
+  preview/parse.ts      the DOM-free parse half of the pipeline (also used by the worker)
+  workspace/images.ts   object URLs for the folder's images, for the preview
   outline/toc.ts        table of contents generation and update
   links/model.ts        headings, targets and labels of the latest render
   links/complete.ts     link, reference, footnote, wiki and emoji completion
@@ -124,4 +158,6 @@ pages/index.html        GitHub Pages landing page (branch previews)
 3. ~~Extended syntax: WikiLinks, `==highlight==`, definition lists, `:::` containers, `~sub~` / `^sup^`~~
 4. ~~Platform Compatibility Analyzer: an AST walk produces a per-platform report, with click-to-highlight and quick fixes~~
 5. ~~UX polish: outline/TOC, link IntelliSense, live link validation, slash commands, table assistant, image paste~~
-6. Desktop shell (Tauri)
+6. ~~Workspace: open a folder in the browser (file tree, following links, relative images, path completion and link checks across files, backlinks, heading and file rename, `{#id}` heading ids), export to HTML and PDF, and an installable app (PWA)~~
+7. VS Code extension: Markdown Studio as a custom editor for `.md` files, with the preview, analyzer and editing features inside VS Code
+8. Desktop shell (Tauri)

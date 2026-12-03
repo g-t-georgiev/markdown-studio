@@ -12,8 +12,16 @@ export interface PreviewOptions {
   onJumpToSource: (line: number) => void;
   /** Called after each render with the parsed document (shared with the compatibility analyzer). */
   onRendered?: (doc: RenderedMarkdown, source: string) => void;
-  /** An object URL for an image the preview cannot load itself (e.g. saved this session). */
-  resolveImage?: (src: string) => string | undefined;
+  /**
+   * A URL for an image the preview cannot load itself (relative to a folder, or saved this
+   * session). A promise is awaited; the image stays empty meanwhile instead of failing.
+   */
+  resolveImage?: (
+    src: string,
+    img: HTMLImageElement,
+  ) => string | undefined | Promise<string | undefined>;
+  /** A relative link (or wiki link) was clicked. */
+  onOpenLink?: (link: HTMLAnchorElement, event: MouseEvent) => void;
 }
 
 const COPY_ICON = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"/><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg>`;
@@ -23,6 +31,7 @@ export class Preview {
   private readonly root: HTMLElement;
   private readonly opts: PreviewOptions;
   private lastSource: string | null = null;
+  private pending: Promise<unknown>[] = [];
 
   constructor(opts: PreviewOptions) {
     this.opts = opts;
@@ -30,6 +39,11 @@ export class Preview {
     this.root.addEventListener("click", this.handleClick);
     this.root.addEventListener("dblclick", this.handleDblClick);
     this.root.addEventListener("keydown", this.handleKeydown);
+    // A middle click would open the app's own URL plus the relative path in a new tab.
+    this.root.addEventListener("auxclick", (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[href]");
+      if (a && a.target !== "_blank") e.preventDefault();
+    });
     installDiagramGestures(this.root);
     onThemeChange(() => this.refresh());
   }
@@ -53,12 +67,20 @@ export class Preview {
   /** Post-process rendered HTML: interactive tasks, copy buttons, safe external links. */
   private enhance(): void {
     enhanceAlerts(this.root);
-    enhanceCode(this.root);
+    this.pending = enhanceCode(this.root);
 
     if (this.opts.resolveImage) {
       for (const img of this.root.querySelectorAll<HTMLImageElement>("img[src]")) {
-        const resolved = this.opts.resolveImage(img.getAttribute("src")!);
-        if (resolved) img.src = resolved;
+        const resolved = this.opts.resolveImage(img.getAttribute("src")!, img);
+        if (typeof resolved === "string") img.src = resolved;
+        else if (resolved) {
+          img.removeAttribute("src");
+          this.pending.push(
+            resolved.then((url) => {
+              if (url && img.isConnected) img.src = url;
+            }),
+          );
+        }
       }
     }
 
@@ -139,10 +161,13 @@ export class Preview {
       return;
     }
 
-    // Relative links (incl. [[wiki links]]) would navigate the whole app away.
-    // Opening linked files arrives with the desktop shell; until then, stay put.
+    // Relative links (incl. [[wiki links]]) would navigate the whole app away: the app opens
+    // them from the workspace instead.
     const relative = target.closest<HTMLAnchorElement>("a[href]");
-    if (relative && relative.target !== "_blank") event.preventDefault();
+    if (relative && relative.target !== "_blank") {
+      event.preventDefault();
+      this.opts.onOpenLink?.(relative, event);
+    }
   };
 
   private handleKeydown = (event: KeyboardEvent): void => {
@@ -161,6 +186,17 @@ export class Preview {
     const block = (event.target as HTMLElement).closest<HTMLElement>("[data-line]");
     if (block?.dataset.line) this.opts.onJumpToSource(Number(block.dataset.line));
   };
+
+  /**
+   * Resolves once the last render has finished its async work: highlighting, diagrams and
+   * images (loaded or failed). Export and printing wait for this.
+   */
+  async settled(): Promise<void> {
+    await Promise.allSettled(this.pending);
+    await Promise.allSettled(
+      [...this.root.querySelectorAll<HTMLImageElement>("img[src]")].map((img) => img.decode()),
+    );
+  }
 
   /** Briefly highlight the block that best matches a source line. */
   flashLine(line: number): void {
