@@ -54,4 +54,4 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 
 - Single-tilde `~x~` means subscript without spaces and strikethrough with spaces (GitHub renders both as strikethrough). The analyzer should flag this.
 - Text/leaf directives (`:name`, `::name`) are restored to source text; only `:::` containers change meaning. `::: kind Title` is normalised to `:::kind[Title]` before parsing (line count preserved).
-- Relative links in the preview are intercepted (no navigation) until the workspace (step 6) can open files.
+- Relative links never navigate the app: the preview hands them to `followHref` in `main.ts`, which opens them from the workspace (nothing happens without a folder). Images resolve through `Preview.resolveImage`, which may return a promise; the `<img>` has no `src` until it settles.

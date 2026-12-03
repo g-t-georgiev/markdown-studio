@@ -32,6 +32,7 @@ import { findToc, sectionAt, upsertToc } from "./outline/toc.ts";
 import type { RenderedMarkdown } from "./preview/pipeline.ts";
 import type { Heading } from "./preview/rehypeHeadings.ts";
 import { Preview, toggleTaskMarker } from "./preview/preview.ts";
+import { slugify } from "./preview/remarkInline.ts";
 import welcome from "./sample.md?raw";
 import {
   editorTopLine,
@@ -50,13 +51,20 @@ import {
   pickFolder,
 } from "./workspace/browserHost.ts";
 import type { WorkspaceHost } from "./workspace/host.ts";
+import { NavHistory, type Location } from "./workspace/history.ts";
+import { ImageUrls } from "./workspace/images.ts";
+import { linkAt, type LinkAt } from "./workspace/linkAt.ts";
 import {
   basename,
+  dirname,
+  EXTERNAL,
   hrefFor,
   isImage,
   isMarkdown,
   join,
   relativePath,
+  resolveHref,
+  resolveWiki,
   stem,
 } from "./workspace/paths.ts";
 import { addRecent, getRecent, removeRecent, type RecentEntry } from "./workspace/recent.ts";
@@ -159,14 +167,27 @@ const preview = new Preview({
     view.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
     view.focus();
   },
-  resolveImage(src) {
-    let path = src;
+  resolveImage(src, img) {
+    let decoded = src;
     try {
-      path = decodeURIComponent(src);
+      decoded = decodeURIComponent(src);
     } catch {
       /* keep as written */
     }
-    return sessionImages.get(src) ?? sessionImages.get(path);
+    const session = sessionImages.get(src) ?? sessionImages.get(decoded);
+    if (session || !workspace.host) return session;
+    const path =
+      img.dataset.syntax === "wikiembed"
+        ? resolveWiki(decoded, workspace.files, current.path ?? "").path
+        : workspace.actual(resolveHref(current.path ?? "", src)?.path ?? "");
+    if (!path) return undefined;
+    return imageUrls.cached(path) ?? imageUrls.load(path);
+  },
+  onOpenLink(link) {
+    const href = link.getAttribute("href") ?? "";
+    const wiki = link.classList.contains("wikilink");
+    const target = wiki ? (link.dataset.target ?? decodeHrefPath(href)) : undefined;
+    void followHref(href, target).catch(reportError);
   },
   onRendered(doc, source) {
     latest = doc;
@@ -187,8 +208,14 @@ let renderTimer = 0;
 /** Images saved beside the document this session, by path: the browser cannot read that folder. */
 const sessionImages = new Map<string, string>();
 
+/** Images read from the open folder, for the preview. */
+const imageUrls = new ImageUrls();
+
 const imageHost: ImageHost = {
-  save: (image, name) => saveImageNextTo(current.handle, image, name),
+  save: (image, name) =>
+    workspace.host && current.path
+      ? saveImageToWorkspace(image, name)
+      : saveImageNextTo(current.handle, image, name),
   remember(path, image) {
     const old = sessionImages.get(path);
     if (old) URL.revokeObjectURL(old);
@@ -224,6 +251,20 @@ const view: EditorView = createEditor({
     markdownLanguage.data.of({ autocomplete: slashCompletionSource(() => insertToc()) }),
     EditorView.updateListener.of((u) => {
       if (u.selectionSet) updateSection();
+    }),
+    EditorView.domEventHandlers({
+      mousedown(e, v) {
+        if (!(isMac ? e.metaKey : e.ctrlKey) || e.button !== 0 || e.altKey || e.shiftKey)
+          return false;
+        const pos = v.posAtCoords({ x: e.clientX, y: e.clientY });
+        if (pos === null) return false;
+        const line = v.state.doc.lineAt(pos);
+        const link = linkAt(line.text, pos - line.from);
+        if (!link) return false;
+        e.preventDefault();
+        openLinkAt(link);
+        return true;
+      },
     }),
   ],
   extraKeys: [{ key: "Mod-.", run: () => fixAtCursor() }],
@@ -396,7 +437,13 @@ app.append(side.panel);
 side.restore("outline");
 app.toggleAttribute("data-side", side.isOpen);
 
+let lastHost: WorkspaceHost | null = null;
 workspace.subscribe(() => {
+  if (workspace.host !== lastHost) {
+    lastHost = workspace.host;
+    imageUrls.setHost(lastHost);
+    history.clear();
+  }
   tree.setWorkspace(workspace.host?.name ?? null, workspace.host ? workspace.listing : null);
   closeFolderItem.hidden = !workspace.host;
   updateTitle();
@@ -526,8 +573,39 @@ function linkTo(path: string): string {
   return isImage(path) ? imageMarkdown(stem(path), href) : `[${stem(path)}](${href})`;
 }
 
-/** Open a file of the workspace. false if it was not opened (cancelled or missing). */
-async function openPath(path: string): Promise<boolean> {
+// ── Following links ──────────────────────────────────────────
+
+const history = new NavHistory();
+
+function decode(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
+function decodeHrefPath(href: string): string {
+  const path = href.split("#")[0];
+  try {
+    return decodeURI(path);
+  } catch {
+    return path;
+  }
+}
+
+/** Where the reader is: the open file and the line at the top of the visible pane. */
+function here(): Location | null {
+  if (!current.path) return null;
+  const line = mode === "edit" ? editorTopLine(view) : previewTopLine(previewPane);
+  return { path: current.path, line: Math.max(1, Math.floor(line)) };
+}
+
+/**
+ * Open a file of the workspace. false if it was not opened (cancelled, or not Markdown: those
+ * open in a browser tab). Records the previous file for Back unless `record` is false.
+ */
+async function openPath(path: string, record = true): Promise<boolean> {
   const host = workspace.host;
   if (!host) return false;
   if (path === current.path) return true;
@@ -538,10 +616,136 @@ async function openPath(path: string): Promise<boolean> {
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
     return false;
   }
+  const from = here();
   if (!(await guardUnsaved())) return false;
   const [content, stat] = await Promise.all([host.read(path), host.stat(path)]);
   loadFile({ name: basename(path), content, handle: null, path, modified: stat?.modified });
+  if (record && from) history.push(from);
   return true;
+}
+
+/** Scroll to a heading (by id, or by text for wiki links), or else to a line. */
+function reveal(anchor: string | null, line?: number): void {
+  const headings = latest?.headings ?? [];
+  if (anchor) {
+    const slug = slugify(anchor);
+    const heading =
+      headings.find((h) => h.id === anchor) ??
+      headings.find((h) => h.id === slug || slugify(h.text) === slug);
+    if (heading) {
+      jumpToHeading(heading);
+      return;
+    }
+  }
+  if (line === undefined) return;
+  requestAnimationFrame(() => {
+    if (mode !== "edit") scrollPreviewToLine(previewPane, line);
+    if (mode !== "preview") scrollEditorToLine(view, line);
+  });
+}
+
+/** Offer to create a missing Markdown file a link points at. */
+async function offerCreate(path: string): Promise<boolean> {
+  const host = workspace.host;
+  if (!host || !isMarkdown(path)) {
+    reportError(new Error(`${path} does not exist in this folder`));
+    return false;
+  }
+  const answer = await showDialog({
+    title: `${basename(path)} does not exist`,
+    body: `Create ${path}?`,
+    buttons: [
+      { label: "Create", value: true, primary: true },
+      { label: "Cancel", value: false },
+    ],
+  });
+  if (!answer?.value) return false;
+  await host.write(path, `# ${stem(path)}\n`);
+  await workspace.refresh();
+  return true;
+}
+
+/**
+ * Follow a link from the open document: a relative path, or (with `wikiTarget`) a wiki link
+ * resolved like Obsidian. A link to a missing Markdown file offers to create it.
+ */
+async function followHref(href: string, wikiTarget?: string): Promise<void> {
+  if (EXTERNAL.test(href)) {
+    window.open(href, "_blank", "noopener,noreferrer");
+    return;
+  }
+  if (href.startsWith("#") && wikiTarget === undefined) {
+    reveal(decode(href.slice(1)));
+    return;
+  }
+  if (!workspace.host) {
+    reportError(new Error("Open the folder this document is in to follow links to other files."));
+    return;
+  }
+  const from = current.path ?? "";
+  let path: string | null;
+  let anchor: string | null;
+  if (wikiTarget !== undefined) {
+    const hash = href.indexOf("#");
+    anchor = hash === -1 ? null : decode(href.slice(hash + 1));
+    if (!wikiTarget) {
+      reveal(anchor);
+      return;
+    }
+    path = resolveWiki(wikiTarget, workspace.files, from).path;
+    if (!path) {
+      const hasExt = /\.[a-z0-9]+$/i.test(basename(wikiTarget));
+      const created = join(dirname(from), hasExt ? wikiTarget : `${wikiTarget}.md`);
+      if (!created || !(await offerCreate(created))) return;
+      path = created;
+    }
+  } else {
+    const resolved = resolveHref(from, href);
+    if (!resolved) return;
+    anchor = resolved.anchor;
+    path = workspace.actual(resolved.path);
+    if (!path) {
+      if (!(await offerCreate(resolved.path))) return;
+      path = resolved.path;
+    }
+  }
+  if (await openPath(path)) reveal(anchor);
+}
+
+/** Ctrl+click on a link in the editor. */
+function openLinkAt(link: LinkAt): void {
+  if (link.kind === "wiki") {
+    const anchor = link.anchor ? `#${encodeURIComponent(link.anchor)}` : "";
+    void followHref(`${encodeURI(link.target)}${anchor}`, link.target).catch(reportError);
+  } else {
+    const href = link.href.startsWith("<") ? link.href.slice(1, -1) : link.href;
+    void followHref(href).catch(reportError);
+  }
+}
+
+async function goBack(): Promise<void> {
+  const to = history.goBack(here());
+  if (to && workspace.has(to.path) && (await openPath(to.path, false))) reveal(null, to.line);
+}
+
+async function goForward(): Promise<void> {
+  const to = history.goForward(here());
+  if (to && workspace.has(to.path) && (await openPath(to.path, false))) reveal(null, to.line);
+}
+
+/** Save a pasted image next to the document (in its `assets/` folder if there is one). */
+async function saveImageToWorkspace(image: Blob, name: string): Promise<string> {
+  const host = workspace.host!;
+  const docFolder = dirname(current.path!);
+  const assets = join(docFolder, "assets")!;
+  const folder = workspace.hasFolder(assets) ? assets : docFolder;
+  const dot = name.lastIndexOf(".");
+  let path = join(folder, name)!;
+  for (let n = 1; workspace.has(path); n++)
+    path = join(folder, `${name.slice(0, dot)}-${n}${name.slice(dot)}`)!;
+  await host.write(path, image);
+  await workspace.refresh();
+  return relativePath(current.path!, path);
 }
 
 async function saveToWorkspace(content: string): Promise<boolean> {
@@ -623,6 +827,8 @@ async function openWorkspace(
       else loadFile({ name: "Untitled.md", content: "", handle: null });
     }
   }
+  // Relative images and links now resolve against the folder.
+  preview.refresh();
   if (!restoring) side.open("files");
 }
 
@@ -838,6 +1044,16 @@ window.addEventListener(
   "keydown",
   (e) => {
     const mod = isMac ? e.metaKey : e.ctrlKey;
+    // Alt+Left / Alt+Right: back and forward through linked files (only when there is
+    // somewhere to go, so the editor keeps the keys otherwise).
+    if (e.altKey && !mod && !e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      const back = e.key === "ArrowLeft";
+      if (back ? !history.canGoBack : !history.canGoForward) return;
+      e.preventDefault();
+      e.stopPropagation();
+      void (back ? goBack() : goForward()).catch(reportError);
+      return;
+    }
     if (!mod) return;
     const key = e.key.toLowerCase();
     let handled = true;
@@ -867,6 +1083,15 @@ window.addEventListener("beforeunload", (e) => {
   if ((current.handle || current.path) && isDirty()) e.preventDefault();
 });
 
+// The mouse's back and forward buttons would leave the app: use them for linked files.
+for (const type of ["mousedown", "mouseup"] as const) {
+  window.addEventListener(type, (e) => {
+    if (e.button !== 3 && e.button !== 4) return;
+    e.preventDefault();
+    if (type === "mouseup") void (e.button === 3 ? goBack() : goForward()).catch(reportError);
+  });
+}
+
 // No file watching in the browser: look again when the user comes back to the app.
 let lastFocusCheck = 0;
 window.addEventListener("focus", () => {
@@ -874,6 +1099,7 @@ window.addEventListener("focus", () => {
   lastFocusCheck = Date.now();
   void workspace.refresh().catch(() => undefined);
   void reloadIfChanged().catch(() => undefined);
+  void imageUrls.revalidate().then((changed) => changed && preview.refresh());
 });
 
 // ── Drag & drop ──────────────────────────────────────────────
