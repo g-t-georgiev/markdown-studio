@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T11:52:51Z",
+  "generatedAt": "2026-12-03T11:57:05Z",
   "branches": [
     {
       "name": "chore/welcome-compat-note",
@@ -84,6 +84,20 @@
         "sha": "618a04660882c6c573416d30163a2394711a7e25",
         "run": "47100103896",
         "builtAt": "2026-12-03T11:52:49Z"
+      }
+    },
+    {
+      "name": "feature/table-assistant",
+      "sha": "9e2da3c1a204022975aad481e619a556684bbb8c",
+      "date": "2026-12-03T13:56:45+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(editor): add a table assistant",
+      "path": "branch/feature-table-assistant/",
+      "build": {
+        "branch": "feature/table-assistant",
+        "sha": "9e2da3c1a204022975aad481e619a556684bbb8c",
+        "run": "47100784966",
+        "builtAt": "2026-12-03T11:57:04Z"
       }
     },
     {
