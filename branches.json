@@ -1,13 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T14:00:07Z",
+  "generatedAt": "2026-12-03T14:20:39Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "6a70be69bc464607e717d9704d1d29137b427e80",
-      "date": "2026-12-03T15:59:48+02:00",
+      "sha": "1c4e01bd7bcbb2ca39844ee0a5d94ce681ea4510",
+      "date": "2026-12-03T16:04:58+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(workspace): open a folder with a file tree",
+      "subject": "feat(syntax): support custom heading ids ({#id})",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -45,20 +45,6 @@
       }
     },
     {
-      "name": "feature/heading-ids",
-      "sha": "ae8df99dd7aa9c016d5809fae880e929e7bb453c",
-      "date": "2026-12-03T15:13:03+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(syntax): support custom heading ids ({#id})",
-      "path": "branch/feature-heading-ids/",
-      "build": {
-        "branch": "feature/heading-ids",
-        "sha": "ae8df99dd7aa9c016d5809fae880e929e7bb453c",
-        "run": "47113394799",
-        "builtAt": "2026-12-03T13:13:23Z"
-      }
-    },
-    {
       "name": "feature/heading-rename",
       "sha": "db07951ef70648a90484183467e175534cfd40cc",
       "date": "2026-12-03T15:21:34+02:00",
@@ -84,34 +70,6 @@
         "sha": "ae3960a3a63207b1b2ada61737392c276abe48ec",
         "run": "47117065231",
         "builtAt": "2026-12-03T13:34:22Z"
-      }
-    },
-    {
-      "name": "feature/workspace-checks",
-      "sha": "c523282bf94fe293fe1a2029fa47105dde0d9c60",
-      "date": "2026-12-03T15:10:57+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(workspace): complete and check links across files",
-      "path": "branch/feature-workspace-checks/",
-      "build": {
-        "branch": "feature/workspace-checks",
-        "sha": "c523282bf94fe293fe1a2029fa47105dde0d9c60",
-        "run": "47113038990",
-        "builtAt": "2026-12-03T13:11:21Z"
-      }
-    },
-    {
-      "name": "feature/workspace-links",
-      "sha": "2877333cffbaa58fb12fbb34e0c816a9a1b084fa",
-      "date": "2026-12-03T15:02:50+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(workspace): follow links and show relative images",
-      "path": "branch/feature-workspace-links/",
-      "build": {
-        "branch": "feature/workspace-links",
-        "sha": "2877333cffbaa58fb12fbb34e0c816a9a1b084fa",
-        "run": "47111666938",
-        "builtAt": "2026-12-03T13:03:17Z"
       }
     },
     {
