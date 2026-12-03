@@ -34,7 +34,7 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 - `src/preview/enhance.ts`: post-render DOM work: alert icons/folding, lazy Shiki highlighting (`highlight.ts`), lazy Mermaid (`mermaid.ts`) with pan/zoom. Async results apply only if the node is still connected, and are cached for flicker-free re-renders.
 - `src/compat/`: compatibility analyzer. `detect.ts` walks the mdast the preview already parsed (`renderDocument` returns it; parsing dominates the cost), `rules.ts` holds the matrix (a rule can depend on the hit detail, e.g. HTML tag or container kind), `fixes.ts` holds pure `(hit, source) => change` fixes applied in passes.
 - `src/outline/`: outline panel and TOC. Headings come from `renderDocument().headings`, recorded by `rehypeHeadings` right after rehype-slug, so ids always match the preview. Reuse them instead of slugifying again.
-- `src/links/`: link model (`collectLinks` over the shared mdast) and completion. Completion sources are Markdown language data (`markdownLanguage.data.of`), so they run alongside the default ones.
+- `src/links/`: link model (`collectLinks` over the shared mdast), completion, and validation (`validate.ts` is pure; `lint.ts` pushes its issues as CodeMirror diagnostics after each idle analysis). Completion sources are Markdown language data (`markdownLanguage.data.of`), so they run alongside the default ones.
 - `src/sync/scroll.ts`: position is exchanged as fractional 1-based source lines via `data-line` anchors. This powers mode switching and split-view sync.
 
 ## Roadmap
@@ -43,7 +43,7 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 2. ~~Rich syntax~~
 3. ~~Extended syntax~~
 4. ~~Platform Compatibility Analyzer~~ (`src/compat/`; plan in `docs/compat-analyzer-plan.md`). `rules.ts` is the source of truth for the matrix; re-verify it against each platform's docs and bump `verifiedAt` when changing it.
-5. **UX polish** (in progress; plan in `docs/ux-polish-plan.md`): ~~outline/TOC~~, ~~link IntelliSense~~, live link validation, slash commands, table assistant, image paste.
+5. **UX polish** (in progress; plan in `docs/ux-polish-plan.md`): ~~outline/TOC~~, ~~link IntelliSense~~, ~~live link validation~~, slash commands, table assistant, image paste.
 6. Desktop shell (Tauri): opening files from wiki/relative links.
 
 ## Gotchas

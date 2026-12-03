@@ -217,6 +217,24 @@ tags: [markdown, editor]
     "text": "<kbd>",
   },
   {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 35,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 35,
+    "text": "<kbd>",
+  },
+  {
+    "detail": "kbd",
+    "feature": "html-tag:kbd",
+    "line": 35,
+    "text": "<kbd>",
+  },
+  {
     "detail": "note",
     "feature": "alert-github",
     "line": 53,
