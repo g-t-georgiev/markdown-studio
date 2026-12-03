@@ -2,7 +2,42 @@ import type { Completion, CompletionContext, CompletionResult } from "@codemirro
 import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
 import { gemoji } from "gemoji";
+import type { Heading } from "../preview/rehypeHeadings.ts";
+import {
+  hrefFor,
+  isImage,
+  isMarkdown,
+  relativePath,
+  resolveHref,
+  resolveWiki,
+  wikiTarget,
+} from "../workspace/paths.ts";
 import type { LinkModel } from "./model.ts";
+
+/** What completion needs from an open folder. */
+export interface WorkspaceCompletion {
+  /** The open document's workspace path. */
+  path: string;
+  files: string[];
+  /** Headings of another file, if it has been indexed. */
+  headingsOf: (path: string) => Heading[] | undefined;
+}
+
+/** Files as relative link destinations from the open document. */
+function fileOptions(ws: WorkspaceCompletion, images: boolean): Completion[] {
+  return ws.files
+    .filter((f) => f !== ws.path)
+    .map((f) => {
+      const rel = hrefFor(relativePath(ws.path, f));
+      const preferred = images ? isImage(f) : isMarkdown(f);
+      return {
+        label: rel,
+        type: isMarkdown(f) ? "namespace" : "text",
+        detail: isImage(f) ? "image" : undefined,
+        boost: preferred ? 1 : 0,
+      };
+    });
+}
 
 /** Completions for the text just before the cursor: `start` is where the replaced text begins. */
 export interface LineCompletions {
@@ -27,8 +62,85 @@ const EMOJI: Completion[] = gemoji.flatMap((g) =>
  * What to suggest for `before` (the line up to the cursor), or null. Pure, so the
  * contexts can be tested without an editor.
  */
-export function completeLine(before: string, model: LinkModel): LineCompletions | null {
+export function completeLine(
+  before: string,
+  model: LinkModel,
+  ws: WorkspaceCompletion | null = null,
+): LineCompletions | null {
   let m: RegExpExecArray | null;
+
+  if (ws) {
+    // [[Page#Heading in another note
+    if ((m = /\[\[([^\]|#]+)#([^\]|#]*)$/.exec(before))) {
+      const target = resolveWiki(m[1], ws.files, ws.path).path;
+      const headings = target ? (ws.headingsOf(target) ?? []) : [];
+      return {
+        start: before.length - m[2].length,
+        validFor: /^[^\]|#]*$/,
+        options: headings.map((h) => ({ label: h.text, detail: `H${h.depth}`, type: "constant" })),
+      };
+    }
+    // [[name — every note in the folder (and images after ![[), by the shortest unique name.
+    if ((m = /(!?)\[\[([^\]|#]*)$/.exec(before)) && !m[2].startsWith("#")) {
+      const embed = m[1] === "!";
+      const options: Completion[] = ws.files
+        .filter((f) => f !== ws.path && (isMarkdown(f) || (embed && isImage(f))))
+        .map((f) => ({
+          label: wikiTarget(f, ws.files),
+          detail: f,
+          type: isMarkdown(f) ? "namespace" : "text",
+          boost: embed === isImage(f) ? 1 : 0,
+        }));
+      if (!embed)
+        options.push(
+          ...model.headings.map((h) => ({
+            label: `#${h.text}`,
+            detail: `H${h.depth}`,
+            type: "constant",
+            boost: -1,
+          })),
+        );
+      return { start: before.length - m[2].length, validFor: /^[^\]|#]*$/, options };
+    }
+    // ](other.md#anchor — headings of the linked file.
+    if ((m = /\]\(([^)\s#]+)#([^)\s]*)$/.exec(before))) {
+      const target = resolveHref(ws.path, m[1]);
+      const headings = target ? (ws.headingsOf(target.path) ?? []) : [];
+      return {
+        start: before.length - m[2].length,
+        validFor: /^[^)\s]*$/,
+        options: headings.map((h) => ({
+          label: h.id,
+          detail: headingDetail(h.depth, h.text),
+          type: "constant",
+        })),
+      };
+    }
+    // ](path and ![alt](path — files relative to this document, then this document's anchors.
+    if ((m = /(!?)\[[^\]]*\]\(([^)\s#]*)$/.exec(before))) {
+      return {
+        start: before.length - m[2].length,
+        validFor: /^[^)\s#]*$/,
+        options: [
+          ...fileOptions(ws, m[1] === "!"),
+          ...model.headings.map((h) => ({
+            label: `#${h.id}`,
+            detail: headingDetail(h.depth, h.text),
+            type: "constant",
+            boost: -1,
+          })),
+        ],
+      };
+    }
+    // src="path" and href="path" in HTML.
+    if ((m = /\b(src|href)=["']([^"'#]*)$/i.exec(before)) && !/^[a-z]+:/i.test(m[2])) {
+      return {
+        start: before.length - m[2].length,
+        validFor: /^[^"'#\s]*$/,
+        options: fileOptions(ws, m[1].toLowerCase() === "src"),
+      };
+    }
+  }
 
   // [[#Heading in this document]] — wiki links name headings by their text.
   if ((m = /\[\[#([^\]|#]*)$/.exec(before))) {
@@ -147,11 +259,14 @@ export function isQuietZone(state: EditorState, pos: number): boolean {
 }
 
 /** A CodeMirror completion source over the latest link model. */
-export function linkCompletionSource(getModel: () => LinkModel) {
+export function linkCompletionSource(
+  getModel: () => LinkModel,
+  getWorkspace: () => WorkspaceCompletion | null = () => null,
+) {
   return (context: CompletionContext): CompletionResult | null => {
     const line = context.state.doc.lineAt(context.pos);
     const before = line.text.slice(0, context.pos - line.from);
-    const result = completeLine(before, getModel());
+    const result = completeLine(before, getModel(), getWorkspace());
     if (!result || !result.options.length) return null;
     if (isQuietZone(context.state, context.pos)) return null;
     return {

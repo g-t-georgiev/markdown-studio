@@ -36,6 +36,7 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 - `src/outline/`: outline panel and TOC. Headings come from `renderDocument().headings`, recorded by `rehypeHeadings` right after rehype-slug, so ids always match the preview. Reuse them instead of slugifying again.
 - `src/links/`: link model (`collectLinks` over the shared mdast), completion, and validation (`validate.ts` is pure; `lint.ts` pushes its issues as CodeMirror diagnostics after each idle analysis). Completion sources are Markdown language data (`markdownLanguage.data.of`), so they run alongside the default ones.
 - `src/workspace/`: folders. Everything goes through `WorkspaceHost` (`host.ts`; `BrowserHost` over the File System Access API, `MemoryHost` for tests), so VS Code and Tauri can supply their own. Paths are workspace-relative with `/` (`paths.ts` resolves links and wiki links, pure). The open document has `current.path` when it belongs to the folder; saving compares the file's modification time first. In dev builds `window.__studio.openFolder(handle)` opens a folder without the picker (browser tests use an origin-private folder from `navigator.storage.getDirectory()`).
+- Workspace index (`src/workspace/index.ts`): every note's headings and links, parsed in a Web Worker (`indexWorker.ts`) and cached by modification time; the open document's entry comes from the editor (`setOpen`) after each idle analysis. `checks.ts` (link checks across files) and the completion sources read it.
 - `src/ui/sidePanel.ts`: the left panel's tabs (files, outline); `#app[data-side]` reserves its column on wide screens.
 - `src/sync/scroll.ts`: position is exchanged as fractional 1-based source lines via `data-line` anchors. This powers mode switching and split-view sync.
 
@@ -51,6 +52,8 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 8. **Desktop shell (Tauri)**: a thin shell over the same app, with `plugin-fs` implementing `WorkspaceHost`. Built and tested on the user's personal PC (the work PC cannot install Rust or the C++ build tools); CI can build the installers.
 
 ## Gotchas
+
+- `src/preview/parse.ts` holds the parse half of the pipeline and must stay DOM-free: the index worker imports it. KaTeX (via `hast-util-from-html-isomorphic`) creates a `DOMParser` when loaded, so it stays in `pipeline.ts`. Vite pre-bundles dependencies for the browser, so the worker gets micromark's DOM build of `decode-named-character-reference`; `workerShim.ts` provides the `document` it needs.
 
 - Single-tilde `~x~` means subscript without spaces and strikethrough with spaces (GitHub renders both as strikethrough). The analyzer should flag this.
 - Text/leaf directives (`:name`, `::name`) are restored to source text; only `:::` containers change meaning. `::: kind Title` is normalised to `:::kind[Title]` before parsing (line count preserved).

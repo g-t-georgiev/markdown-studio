@@ -22,6 +22,7 @@
     "@codemirror/view": "^6.44.2",
     "@lezer/highlight": "^1.2.5",
     "@lezer/markdown": "^1.8.3",
+    "character-entities": "^2.0.2",
     "codemirror": "^6.0.2",
     "gemoji": "^8.1.0",
     "github-markdown-css": "^5.9.0",
