@@ -406,3 +406,164 @@ body {
 .editor-pane .cm-editor.cm-focused {
   outline: none;
 }
+
+/* ── Alerts / callouts ─────────────────────────────────── */
+
+.markdown-body .markdown-alert .markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.markdown-body .alert-icon {
+  flex: none;
+}
+
+.markdown-body .markdown-alert.foldable > .markdown-alert-title {
+  cursor: pointer;
+  user-select: none;
+}
+
+.markdown-body .alert-fold {
+  margin-left: 2px;
+  transition: transform 0.15s;
+  transform: rotate(90deg);
+}
+
+.markdown-body .markdown-alert.collapsed .alert-fold {
+  transform: none;
+}
+
+.markdown-body .markdown-alert.collapsed > :not(.markdown-alert-title) {
+  display: none;
+}
+
+.markdown-body .markdown-alert.collapsed > .markdown-alert-title {
+  margin-bottom: 0;
+}
+
+/* ── Code highlighting (Shiki dual theme via CSS variables) ─ */
+
+.markdown-body pre.highlighted code span {
+  color: var(--shiki-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  .markdown-body pre.highlighted code span {
+    color: var(--shiki-dark);
+  }
+}
+
+.markdown-body pre[data-lang]::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 6px;
+  right: 46px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--md-muted);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.markdown-body pre[data-lang]:hover::before {
+  opacity: 1;
+}
+
+/* ── Math ──────────────────────────────────────────────── */
+
+.markdown-body .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+
+/* ── Mermaid diagrams ──────────────────────────────────── */
+
+.markdown-body .mermaid-diagram {
+  position: relative;
+  margin: 0 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.markdown-body .diagram-viewport {
+  padding: 16px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.markdown-body .mermaid-diagram.panning .diagram-viewport {
+  cursor: grabbing;
+}
+
+.markdown-body .diagram-canvas {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  transform-origin: 0 0;
+}
+
+.markdown-body .diagram-canvas svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-body .mermaid-diagram.zoomed .diagram-canvas svg {
+  max-width: none;
+}
+
+.markdown-body .diagram-status {
+  padding: 24px;
+  color: var(--md-muted);
+  font-size: 13px;
+}
+
+.markdown-body .diagram-error {
+  margin: 0;
+  white-space: pre-wrap;
+  color: #cf222e;
+  background: transparent;
+  font-size: 12px;
+}
+
+.markdown-body .diagram-controls {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.markdown-body .mermaid-diagram:hover .diagram-controls,
+.markdown-body .diagram-controls:focus-within {
+  opacity: 1;
+}
+
+.markdown-body .diagram-controls button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  font: 15px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+/* ── Footnotes ─────────────────────────────────────────── */
+
+.markdown-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
