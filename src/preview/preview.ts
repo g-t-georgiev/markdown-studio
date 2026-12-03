@@ -31,6 +31,7 @@ export class Preview {
   private readonly root: HTMLElement;
   private readonly opts: PreviewOptions;
   private lastSource: string | null = null;
+  private pending: Promise<unknown>[] = [];
 
   constructor(opts: PreviewOptions) {
     this.opts = opts;
@@ -66,7 +67,7 @@ export class Preview {
   /** Post-process rendered HTML: interactive tasks, copy buttons, safe external links. */
   private enhance(): void {
     enhanceAlerts(this.root);
-    enhanceCode(this.root);
+    this.pending = enhanceCode(this.root);
 
     if (this.opts.resolveImage) {
       for (const img of this.root.querySelectorAll<HTMLImageElement>("img[src]")) {
@@ -74,9 +75,11 @@ export class Preview {
         if (typeof resolved === "string") img.src = resolved;
         else if (resolved) {
           img.removeAttribute("src");
-          void resolved.then((url) => {
-            if (url && img.isConnected) img.src = url;
-          });
+          this.pending.push(
+            resolved.then((url) => {
+              if (url && img.isConnected) img.src = url;
+            }),
+          );
         }
       }
     }
@@ -183,6 +186,17 @@ export class Preview {
     const block = (event.target as HTMLElement).closest<HTMLElement>("[data-line]");
     if (block?.dataset.line) this.opts.onJumpToSource(Number(block.dataset.line));
   };
+
+  /**
+   * Resolves once the last render has finished its async work: highlighting, diagrams and
+   * images (loaded or failed). Export and printing wait for this.
+   */
+  async settled(): Promise<void> {
+    await Promise.allSettled(this.pending);
+    await Promise.allSettled(
+      [...this.root.querySelectorAll<HTMLImageElement>("img[src]")].map((img) => img.decode()),
+    );
+  }
 
   /** Briefly highlight the block that best matches a source line. */
   flashLine(line: number): void {

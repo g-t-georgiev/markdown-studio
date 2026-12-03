@@ -1382,3 +1382,49 @@ body {
 .context-menu button.danger {
   color: var(--md-keyword);
 }
+
+.file-menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
+
+/* ── Printing ───────────────────────────────────────────────
+   Ctrl+P prints a light export in a hidden frame. This covers the browser's own
+   Print command: only the preview, without the app around it. */
+
+@media print {
+  body > :not(#app),
+  #app > :not(.panes),
+  .panes > :not(.preview-pane),
+  .markdown-body .copy-code,
+  .markdown-body .diagram-controls {
+    display: none !important;
+  }
+
+  html,
+  body,
+  #app,
+  .panes,
+  #app .preview-pane {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .markdown-body,
+  #app[data-mode="split"] .markdown-body {
+    max-width: none;
+    padding: 0;
+  }
+}
+
+@media print {
+  .markdown-body :is(pre, table, figure, blockquote, img, .markdown-alert, .katex-display) {
+    break-inside: avoid;
+  }
+
+  .markdown-body :is(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
+  }
+}
