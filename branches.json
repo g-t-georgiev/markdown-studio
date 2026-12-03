@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T11:41:36Z",
+  "generatedAt": "2026-12-03T11:44:15Z",
   "branches": [
     {
       "name": "chore/welcome-compat-note",
@@ -32,16 +32,16 @@
     },
     {
       "name": "feature/outline",
-      "sha": "c3739a704c1cfde1eb7f9d045a1c5a95c0153917",
-      "date": "2026-12-03T13:41:05+02:00",
+      "sha": "2d6b898fc4ec069472065d56f8c00ba27a8e6eee",
+      "date": "2026-12-03T13:43:51+02:00",
       "author": "Georgi Georgiev",
-      "subject": "feat(outline): add an outline panel and table of contents",
+      "subject": "test(compat): give the analyzer perf test a longer timeout",
       "path": "branch/feature-outline/",
       "build": {
         "branch": "feature/outline",
-        "sha": "c3739a704c1cfde1eb7f9d045a1c5a95c0153917",
-        "run": "47098335210",
-        "builtAt": "2026-12-03T11:41:36Z"
+        "sha": "2d6b898fc4ec069472065d56f8c00ba27a8e6eee",
+        "run": "47098742391",
+        "builtAt": "2026-12-03T11:44:15Z"
       }
     },
     {
