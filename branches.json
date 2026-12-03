@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T11:44:15Z",
+  "generatedAt": "2026-12-03T11:46:46Z",
   "branches": [
     {
       "name": "chore/welcome-compat-note",
@@ -28,6 +28,20 @@
         "sha": "ccaecd29a691c2379e4f112e6406a70e78ad266e",
         "run": "47095558146",
         "builtAt": "2026-12-03T11:24:23Z"
+      }
+    },
+    {
+      "name": "feature/link-completion",
+      "sha": "2df297108a8363b6cb0162317f7fc83bf8bd65b6",
+      "date": "2026-12-03T13:46:20+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(editor): complete links, references, footnotes and emoji",
+      "path": "branch/feature-link-completion/",
+      "build": {
+        "branch": "feature/link-completion",
+        "sha": "2df297108a8363b6cb0162317f7fc83bf8bd65b6",
+        "run": "47099145138",
+        "builtAt": "2026-12-03T11:46:46Z"
       }
     },
     {
