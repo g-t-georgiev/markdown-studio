@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T11:46:46Z",
+  "generatedAt": "2026-12-03T11:50:38Z",
   "branches": [
     {
       "name": "chore/welcome-compat-note",
@@ -42,6 +42,20 @@
         "sha": "2df297108a8363b6cb0162317f7fc83bf8bd65b6",
         "run": "47099145138",
         "builtAt": "2026-12-03T11:46:46Z"
+      }
+    },
+    {
+      "name": "feature/link-validation",
+      "sha": "cee3ae71ef55777dd1ca19095ab0044a38db6074",
+      "date": "2026-12-03T13:50:11+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(editor): validate links as you type",
+      "path": "branch/feature-link-validation/",
+      "build": {
+        "branch": "feature/link-validation",
+        "sha": "cee3ae71ef55777dd1ca19095ab0044a38db6074",
+        "run": "47099740427",
+        "builtAt": "2026-12-03T11:50:38Z"
       }
     },
     {
