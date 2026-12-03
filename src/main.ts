@@ -11,6 +11,7 @@ import { compatHighlight, showHits } from "./compat/highlight.ts";
 import { CompatPanel } from "./compat/ui.ts";
 import { createEditor, setDoc } from "./editor/setup.ts";
 import { slashCompletionSource } from "./editor/slash.ts";
+import { tableAssist } from "./editor/tableAssist.ts";
 import {
   openFile,
   readDroppedFile,
@@ -157,6 +158,7 @@ const view: EditorView = createEditor({
   extensions: [
     compatHighlight,
     linkLint,
+    tableAssist,
     markdownLanguage.data.of({ autocomplete: linkCompletionSource(() => links) }),
     markdownLanguage.data.of({ autocomplete: slashCompletionSource(() => insertToc()) }),
     EditorView.updateListener.of((u) => {

@@ -43,7 +43,7 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 2. ~~Rich syntax~~
 3. ~~Extended syntax~~
 4. ~~Platform Compatibility Analyzer~~ (`src/compat/`; plan in `docs/compat-analyzer-plan.md`). `rules.ts` is the source of truth for the matrix; re-verify it against each platform's docs and bump `verifiedAt` when changing it.
-5. **UX polish** (in progress; plan in `docs/ux-polish-plan.md`): ~~outline/TOC~~, ~~link IntelliSense~~, ~~live link validation~~, ~~slash commands~~, table assistant, image paste.
+5. **UX polish** (in progress; plan in `docs/ux-polish-plan.md`): ~~outline/TOC~~, ~~link IntelliSense~~, ~~live link validation~~, ~~slash commands~~, ~~table assistant~~, image paste.
 6. Desktop shell (Tauri): opening files from wiki/relative links.
 
 ## Gotchas
