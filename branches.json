@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T11:57:05Z",
+  "generatedAt": "2026-12-03T12:01:02Z",
   "branches": [
     {
       "name": "chore/welcome-compat-note",
@@ -28,6 +28,20 @@
         "sha": "ccaecd29a691c2379e4f112e6406a70e78ad266e",
         "run": "47095558146",
         "builtAt": "2026-12-03T11:24:23Z"
+      }
+    },
+    {
+      "name": "feature/image-paste",
+      "sha": "9bde1d73f8c0495ca20f6a60aa70e3f3d31226a9",
+      "date": "2026-12-03T14:00:46+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(editor): paste and drop images",
+      "path": "branch/feature-image-paste/",
+      "build": {
+        "branch": "feature/image-paste",
+        "sha": "9bde1d73f8c0495ca20f6a60aa70e3f3d31226a9",
+        "run": "47101427344",
+        "builtAt": "2026-12-03T12:01:01Z"
       }
     },
     {
