@@ -141,11 +141,11 @@ export class BrowserHost implements WorkspaceHost {
     }
   }
 
-  async remove(path: string): Promise<void> {
+  async remove(path: string, options?: { onlyIfEmpty?: boolean }): Promise<void> {
     const parts = checkedPath(path).split("/");
     const name = parts.pop()!;
     const dir = await this.folder(parts, false);
-    await dir.removeEntry(name, { recursive: true });
+    await dir.removeEntry(name, { recursive: !options?.onlyIfEmpty });
   }
 
   async createFolder(path: string): Promise<void> {
