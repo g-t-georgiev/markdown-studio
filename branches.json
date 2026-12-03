@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T12:59:45Z",
+  "generatedAt": "2026-12-03T13:03:17Z",
   "branches": [
     {
       "name": "dev",
@@ -28,6 +28,20 @@
         "sha": "979739addc5d90ef0723ee550c41172df2d4a621",
         "run": "47111066626",
         "builtAt": "2026-12-03T12:59:45Z"
+      }
+    },
+    {
+      "name": "feature/workspace-links",
+      "sha": "2877333cffbaa58fb12fbb34e0c816a9a1b084fa",
+      "date": "2026-12-03T15:02:50+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(workspace): follow links and show relative images",
+      "path": "branch/feature-workspace-links/",
+      "build": {
+        "branch": "feature/workspace-links",
+        "sha": "2877333cffbaa58fb12fbb34e0c816a9a1b084fa",
+        "run": "47111666938",
+        "builtAt": "2026-12-03T13:03:17Z"
       }
     },
     {
