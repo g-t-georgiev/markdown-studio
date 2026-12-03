@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-03T12:19:08Z",
+  "generatedAt": "2026-12-03T12:20:43Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "f8ce6290ee9c9bd612a3829727fcb174536e1a22",
-      "date": "2026-12-03T14:18:32+02:00",
+      "sha": "3daf343bb21059e74950ca669375b9a77f44d2da",
+      "date": "2026-12-03T14:20:16+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(editor): add a table assistant",
+      "subject": "feat(editor): paste and drop images",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "f8ce6290ee9c9bd612a3829727fcb174536e1a22",
-        "run": "47104343862",
-        "builtAt": "2026-12-03T12:18:52Z"
-      }
-    },
-    {
-      "name": "feature/image-paste",
-      "sha": "9bde1d73f8c0495ca20f6a60aa70e3f3d31226a9",
-      "date": "2026-12-03T14:00:46+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(editor): paste and drop images",
-      "path": "branch/feature-image-paste/",
-      "build": {
-        "branch": "feature/image-paste",
-        "sha": "9bde1d73f8c0495ca20f6a60aa70e3f3d31226a9",
-        "run": "47101427344",
-        "builtAt": "2026-12-03T12:01:01Z"
+        "sha": "3daf343bb21059e74950ca669375b9a77f44d2da",
+        "run": "47104625382",
+        "builtAt": "2026-12-03T12:20:43Z"
       }
     },
     {
