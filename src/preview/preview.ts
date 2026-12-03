@@ -123,7 +123,13 @@ export class Preview {
         event.preventDefault();
         dest.scrollIntoView({ behavior: "smooth", block: "start" });
       }
+      return;
     }
+
+    // Relative links (incl. [[wiki links]]) would navigate the whole app away.
+    // Opening linked files arrives with the desktop shell; until then, stay put.
+    const relative = target.closest<HTMLAnchorElement>("a[href]");
+    if (relative && relative.target !== "_blank") event.preventDefault();
   };
 
   private handleKeydown = (event: KeyboardEvent): void => {

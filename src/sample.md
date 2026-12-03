@@ -94,6 +94,24 @@ You can use `<details>`, `<kbd>`, <mark>mark</mark>, H<sub>2</sub>O, x<sup>2</su
 
 ---
 
-Coming next: WikiLinks, `==highlights==`, definition lists and the **platform compatibility analyzer**.
+## Extended syntax
+
+Beyond GitHub: ==highlighted text==, H~2~O and E = mc^2^, plus [[Wiki Links]], [[Another Note|aliased links]] and [[#Math|links to headings]].
+
+Markdown Studio
+: A focused Markdown editor and previewer.
+: Definition lists come from Pandoc and PHP Markdown Extra.
+
+::: tip Containers
+VuePress- and VitePress-style `:::` containers render like alerts.
+:::
+
+::: details Click to reveal
+`::: details` blocks turn into collapsible sections.
+:::
+
+---
+
+Coming next: the **platform compatibility analyzer**, which shows exactly where each of these renders.
 
 [^1]: Like this one. Click the arrow to jump back.

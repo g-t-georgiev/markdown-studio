@@ -4,6 +4,8 @@ import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
+import remarkDefinitionList, { defListHastHandlers } from "remark-definition-list";
+import remarkDirective from "remark-directive";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGemoji from "remark-gemoji";
 import remarkGfm from "remark-gfm";
@@ -13,6 +15,8 @@ import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
 import { remarkAlerts } from "./remarkAlerts.ts";
+import { normalizeContainerFences, remarkContainers } from "./remarkContainers.ts";
+import { remarkInlineExtensions } from "./remarkInline.ts";
 
 /** Block-level tags that get a `data-line` attribute for scroll sync and source mapping. */
 const LINE_TAGGED = new Set([
@@ -52,6 +56,36 @@ function rehypeSourceLines() {
   };
 }
 
+type AttributeRule = NonNullable<SanitizeSchema["attributes"]>[string][number];
+
+/**
+ * Extend the default allowlist for `tag`. Class names are merged into the default
+ * `className` rule (hast-util-sanitize only honours one rule per property name).
+ */
+function allow(
+  tag: string,
+  extra: AttributeRule[] = [],
+  classes: (string | RegExp)[] = [],
+): AttributeRule[] {
+  const base = defaultSchema.attributes?.[tag] ?? [];
+  const isClassRule = (r: AttributeRule) => Array.isArray(r) && r[0] === "className";
+  const defaultClasses = base.filter(isClassRule).flatMap((r) => (r as unknown[]).slice(1)) as (
+    | string
+    | RegExp
+  )[];
+  const rules = base.filter((r) => !isClassRule(r));
+  const allClasses = [...defaultClasses, ...classes];
+  return [
+    ...rules,
+    ...extra,
+    ...(allClasses.length ? [["className", ...allClasses] as AttributeRule] : []),
+  ];
+}
+
+const ALERT_CLASSES = ["note", "tip", "important", "warning", "caution"].map(
+  (k) => `markdown-alert-${k}`,
+);
+
 /** GitHub-like sanitize allowlist, extended with source-line data and a few presentational attributes. */
 const schema: SanitizeSchema = {
   ...defaultSchema,
@@ -60,42 +94,36 @@ const schema: SanitizeSchema = {
   tagNames: [...(defaultSchema.tagNames ?? []), "mark", "abbr", "picture", "source", "u"],
   attributes: {
     ...defaultSchema.attributes,
-    "*": [...(defaultSchema.attributes?.["*"] ?? []), "dataLine", "align"],
-    img: [...(defaultSchema.attributes?.img ?? []), "width", "height", "align", "loading"],
+    "*": [...(defaultSchema.attributes?.["*"] ?? []), "dataLine", "align", "dataSyntax"],
+    a: allow("a", ["dataTarget"], ["wikilink", "wikilink-embed"]),
+    img: allow("img", ["width", "height", "align", "loading"]),
     source: ["srcSet", "media", "type"],
     abbr: ["title"],
-    code: [
-      ...(defaultSchema.attributes?.code ?? []),
-      ["className", /^language-./, "math-inline", "math-display"],
-    ],
-    div: [
-      ...(defaultSchema.attributes?.div ?? []),
-      [
-        "className",
-        "markdown-alert",
-        "markdown-alert-note",
-        "markdown-alert-tip",
-        "markdown-alert-important",
-        "markdown-alert-warning",
-        "markdown-alert-caution",
-      ],
-      "dataAlertType",
-      "dataAlertSource",
-      "dataAlertFold",
-    ],
-    p: [...(defaultSchema.attributes?.p ?? []), ["className", "markdown-alert-title"]],
-    input: [...(defaultSchema.attributes?.input ?? []), "dataLine"],
+    code: allow("code", [], [/^language-./, "math-inline", "math-display"]),
+    div: allow(
+      "div",
+      ["dataContainer", "dataAlertType", "dataAlertSource", "dataAlertFold"],
+      ["markdown-alert", ...ALERT_CLASSES, "custom-container"],
+    ),
+    p: allow("p", [], ["markdown-alert-title", "container-title"]),
+    details: allow("details", ["dataContainer"]),
+    input: allow("input", ["dataLine"]),
   },
 };
 
 const processor = unified()
   .use(remarkParse)
   .use(remarkFrontmatter, ["yaml", "toml"])
-  .use(remarkGfm)
+  // Single-tilde `~x~` is left to remarkInlineExtensions: subscript without spaces, strikethrough with.
+  .use(remarkGfm, { singleTilde: false })
   .use(remarkMath)
+  .use(remarkDefinitionList)
+  .use(remarkDirective)
+  .use(remarkContainers)
   .use(remarkGemoji)
   .use(remarkAlerts)
-  .use(remarkRehype, { allowDangerousHtml: true })
+  .use(remarkInlineExtensions)
+  .use(remarkRehype, { allowDangerousHtml: true, handlers: defListHastHandlers })
   .use(rehypeRaw)
   .use(rehypeSourceLines)
   // GitHub-compatible heading ids (github-slugger), so `#anchor` links resolve.
@@ -106,5 +134,5 @@ const processor = unified()
   .use(rehypeStringify);
 
 export function renderMarkdown(source: string): string {
-  return String(processor.processSync(source));
+  return String(processor.processSync(normalizeContainerFences(source)));
 }
