@@ -1,4 +1,5 @@
 import type { Element, Root as HastRoot } from "hast";
+import type { Root as MdastRoot } from "mdast";
 import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
@@ -12,9 +13,11 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
-import { unified } from "unified";
+import { unified, type PluggableList } from "unified";
+import { VFile } from "vfile";
 import { visit } from "unist-util-visit";
 import { remarkAlerts } from "./remarkAlerts.ts";
+import { remarkEmojiHits } from "./remarkEmojiHits.ts";
 import { normalizeContainerFences, remarkContainers } from "./remarkContainers.ts";
 import { remarkInlineExtensions } from "./remarkInline.ts";
 
@@ -111,18 +114,30 @@ const schema: SanitizeSchema = {
   },
 };
 
-const processor = unified()
-  .use(remarkParse)
-  .use(remarkFrontmatter, ["yaml", "toml"])
+/**
+ * The remark (mdast) half of the pipeline, shared by the preview and the compatibility
+ * analyzer so the two can never drift. Order matters; see CLAUDE.md.
+ */
+export const remarkPlugins: PluggableList = [
+  [remarkFrontmatter, ["yaml", "toml"]],
   // Single-tilde `~x~` is left to remarkInlineExtensions: subscript without spaces, strikethrough with.
-  .use(remarkGfm, { singleTilde: false })
-  .use(remarkMath)
-  .use(remarkDefinitionList)
-  .use(remarkDirective)
-  .use(remarkContainers)
-  .use(remarkGemoji)
-  .use(remarkAlerts)
-  .use(remarkInlineExtensions)
+  [remarkGfm, { singleTilde: false }],
+  remarkMath,
+  remarkDefinitionList,
+  remarkDirective,
+  remarkContainers,
+  // Records `:shortcode:` positions for the analyzer before gemoji replaces them.
+  remarkEmojiHits,
+  remarkGemoji,
+  remarkAlerts,
+  remarkInlineExtensions,
+];
+
+/** The remark half: parse plus mdast transforms. No DOM, so it also runs in Node and Workers. */
+const parser = unified().use(remarkParse).use(remarkPlugins);
+
+/** The rehype half: mdast → sanitized HTML string. */
+const renderer = unified()
   .use(remarkRehype, { allowDangerousHtml: true, handlers: defListHastHandlers })
   .use(rehypeRaw)
   .use(rehypeSourceLines)
@@ -133,6 +148,33 @@ const processor = unified()
   .use(rehypeKatex, { strict: "ignore" })
   .use(rehypeStringify);
 
+export interface ParsedMarkdown {
+  tree: MdastRoot;
+  /** The source after container-fence normalisation; mdast positions refer to this text. */
+  file: VFile;
+}
+
+export function parseMarkdown(source: string): ParsedMarkdown {
+  const file = new VFile(normalizeContainerFences(source));
+  // The plugins transform mdast to mdast, so the result is still a Root.
+  const tree = parser.runSync(parser.parse(file), file) as MdastRoot;
+  return { tree, file };
+}
+
+export interface RenderedMarkdown extends ParsedMarkdown {
+  html: string;
+}
+
+/**
+ * Render to HTML and keep the mdast, so the compatibility analyzer can reuse the parse
+ * (parsing is by far the most expensive step). Rendering does not mutate the mdast.
+ */
+export function renderDocument(source: string): RenderedMarkdown {
+  const parsed = parseMarkdown(source);
+  const hast = renderer.runSync(parsed.tree, parsed.file) as HastRoot;
+  return { ...parsed, html: renderer.stringify(hast, parsed.file) };
+}
+
 export function renderMarkdown(source: string): string {
-  return String(processor.processSync(normalizeContainerFences(source)));
+  return renderDocument(source).html;
 }

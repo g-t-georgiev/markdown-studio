@@ -1,7 +1,7 @@
 import "katex/dist/katex.min.css";
 import { enhanceAlerts, enhanceCode, installDiagramGestures, zoomDiagram } from "./enhance.ts";
 import { onThemeChange } from "./mermaid.ts";
-import { renderMarkdown } from "./pipeline.ts";
+import { renderDocument, type RenderedMarkdown } from "./pipeline.ts";
 
 export interface PreviewOptions {
   /** The `.markdown-body` article that receives rendered HTML. */
@@ -10,6 +10,8 @@ export interface PreviewOptions {
   onToggleTask: (line: number) => void;
   /** Called on double-click, with the 1-based source line of the nearest block. */
   onJumpToSource: (line: number) => void;
+  /** Called after each render with the parsed document (shared with the compatibility analyzer). */
+  onRendered?: (doc: RenderedMarkdown, source: string) => void;
 }
 
 const COPY_ICON = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"/><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg>`;
@@ -33,8 +35,10 @@ export class Preview {
   render(source: string): void {
     if (source === this.lastSource) return;
     this.lastSource = source;
-    this.root.innerHTML = renderMarkdown(source);
+    const doc = renderDocument(source);
+    this.root.innerHTML = doc.html;
     this.enhance();
+    this.opts.onRendered?.(doc, source);
   }
 
   /** Force a full re-render (e.g. after a theme change). */

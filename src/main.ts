@@ -2,6 +2,12 @@ import "github-markdown-css/github-markdown.css";
 import "./style.css";
 
 import type { EditorView } from "@codemirror/view";
+import { detectFeatures } from "./compat/detect.ts";
+import { evaluate, type Issue } from "./compat/evaluate.ts";
+import type { FeatureHit } from "./compat/features.ts";
+import { canFix, fixHit, fixSource, minimalChange } from "./compat/fixes.ts";
+import { compatHighlight, showHits } from "./compat/highlight.ts";
+import { CompatPanel } from "./compat/ui.ts";
 import { createEditor, setDoc } from "./editor/setup.ts";
 import {
   openFile,
@@ -10,6 +16,7 @@ import {
   saveToHandle,
   type OpenedFile,
 } from "./files/fileService.ts";
+import type { RenderedMarkdown } from "./preview/pipeline.ts";
 import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import welcome from "./sample.md?raw";
 import {
@@ -104,6 +111,7 @@ const preview = new Preview({
     view.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
     view.focus();
   },
+  onRendered: scheduleAnalysis,
 });
 
 let renderTimer = 0;
@@ -126,6 +134,8 @@ const view: EditorView = createEditor({
     persistDraft(doc);
     scheduleRender();
   },
+  extensions: [compatHighlight],
+  extraKeys: [{ key: "Mod-.", run: () => fixAtCursor() }],
 });
 
 let draftTimer = 0;
@@ -151,11 +161,88 @@ function updateTitle(): void {
   document.title = `${dirty ? "● " : ""}${current.name} — Markdown Studio`;
 }
 
+// ── Compatibility analyzer ───────────────────────────────
+
+const compat = new CompatPanel({
+  onShow: showIssue,
+  onFix: fixIssues,
+  canFix: (issue) => canFix(issue.feature),
+});
+
+// Safari has no requestIdleCallback.
+const hasIdle = typeof (window as Partial<Window>).requestIdleCallback === "function";
+const whenIdle = (fn: () => void): number =>
+  hasIdle ? requestIdleCallback(fn, { timeout: 1000 }) : window.setTimeout(fn, 50);
+const cancelIdle = (handle: number): void =>
+  hasIdle ? cancelIdleCallback(handle) : clearTimeout(handle);
+
+let analysisHandle = 0;
+/** Analyse when the browser is idle, reusing the parse the preview just made. */
+function scheduleAnalysis(doc: RenderedMarkdown, source: string): void {
+  cancelIdle(analysisHandle);
+  analysisHandle = whenIdle(() => {
+    analyzed = { source, hits: detectFeatures(source, doc) };
+    compat.update(evaluate(analyzed.hits));
+  });
+}
+
+let analyzed: { source: string; hits: FeatureHit[] } | null = null;
+
+/** Replace the document with `after` as one undoable change, then re-render and re-analyse. */
+function applyFixed(before: string, after: string): boolean {
+  const change = minimalChange(before, after);
+  if (!change) return false;
+  view.dispatch({ changes: change, userEvent: "input.compatFix", scrollIntoView: true });
+  renderNow();
+  return true;
+}
+
+/** Fix every hit of the given issues (an issue may cover only some kinds, e.g. VitePress containers). */
+function fixIssues(issues: Issue[]): void {
+  const wanted = new Map<string, Set<string | undefined>>();
+  for (const issue of issues) {
+    const details = wanted.get(issue.feature) ?? new Set();
+    for (const hit of issue.hits) details.add(hit.detail);
+    wanted.set(issue.feature, details);
+  }
+  const before = view.state.doc.toString();
+  const fresh = analyzed?.source === before ? analyzed.hits : undefined;
+  const after = fixSource(before, (h) => wanted.get(h.feature)?.has(h.detail) ?? false, fresh);
+  applyFixed(before, after);
+}
+
+/** Ctrl+.: fix the innermost fixable feature under the cursor. */
+function fixAtCursor(): boolean {
+  const source = view.state.doc.toString();
+  const head = view.state.selection.main.head;
+  const hits = analyzed?.source === source ? analyzed.hits : detectFeatures(source);
+  const hit = hits
+    .filter((h) => h.from <= head && head <= h.to && canFix(h.feature))
+    .sort((a, b) => a.to - a.from - (b.to - b.from))[0];
+  const change = hit && fixHit(hit, source);
+  if (!change) return false;
+  return applyFixed(source, source.slice(0, change.from) + change.insert + source.slice(change.to));
+}
+
+function showIssue(issue: Issue): void {
+  const switching = mode === "preview";
+  if (switching) setMode("edit");
+  // Split stays split; Preview switches to Edit. Wait for setMode's own scroll correction.
+  setTimeout(
+    () => {
+      showHits(view, issue.hits);
+      view.focus();
+    },
+    switching ? 120 : 0,
+  );
+}
+
 // ── Modes ────────────────────────────────────────────────────
 
 const scrollSync = new ScrollSync(view, previewPane);
 const toggle = new ModeToggle((m) => setMode(m === mode && m === "split" ? lastSingleMode : m));
 app.append(toggle.el);
+toggle.el.prepend(compat.el);
 
 let mode: Mode = "preview";
 let lastSingleMode: Exclude<Mode, "split"> = "preview";
@@ -275,7 +362,8 @@ window.addEventListener(
     if (!mod || e.altKey) return;
     const key = e.key.toLowerCase();
     let handled = true;
-    if (key === "e" && !e.shiftKey) setMode(mode === "edit" ? "preview" : "edit");
+    if (key === "k" && e.shiftKey) compat.toggle();
+    else if (key === "e" && !e.shiftKey) setMode(mode === "edit" ? "preview" : "edit");
     else if (key === "\\") setMode(mode === "split" ? lastSingleMode : "split");
     else if (key === "s" && e.shiftKey) void commands.saveAs().catch(reportError);
     else if (key === "s") void commands.save().catch(reportError);

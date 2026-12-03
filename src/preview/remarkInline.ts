@@ -1,5 +1,8 @@
 import type { Link, Parent, PhrasingContent, Root, Text } from "mdast";
+import type { Position } from "unist";
+import type { VFile } from "vfile";
 import { SKIP, visit } from "unist-util-visit";
+import { createLocator, locateInNode, type Locator } from "./positions.ts";
 
 /**
  * Inline syntax extensions implemented as text-node transforms:
@@ -90,7 +93,10 @@ function embed(target: string): PhrasingContent {
   };
 }
 
-function splitText(value: string): PhrasingContent[] | null {
+/** Source position of a match, so the compatibility analyzer can point at it. */
+type Place = (match: string, index: number) => Position | undefined;
+
+function splitText(value: string, place: Place): PhrasingContent[] | null {
   PATTERN.lastIndex = 0;
   const out: PhrasingContent[] = [];
   let last = 0;
@@ -98,6 +104,7 @@ function splitText(value: string): PhrasingContent[] | null {
   for (let m = PATTERN.exec(value); m; m = PATTERN.exec(value)) {
     found = true;
     if (m.index > last) out.push({ type: "text", value: value.slice(last, m.index) });
+    const before = out.length;
     if (m[1] !== undefined) out.push(embed(m[1]));
     else if (m[2] !== undefined) out.push(wikiLink(m[2]));
     else if (m[3] !== undefined)
@@ -110,6 +117,8 @@ function splitText(value: string): PhrasingContent[] | null {
       );
     } else if (m[5] !== undefined)
       out.push(element("sup", "superscript", [{ type: "text", value: m[5] }]));
+    const position = place(m[0], m.index);
+    if (position) out[before].position = position;
     last = m.index + m[0].length;
   }
   if (!found) return null;
@@ -118,10 +127,19 @@ function splitText(value: string): PhrasingContent[] | null {
 }
 
 export function remarkInlineExtensions() {
-  return (tree: Root) => {
+  return (tree: Root, file: VFile) => {
+    const source = String(file.value);
+    let locator: Locator | null = null;
     visit(tree, "text", (node: Text, index, parent: Parent | undefined) => {
       if (!parent || index === undefined) return;
-      const replacement = splitText(node.value);
+      let cursor = 0;
+      const replacement = splitText(node.value, (match, at) => {
+        const from = locateInNode(source, node, match, at, cursor);
+        if (from === null) return undefined;
+        cursor = from + match.length;
+        locator ??= createLocator(source);
+        return locator.position(from, cursor);
+      });
       if (!replacement) return;
       parent.children.splice(index, 1, ...(replacement as never[]));
       return [SKIP, index + replacement.length];
