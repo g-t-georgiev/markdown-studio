@@ -47,11 +47,22 @@ Then a `dev` → `main` release (v0.8.0), the first one that ships installers.
 - The last open file (and its unsaved text) comes back after a restart.
 - No service worker, no install prompt, no `launchQueue`.
 
+Done in step 2 (a change of approach from the plan above):
+
+- The app already does everything through File System Access handles: single files, saving with the change check, the draft and its file, recent files, and folders (`BrowserHost`). So instead of a second code path, the desktop app gets that API: `src/tauri/fsAccess.ts` provides `showOpenFilePicker`, `showSaveFilePicker` and `showDirectoryPicker` over the native dialogs, and handles that are absolute paths whose methods call `plugin-fs` (no permission prompts). WebKit on macOS and Linux has no such API at all; WebView2's own would prompt, so the desktop app uses this one everywhere.
+- `src/tauri/install.ts` installs it before anything looks for it (`main.ts` imports it first). The plugins load lazily, only in the desktop app.
+- Handles keep only data (`kind`, `name`, `path`), so IndexedDB stores them; `recent.ts` revives them (`reviveHandle`) when reading the recent list and the draft's file.
+- Access: a file or folder picked in a dialog joins the file system scope (a folder recursively), and `tauri-plugin-persisted-scope` keeps it across restarts. `capabilities/default.json` allows only the file commands the handles use.
+- The window title follows the document (`setTitle`), and closing the window with unsaved changes asks Save / Don't Save / Cancel with the app's own dialog (`onCloseRequested`).
+- As in the browser, unsaved text comes back after a restart, linked to its file; a saved file does not reopen by itself.
+- Tests: `fsAccess.test.ts` runs the handles against an in-memory file system, including the real `BrowserHost` over them.
+- Not yet: a Content Security Policy (`csp: null`) waits for the first run, where its needs can be checked; a file dropped on the window opens without its file on macOS and Linux (Save asks where), until step 4 uses Tauri's drop events.
+
 ### 3. Workspace
 
-- `TauriHost` (`src/tauri/host.ts`) implements `WorkspaceHost` over `plugin-fs` (`readDir` through the shared `listFolder`, `readTextFile`, `readFile`, `writeFile`, `stat`, `remove`, `mkdir`), tested against a faked IPC like `VsCodeHost`.
+- Folders already work since step 2 (`BrowserHost` over the desktop handles), so no `TauriHost` is needed. What is left:
 - Changes on disk (`watch`, debounced) refresh the tree, the index, links and images.
-- Folders picked in the dialog join the file system scope; `plugin-persisted-scope` keeps that across restarts, so the last folder reopens without asking.
+- Check that the last folder reopens after a restart without a dialog (the persisted scope from step 2).
 - Images and links resolve through the host, as in the browser; the index worker runs as in the browser.
 
 ### 4. Files
@@ -80,14 +91,14 @@ Then a `dev` → `main` release (v0.8.0), the first one that ships installers.
 
 ## Testing
 
-- **Unit tests (anywhere):** `TauriHost`, the platform seam and the updater logic with `@tauri-apps/api/mocks` (`mockIPC`), in Vitest like the rest.
+- **Unit tests (anywhere):** the desktop handles against an in-memory file system (`src/tauri/fsAccess.test.ts`), and the updater logic, in Vitest like the rest.
 - **CI:** the desktop workflow compiles the shell and builds the installers on all three systems on every push that touches them.
 - **On the personal PC** (`bun run tauri dev`, then an installer from CI):
 
 ### To check on the desktop
 
 - [ ] **Scaffold (step 1):** the app starts on Windows (and macOS or Linux if at hand); the CI installer installs per user and starts; on the work PC, whether the unsigned installer runs at all.
-- [ ] **Platform (step 2):** Open, Save, Save As, the title and unsaved marker; closing with unsaved changes; the last file comes back after a restart.
+- [ ] **Platform (step 2):** Open, Save, Save As (the native dialogs); the window title and unsaved marker; closing with unsaved changes (Save / Don't Save / Cancel); unsaved text comes back after a restart, linked to its file; Open Folder, the tree, saving in the folder; the recent list after a restart.
 - [ ] **Workspace (step 3):** open a folder; tree, links, images, backlinks, renames; files changed outside the app; the folder reopens after a restart without asking.
 - [ ] **Files (step 4):** double-click a `.md` file with the app closed and with it open; a second file opens in the same window; recent files.
 - [ ] **Export (step 5):** Export HTML, Copy as HTML, Print or Save as PDF.

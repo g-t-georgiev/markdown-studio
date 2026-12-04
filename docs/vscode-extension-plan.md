@@ -132,7 +132,7 @@ Done in step 7:
 - The notification offers **Update**, **Release Notes** and **Skip This Version**. **Update** downloads to the extension's storage, installs with `workbench.extensions.installExtension`, then offers **Reload Window**. Closing the notification offers the version again the next day.
 - The extension activates on `onStartupFinished`, so the check runs without a Markdown Studio tab.
 - The release workflow publishes to the Visual Studio Marketplace (`VSCE_PAT`) and Open VSX (`OVSX_PAT`, through `bunx ovsx`) once those repository secrets exist. Each token is given only to its own step.
-- Decided since: the publisher is `g-t-georgiev` (the same as VectorForge SVG Studio) and the license is MIT, shipped in the `.vsix`. Still open before publishing to a marketplace: a marketplace install updates itself, so the built-in check would duplicate it then: turn it off by default, or tell the two installs apart.
+- Decided since: the publisher is `g-t-georgiev` (the same as VectorForge SVG Studio) and the license is MIT, shipped in the `.vsix`. Still open, but only once the extension is published to a marketplace: there are then two ways to get updates. VS Code updates a Marketplace or Open VSX install by itself, and the built-in check would offer the same version again from GitHub (a second notification; Update would reinstall from GitHub what VS Code already installed). The plan for then: build two variants of the same release, the `.vsix` attached to GitHub Releases with the built-in check on, and the one published to the marketplaces with it off (a flag for `scripts/vsix.ts` that sets the default of `markdownStudio.updates.check`). Until something is published, only the built-in check exists and nothing needs to change.
 
 ## Testing
 
