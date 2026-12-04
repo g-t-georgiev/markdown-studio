@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T13:41:22Z",
+  "generatedAt": "2026-12-04T13:43:04Z",
   "branches": [
     {
-      "name": "chore/release-0.7.2",
-      "sha": "77d2e983b946ddfbd70f8867361c7389d61973d0",
-      "date": "2026-12-04T15:41:03+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "chore(release): bump version to 0.7.2",
-      "path": "branch/chore-release-0.7.2/",
-      "build": {
-        "branch": "chore/release-0.7.2",
-        "sha": "77d2e983b946ddfbd70f8867361c7389d61973d0",
-        "run": "47346171704",
-        "builtAt": "2026-12-04T13:41:22Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "0630e341fbd9f770d5924219dd6574fdbce29696",
-      "date": "2026-12-04T15:39:49+02:00",
+      "sha": "24959eba4395896129a5d31bcb440e0d28366f83",
+      "date": "2026-12-04T15:42:49+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "fix(pages): name the pages artifact per run attempt",
+      "subject": "chore(release): bump version to 0.7.2",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "0630e341fbd9f770d5924219dd6574fdbce29696",
-        "run": "47345975147",
-        "builtAt": "2026-12-04T13:40:10Z"
+        "sha": "24959eba4395896129a5d31bcb440e0d28366f83",
+        "run": "47346466165",
+        "builtAt": "2026-12-04T13:43:04Z"
       }
     },
     {
