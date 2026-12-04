@@ -1,7 +1,21 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T12:07:05Z",
+  "generatedAt": "2026-12-04T12:08:33Z",
   "branches": [
+    {
+      "name": "chore/release-0.7.0",
+      "sha": "cad1720c4a8f66ce88dc4f5810f813a6a858b9a1",
+      "date": "2026-12-04T14:04:16+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "chore(release): bump version to 0.7.0",
+      "path": "branch/chore-release-0.7.0/",
+      "build": {
+        "branch": "chore/release-0.7.0",
+        "sha": "cad1720c4a8f66ce88dc4f5810f813a6a858b9a1",
+        "run": "47331463145",
+        "builtAt": "2026-12-04T12:08:32Z"
+      }
+    },
     {
       "name": "dev",
       "sha": "0515cceabb6ecc8a244b88d2bf8a79909ae2119c",
