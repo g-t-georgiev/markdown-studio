@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T14:46:21Z",
+  "generatedAt": "2026-12-04T14:50:09Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "06a4e298d036ebff15d83245fb0a76e84aaec34a",
         "run": "47357445531",
         "builtAt": "2026-12-04T14:46:21Z"
+      }
+    },
+    {
+      "name": "feature/tauri-workspace",
+      "sha": "c04504443a71383fd4ceacf6727a4828bf6155a8",
+      "date": "2026-12-04T16:49:50+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(desktop): watch the open folder for changes on disk",
+      "path": "branch/feature-tauri-workspace/",
+      "build": {
+        "branch": "feature/tauri-workspace",
+        "sha": "c04504443a71383fd4ceacf6727a4828bf6155a8",
+        "run": "47358113993",
+        "builtAt": "2026-12-04T14:50:09Z"
       }
     },
     {
