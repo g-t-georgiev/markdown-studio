@@ -1,7 +1,21 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T14:06:42Z",
+  "generatedAt": "2026-12-04T14:09:49Z",
   "branches": [
+    {
+      "name": "chore/refresh-plans",
+      "sha": "d3fa1905bae78ed25d87411d9a46209fce02bf7e",
+      "date": "2026-12-04T16:09:33+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "docs: bring the older plans and the readme up to date",
+      "path": "branch/chore-refresh-plans/",
+      "build": {
+        "branch": "chore/refresh-plans",
+        "sha": "d3fa1905bae78ed25d87411d9a46209fce02bf7e",
+        "run": "47350982500",
+        "builtAt": "2026-12-04T14:09:49Z"
+      }
+    },
     {
       "name": "chore/tauri-plan",
       "sha": "d0f5372ad414ef3bbeaf2c780353252724b0c306",
