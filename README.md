@@ -21,7 +21,7 @@ A standalone Markdown editor and previewer with VS Code-grade editing, the riche
 
 ## CI and previews
 
-Every push and pull request runs format, lint, type-check, tests and a build. Every branch is also built to GitHub Pages; the landing page lists the active branches with their latest commit and links to each build. After a release (`dev` merged into `main`), `dev` is fast-forwarded to `main` automatically.
+Every push and pull request runs format, lint, type-check, tests, a build, and the VS Code extension's host tests in a downloaded VS Code. Every branch is also built to GitHub Pages; the landing page lists the active branches with their latest commit and links to each build. After a release (`dev` merged into `main`), `dev` is fast-forwarded to `main` automatically.
 
 ## Getting started
 
@@ -48,7 +48,7 @@ The extension's identity (`g-t-georgiev.markdown-studio`) never changes, so each
 
 Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); the scripts use the project-local copy.
 
-## What works today (core loop)
+## What works today
 
 - **Floating top-right toggle** for Preview ↔ Edit, plus a Split view button
 - **Position-preserving mode switches**: the same source line stays at the top, and the block you were editing flashes when you return to Preview
@@ -103,6 +103,8 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 ```
 src/
   main.ts               app shell, modes, file commands, shortcuts
+  platform.ts           browser or VS Code webview
+  theme.ts              colour scheme (follows VS Code's theme in the webview)
   editor/setup.ts       CodeMirror 6 configuration and theme
   editor/formatting.ts  wrap-on-type, formatting keymap, smart paste
   editor/slash.ts       the / menu: snippets and commands
@@ -151,6 +153,11 @@ src/
   export/html.ts        HTML export, printing and Copy as HTML
   export/css.ts         picks the CSS rules an export needs (pure)
   vscode/webview.ts     the app's entry inside the VS Code webview (protocol.ts: its messages)
+  vscode/sync.ts        keeps the webview's text in step with the VS Code document (pure)
+  vscode/host.ts        WorkspaceHost over messages to the extension
+  vscode/problems.ts    analyzer and link issues as Problems panel entries (pure)
+  vscode/worker.ts      the index worker, inlined for the webview
+  workspace/startWorker.ts  starts the index worker (swapped for vscode/worker.ts in the webview build)
   pwa/serviceWorker.ts  the service worker source, generated at build time (plugin in vite.config.ts)
   preview/parse.ts      the DOM-free parse half of the pipeline (also used by the worker)
   workspace/images.ts   object URLs for the folder's images, for the preview
@@ -161,6 +168,8 @@ src/
   links/lint.ts         CodeMirror diagnostics, gutter and problems panel
   preview/rehypeHeadings.ts  records each heading with the id the preview gave it
 pages/index.html        GitHub Pages landing page (branch previews)
+vscode/                 the VS Code extension: manifest, extension host side (src/), tests (test/)
+scripts/                packing the extension, versions and releases, publishing branch previews
 ```
 
 ## Roadmap
