@@ -1,7 +1,21 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T12:11:25Z",
+  "generatedAt": "2026-12-04T12:23:30Z",
   "branches": [
+    {
+      "name": "chore/lean-shiki-ci-actions",
+      "sha": "9a8988b823fe3623cc32cf5a4e22d939b11d9867",
+      "date": "2026-12-04T14:23:13+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "perf(preview): bundle only the two Shiki themes in use",
+      "path": "branch/chore-lean-shiki-ci-actions/",
+      "build": {
+        "branch": "chore/lean-shiki-ci-actions",
+        "sha": "9a8988b823fe3623cc32cf5a4e22d939b11d9867",
+        "run": "47333765900",
+        "builtAt": "2026-12-04T12:23:30Z"
+      }
+    },
     {
       "name": "chore/release-0.7.0",
       "sha": "cad1720c4a8f66ce88dc4f5810f813a6a858b9a1",
