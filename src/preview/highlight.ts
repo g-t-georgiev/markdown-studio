@@ -1,4 +1,4 @@
-import type { HighlighterGeneric } from "shiki";
+import type { HighlighterCore, LanguageInput } from "shiki/core";
 
 /**
  * Lazy Shiki highlighting for preview code blocks. The highlighter and each
@@ -16,18 +16,26 @@ const ALIASES: Record<string, string> = {
 };
 const MAX_CACHE = 500;
 
-type Highlighter = HighlighterGeneric<string, string>;
-let highlighterPromise: Promise<Highlighter> | null = null;
-let bundledLanguages: Record<string, unknown> = {};
+let highlighterPromise: Promise<HighlighterCore> | null = null;
+let bundledLanguages: Record<string, LanguageInput> = {};
 const cache = new Map<string, string>();
 
-function getHighlighter(): Promise<Highlighter> {
-  highlighterPromise ??= import("shiki").then(async (shiki) => {
-    bundledLanguages = shiki.bundledLanguages;
-    return (await shiki.createHighlighter({
-      themes: [THEMES.light, THEMES.dark],
+/**
+ * The core highlighter with only the two themes it uses: importing `shiki` itself would ship
+ * a chunk for each of its ~65 themes.
+ */
+function getHighlighter(): Promise<HighlighterCore> {
+  highlighterPromise ??= Promise.all([
+    import("shiki/core"),
+    import("shiki/engine/oniguruma"),
+    import("shiki/langs"),
+  ]).then(([core, oniguruma, langs]) => {
+    bundledLanguages = langs.bundledLanguages;
+    return core.createHighlighterCore({
+      themes: [import("shiki/themes/github-light.mjs"), import("shiki/themes/github-dark.mjs")],
       langs: [],
-    })) as Highlighter;
+      engine: oniguruma.createOnigurumaEngine(import("shiki/wasm")),
+    });
   });
   return highlighterPromise;
 }
@@ -56,7 +64,7 @@ export async function highlight(lang: string, code: string): Promise<string | nu
   const highlighter = await getHighlighter();
   if (!highlighter.getLoadedLanguages().includes(name)) {
     if (!(name in bundledLanguages)) return null;
-    await highlighter.loadLanguage(name as never);
+    await highlighter.loadLanguage(bundledLanguages[name]);
   }
 
   const html = highlighter.codeToHtml(code.replace(/\n$/, ""), {
