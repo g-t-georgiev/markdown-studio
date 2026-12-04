@@ -43,6 +43,40 @@ export const SKIPPED_FOLDER = /^(?:\..*|node_modules|__pycache__)$/;
 /** The scan stops here, so a huge folder (a home directory) cannot stall the app. */
 export const MAX_FILES = 5000;
 
+/** A folder entry, as `listFolder` needs it. */
+export interface FolderEntry {
+  name: string;
+  folder: boolean;
+}
+
+/**
+ * Walk a folder breadth-first with `readDir` (entries of a workspace path, "" for the root),
+ * skipping `SKIPPED_FOLDER`s and stopping at `MAX_FILES`. Shared by the hosts.
+ */
+export async function listFolder(
+  readDir: (path: string) => Promise<FolderEntry[]>,
+): Promise<WorkspaceListing> {
+  const files: string[] = [];
+  const folders: string[] = [];
+  const queue = [""];
+  let truncated = false;
+  while (queue.length && !truncated) {
+    const prefix = queue.shift()!;
+    for (const entry of await readDir(prefix)) {
+      const path = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.folder) {
+        if (SKIPPED_FOLDER.test(entry.name)) continue;
+        folders.push(path);
+        queue.push(path);
+      } else if (files.push(path) >= MAX_FILES) {
+        truncated = true;
+        break;
+      }
+    }
+  }
+  return { files: files.sort(comparePaths), folders: folders.sort(comparePaths), truncated };
+}
+
 export class WorkspaceError extends Error {
   readonly code: "not-found" | "exists" | "outside" | "not-empty";
   constructor(code: WorkspaceError["code"], message: string) {

@@ -1,13 +1,12 @@
 import {
   checkedPath,
-  MAX_FILES,
-  SKIPPED_FOLDER,
+  listFolder,
   WorkspaceError,
   type FileStat,
+  type FolderEntry,
   type WorkspaceHost,
   type WorkspaceListing,
 } from "./host.ts";
-import { comparePaths } from "./paths.ts";
 
 /** The parts of the File System Access API that TypeScript's DOM library leaves out. */
 type PermissionMode = { mode: "read" | "readwrite" };
@@ -98,26 +97,21 @@ export class BrowserHost implements WorkspaceHost {
     }
   }
 
-  async list(): Promise<WorkspaceListing> {
-    const files: string[] = [];
-    const folders: string[] = [];
-    const queue: [string, FileSystemDirectoryHandle][] = [["", this.root]];
-    let truncated = false;
-    while (queue.length && !truncated) {
-      const [prefix, dir] = queue.shift()!;
-      for await (const entry of dir.values()) {
-        const path = prefix ? `${prefix}/${entry.name}` : entry.name;
-        if (entry.kind === "directory") {
-          if (SKIPPED_FOLDER.test(entry.name)) continue;
-          folders.push(path);
-          queue.push([path, entry as FileSystemDirectoryHandle]);
-        } else if (files.push(path) >= MAX_FILES) {
-          truncated = true;
-          break;
-        }
+  list(): Promise<WorkspaceListing> {
+    const handles = new Map<string, FileSystemDirectoryHandle>([["", this.root]]);
+    return listFolder(async (path) => {
+      const entries: FolderEntry[] = [];
+      for await (const entry of handles.get(path)!.values()) {
+        const folder = entry.kind === "directory";
+        if (folder)
+          handles.set(
+            path ? `${path}/${entry.name}` : entry.name,
+            entry as FileSystemDirectoryHandle,
+          );
+        entries.push({ name: entry.name, folder });
       }
-    }
-    return { files: files.sort(comparePaths), folders: folders.sort(comparePaths), truncated };
+      return entries;
+    });
   }
 
   async read(path: string): Promise<string> {
