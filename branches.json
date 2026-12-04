@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T14:20:59Z",
+  "generatedAt": "2026-12-04T14:23:23Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "9a20ed99874f64ae0b27706eb8919832421b6ac3",
-      "date": "2026-12-04T16:20:28+02:00",
+      "sha": "8122c2873ff96f97a58fcc6ce6632df55e96fd5a",
+      "date": "2026-12-04T16:23:07+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "docs: plan the tauri desktop shell",
+      "subject": "feat(desktop): scaffold the Tauri shell and its CI builds",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "9a20ed99874f64ae0b27706eb8919832421b6ac3",
-        "run": "47352898079",
-        "builtAt": "2026-12-04T14:20:59Z"
-      }
-    },
-    {
-      "name": "feature/tauri-scaffold",
-      "sha": "73dee0b81cf45ab5b503a1e94d2349a69a1180c4",
-      "date": "2026-12-04T16:06:14+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "docs: add the desktop commit scope",
-      "path": "branch/feature-tauri-scaffold/",
-      "build": {
-        "branch": "feature/tauri-scaffold",
-        "sha": "73dee0b81cf45ab5b503a1e94d2349a69a1180c4",
-        "run": "47350412586",
-        "builtAt": "2026-12-04T14:06:42Z"
+        "sha": "8122c2873ff96f97a58fcc6ce6632df55e96fd5a",
+        "run": "47353372164",
+        "builtAt": "2026-12-04T14:23:23Z"
       }
     },
     {
