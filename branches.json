@@ -1,13 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T08:49:50Z",
+  "generatedAt": "2026-12-04T08:51:19Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "7a8a877e3b3f40c29ded26c3af52da959b548c4f",
-      "date": "2026-12-04T10:49:22+02:00",
+      "sha": "42079be5c38684d343038661193877dfe2f77c9d",
+      "date": "2026-12-04T10:50:58+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "fix(files): reopen unsaved changes linked to their file",
+      "subject": "release: v0.6.1 restore unsaved changes",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -18,16 +18,16 @@
     },
     {
       "name": "main",
-      "sha": "679d4f25fc3ac3bbd2f0ca7c1ad9e5bc574192ef",
-      "date": "2026-12-03T17:19:00+02:00",
+      "sha": "42079be5c38684d343038661193877dfe2f77c9d",
+      "date": "2026-12-04T10:50:58+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: v0.6.0 workspace",
+      "subject": "release: v0.6.1 restore unsaved changes",
       "path": "branch/main/",
       "build": {
         "branch": "main",
-        "sha": "679d4f25fc3ac3bbd2f0ca7c1ad9e5bc574192ef",
-        "run": "47137080803",
-        "builtAt": "2026-12-03T15:19:30Z"
+        "sha": "42079be5c38684d343038661193877dfe2f77c9d",
+        "run": "47301130340",
+        "builtAt": "2026-12-04T08:51:19Z"
       }
     }
   ]
