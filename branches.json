@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T12:04:33Z",
+  "generatedAt": "2026-12-04T12:06:52Z",
   "branches": [
     {
-      "name": "chore/release-0.7.0",
-      "sha": "cad1720c4a8f66ce88dc4f5810f813a6a858b9a1",
-      "date": "2026-12-04T14:04:16+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "chore(release): bump version to 0.7.0",
-      "path": "branch/chore-release-0.7.0/",
-      "build": {
-        "branch": "chore/release-0.7.0",
-        "sha": "cad1720c4a8f66ce88dc4f5810f813a6a858b9a1",
-        "run": "47330847555",
-        "builtAt": "2026-12-04T12:04:33Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "fcdbfc0444c8bbb0b5cbea58ec9626fab0c5ff37",
-      "date": "2026-12-04T14:02:59+02:00",
+      "sha": "0515cceabb6ecc8a244b88d2bf8a79909ae2119c",
+      "date": "2026-12-04T14:06:34+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(vscode): offer new releases from a built-in update check",
+      "subject": "chore(release): bump version to 0.7.0",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "fcdbfc0444c8bbb0b5cbea58ec9626fab0c5ff37",
-        "run": "47330647200",
-        "builtAt": "2026-12-04T12:03:16Z"
+        "sha": "0515cceabb6ecc8a244b88d2bf8a79909ae2119c",
+        "run": "47331203237",
+        "builtAt": "2026-12-04T12:06:52Z"
       }
     },
     {
