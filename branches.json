@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T11:59:32Z",
+  "generatedAt": "2026-12-04T12:01:22Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "adefcae9e1c35b32f221cf0caa572407895e5b01",
-      "date": "2026-12-04T13:59:00+02:00",
+      "sha": "9d0d72990fe1fcaa15cdc8d031bd47a2a342f7ea",
+      "date": "2026-12-04T14:01:04+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(vscode): report problems and follow VS Code's settings and theme",
+      "subject": "feat(vscode): export, copy and print from Markdown Studio",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "adefcae9e1c35b32f221cf0caa572407895e5b01",
-        "run": "47330034584",
-        "builtAt": "2026-12-04T11:59:21Z"
-      }
-    },
-    {
-      "name": "feature/vscode-export",
-      "sha": "19422a98f167d7f062b2267d89ffd1b6b8de5e61",
-      "date": "2026-12-04T12:05:30+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(vscode): export, copy and print from Markdown Studio",
-      "path": "branch/feature-vscode-export/",
-      "build": {
-        "branch": "feature/vscode-export",
-        "sha": "19422a98f167d7f062b2267d89ffd1b6b8de5e61",
-        "run": "47312632631",
-        "builtAt": "2026-12-04T10:05:58Z"
+        "sha": "9d0d72990fe1fcaa15cdc8d031bd47a2a342f7ea",
+        "run": "47330357635",
+        "builtAt": "2026-12-04T12:01:22Z"
       }
     },
     {
