@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T15:20:59Z",
+  "generatedAt": "2026-12-04T15:30:09Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "9c7c06e0856a931f8110a1613979f0f9b810dea5",
-      "date": "2026-12-04T17:16:43+02:00",
+      "sha": "273a59e4922f21adb022a0e327645c4bb3b2687b",
+      "date": "2026-12-04T17:29:53+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "Merge pull request #52 from g-t-georgiev/feature/tauri-files",
+      "subject": "feat(desktop): print, copy as html and open links through the system",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
         "sha": "9c7c06e0856a931f8110a1613979f0f9b810dea5",
         "run": "47363050392",
         "builtAt": "2026-12-04T15:17:02Z"
-      }
-    },
-    {
-      "name": "feature/tauri-export",
-      "sha": "f869c5143d58ffc26150a4d7c099e892f41410d4",
-      "date": "2026-12-04T17:20:40+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(desktop): print, copy as html and open links through the system",
-      "path": "branch/feature-tauri-export/",
-      "build": {
-        "branch": "feature/tauri-export",
-        "sha": "f869c5143d58ffc26150a4d7c099e892f41410d4",
-        "run": "47363784432",
-        "builtAt": "2026-12-04T15:20:59Z"
       }
     },
     {
