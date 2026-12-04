@@ -1,13 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T12:34:57Z",
+  "generatedAt": "2026-12-04T12:36:04Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "76fc46155196de26dc9c5ae5d2150580808ba2ac",
-      "date": "2026-12-04T14:34:31+02:00",
+      "sha": "b2c98a593e39dde46621fc28b0b87ee26244cf91",
+      "date": "2026-12-04T14:35:47+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore(release): bump version to 0.7.1",
+      "subject": "release: v0.7.1 leaner build and Node 24 actions",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -18,16 +18,16 @@
     },
     {
       "name": "main",
-      "sha": "e0222b6f02f2ad28f88be394540328fb43932daa",
-      "date": "2026-12-04T14:10:53+02:00",
+      "sha": "b2c98a593e39dde46621fc28b0b87ee26244cf91",
+      "date": "2026-12-04T14:35:47+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: v0.7.0 VS Code extension",
+      "subject": "release: v0.7.1 leaner build and Node 24 actions",
       "path": "branch/main/",
       "build": {
         "branch": "main",
-        "sha": "e0222b6f02f2ad28f88be394540328fb43932daa",
-        "run": "47331861109",
-        "builtAt": "2026-12-04T12:11:10Z"
+        "sha": "b2c98a593e39dde46621fc28b0b87ee26244cf91",
+        "run": "47335716567",
+        "builtAt": "2026-12-04T12:36:04Z"
       }
     }
   ]
