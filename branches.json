@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T09:29:24Z",
+  "generatedAt": "2026-12-04T09:30:20Z",
   "branches": [
     {
       "name": "dev",
@@ -14,20 +14,6 @@
         "sha": "ed87464683c3b9418461dfe952aca443be166c96",
         "run": "47306948444",
         "builtAt": "2026-12-04T09:29:23Z"
-      }
-    },
-    {
-      "name": "feature/vscode-platform",
-      "sha": "57569daee024f8e78b6ee8af8e50f75dc85ce0e8",
-      "date": "2026-12-04T11:20:42+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(vscode): run the full app in the VS Code webview",
-      "path": "branch/feature-vscode-platform/",
-      "build": {
-        "branch": "feature/vscode-platform",
-        "sha": "57569daee024f8e78b6ee8af8e50f75dc85ce0e8",
-        "run": "47305651084",
-        "builtAt": "2026-12-04T09:21:02Z"
       }
     },
     {
