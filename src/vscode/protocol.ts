@@ -18,6 +18,8 @@ export interface Settings {
   problems: boolean;
 }
 
+export type ExportCommand = "exportHtml" | "copyHtml" | "print";
+
 /** A file operation on the workspace folder (see `WorkspaceHost`); paths are workspace paths. */
 export type FsRequest =
   | { op: "list" }
@@ -58,6 +60,8 @@ export type ToWebview =
   | { type: "fs"; id: number; ok: true; value: unknown }
   | { type: "fs"; id: number; ok: false; code?: FsErrorCode; message: string }
   | ({ type: "settings" } & Settings)
+  /** A command from VS Code's command palette or editor title menu. */
+  | { type: "command"; command: ExportCommand }
   /** Files in the folder changed on disk. */
   | { type: "files-changed" }
   /** Show a heading (by id or text) or a line: the document was opened from a link. */
@@ -74,6 +78,11 @@ export type ToExtension =
   | { type: "fs"; id: number; request: FsRequest }
   /** The document's problems, found in its text at `version`. */
   | { type: "problems"; version: number; problems: Problem[] }
+  /**
+   * An export of the preview: `save` asks where to save it, `print` opens it in the browser
+   * (a webview cannot print), `copy` puts the HTML source on the clipboard.
+   */
+  | { type: "export"; action: "save" | "print" | "copy"; name: string; html: string }
   /** Targets changed in the compatibility panel: store them in the settings. */
   | { type: "targets"; targets: PlatformId[] }
   /** Open a file of the folder in VS Code; for Markdown, at a heading or line (from 1). */

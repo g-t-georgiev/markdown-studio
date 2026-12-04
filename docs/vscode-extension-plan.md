@@ -116,6 +116,13 @@ Done in step 5:
 - Export HTML and Copy as HTML reuse `src/export/` and save through VS Code's save dialog.
 - Webviews cannot print. **Print or save as PDF** exports the page to a temporary file and opens it in the default browser, ready for Ctrl+P.
 
+Done in step 6:
+
+- Commands **Export HTML…**, **Copy as HTML** and **Print or Save as PDF…** (Command Palette and the editor title's "…" menu, only for a Markdown Studio tab). The extension sends `command` to the panel last focused.
+- The webview builds the page with `src/export/` as in the browser (in VS Code's light or dark theme; printing is always light) and sends `export` back. **Save** uses VS Code's save dialog, next to the document by default, then offers to open it in the browser.
+- **Print** writes the page to the extension's global storage (`print/<name>.html`) with a script that opens the print dialog once it loads, and opens it in the default browser, where "Save as PDF" is a print destination.
+- **Copy** writes rich HTML to the clipboard from the webview when allowed. Otherwise VS Code's clipboard gets the HTML source, since it only holds text.
+
 ## Testing
 
 - Unit tests for the pure parts: the message protocol, the version checks, the release version script, diagnostics mapping.

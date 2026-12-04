@@ -38,7 +38,7 @@ import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import { slugify } from "./preview/remarkInline.ts";
 import { inVsCode, vscode } from "./platform.ts";
 import welcome from "./sample.md?raw";
-import type { Settings, ToWebview } from "./vscode/protocol.ts";
+import type { ExportCommand, Settings, ToWebview } from "./vscode/protocol.ts";
 import { VsCodeHost } from "./vscode/host.ts";
 import { compatProblems, linkProblems, type Problem } from "./vscode/problems.ts";
 import { followVsCodeTheme } from "./theme.ts";
@@ -1858,6 +1858,32 @@ function restorePosition(line: number): void {
   );
 }
 
+/**
+ * Export in VS Code: the page is built here, VS Code saves it (its save dialog), prints it
+ * (through the browser) or copies it.
+ */
+async function exportForVsCode(command: ExportCommand): Promise<void> {
+  if (!vscode) return;
+  const name = `${stem(current.name)}.html`;
+  if (command === "copyHtml") {
+    try {
+      await commands.copyHtml(); // rich HTML, if the webview may write the clipboard
+    } catch {
+      const copy = await staticCopy(await settledPreview());
+      const html = `<article class="markdown-body">${copy.innerHTML}</article>`;
+      vscode.postMessage({ type: "export", action: "copy", name, html });
+    }
+    return;
+  }
+  const print = command === "print";
+  const html = await exportHtml(
+    await settledPreview(),
+    documentTitle(),
+    print ? "light" : undefined,
+  );
+  vscode.postMessage({ type: "export", action: print ? "print" : "save", name, html });
+}
+
 let settingsApplied = false;
 /** VS Code's settings: on start and whenever they change. */
 function applySettings(settings: Settings): void {
@@ -1942,6 +1968,9 @@ if (vscode) {
         break;
       case "settings":
         applySettings(message);
+        break;
+      case "command":
+        void exportForVsCode(message.command).catch(reportError);
         break;
       case "reject":
         sync?.reject(message.id, view.state.doc.toString());
