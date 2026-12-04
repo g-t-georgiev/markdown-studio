@@ -1,27 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T13:26:57Z",
+  "generatedAt": "2026-12-04T13:29:56Z",
   "branches": [
     {
-      "name": "chore/vscode-host-tests",
-      "sha": "cca5571569622f4d64abf03b6534e35ecd088c78",
-      "date": "2026-12-04T15:26:39+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "test(vscode): host tests and a real-input smoke test in vs code",
-      "path": "branch/chore-vscode-host-tests/",
-      "build": {
-        "branch": "chore/vscode-host-tests",
-        "sha": "cca5571569622f4d64abf03b6534e35ecd088c78",
-        "run": "47343827738",
-        "builtAt": "2026-12-04T13:26:57Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "9988cf0015b317bfcb3d4dc61c290821d5f8b10e",
-      "date": "2026-12-04T15:17:01+02:00",
+      "sha": "a0ff74d2dd33a58055a4a98fea4a069933a346f2",
+      "date": "2026-12-04T15:29:43+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "Merge pull request #40 from g-t-georgiev/fix/pages-deploy",
+      "subject": "test(vscode): host tests and a real-input smoke test in VS Code",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
