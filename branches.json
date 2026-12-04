@@ -1,19 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T09:21:03Z",
+  "generatedAt": "2026-12-04T09:29:24Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "b1c59398f94ea510ef89f608c7cabd48f4b5a6af",
-      "date": "2026-12-04T11:13:09+02:00",
+      "sha": "ed87464683c3b9418461dfe952aca443be166c96",
+      "date": "2026-12-04T11:29:09+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(vscode): package Markdown Studio as a VS Code extension",
+      "subject": "feat(vscode): run the full app in the VS Code webview",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "b1c59398f94ea510ef89f608c7cabd48f4b5a6af",
-        "run": "47304473765",
-        "builtAt": "2026-12-04T09:13:25Z"
+        "sha": "ed87464683c3b9418461dfe952aca443be166c96",
+        "run": "47306948444",
+        "builtAt": "2026-12-04T09:29:23Z"
       }
     },
     {
