@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T15:30:23Z",
+  "generatedAt": "2026-12-04T15:31:58Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "273a59e4922f21adb022a0e327645c4bb3b2687b",
         "run": "47365472540",
         "builtAt": "2026-12-04T15:30:22Z"
+      }
+    },
+    {
+      "name": "feature/tauri-updates",
+      "sha": "caf9ec720a36b42a0fbae0be8d6572cf5487f803",
+      "date": "2026-12-04T17:31:38+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "docs(desktop): design the update step and the first personal-pc session",
+      "path": "branch/feature-tauri-updates/",
+      "build": {
+        "branch": "feature/tauri-updates",
+        "sha": "caf9ec720a36b42a0fbae0be8d6572cf5487f803",
+        "run": "47365806739",
+        "builtAt": "2026-12-04T15:31:58Z"
       }
     },
     {
