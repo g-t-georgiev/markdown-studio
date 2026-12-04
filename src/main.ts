@@ -658,12 +658,7 @@ side.restore("outline");
 app.toggleAttribute("data-side", side.isOpen);
 
 /** Headings and links of every note in the folder (link checks, completion, backlinks). */
-const index = new WorkspaceIndex(
-  workspace,
-  inVsCode
-    ? workerIndexer(() => import("./vscode/worker.ts").then((m) => new m.default()))
-    : workerIndexer(),
-);
+const index = new WorkspaceIndex(workspace, workerIndexer());
 // Other files changed: their headings may fix (or break) this document's links.
 index.subscribe(() => {
   if (latest) scheduleAnalysis(latest, latestSource);
