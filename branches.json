@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T12:08:33Z",
+  "generatedAt": "2026-12-04T12:08:52Z",
   "branches": [
     {
       "name": "chore/release-0.7.0",
@@ -42,6 +42,20 @@
         "sha": "42079be5c38684d343038661193877dfe2f77c9d",
         "run": "47301130340",
         "builtAt": "2026-12-04T08:51:19Z"
+      }
+    },
+    {
+      "name": "revert-35-chore/release-0.7.0",
+      "sha": "184973c547cdb799e8744d2ad9aec2b4c1c94a9b",
+      "date": "2026-12-04T14:08:33+02:00",
+      "author": "Georgi Toni Georgiev",
+      "subject": "Revert \"chore(release): bump version to 0.7.0\"",
+      "path": "branch/revert-35-chore-release-0.7.0/",
+      "build": {
+        "branch": "revert-35-chore/release-0.7.0",
+        "sha": "184973c547cdb799e8744d2ad9aec2b4c1c94a9b",
+        "run": "47331500307",
+        "builtAt": "2026-12-04T12:08:52Z"
       }
     }
   ]
