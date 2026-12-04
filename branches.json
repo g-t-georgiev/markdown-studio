@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T12:23:30Z",
+  "generatedAt": "2026-12-04T12:30:32Z",
   "branches": [
     {
       "name": "chore/lean-shiki-ci-actions",
@@ -14,20 +14,6 @@
         "sha": "9a8988b823fe3623cc32cf5a4e22d939b11d9867",
         "run": "47333765900",
         "builtAt": "2026-12-04T12:23:30Z"
-      }
-    },
-    {
-      "name": "chore/release-0.7.0",
-      "sha": "cad1720c4a8f66ce88dc4f5810f813a6a858b9a1",
-      "date": "2026-12-04T14:04:16+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "chore(release): bump version to 0.7.0",
-      "path": "branch/chore-release-0.7.0/",
-      "build": {
-        "branch": "chore/release-0.7.0",
-        "sha": "cad1720c4a8f66ce88dc4f5810f813a6a858b9a1",
-        "run": "47331463145",
-        "builtAt": "2026-12-04T12:08:32Z"
       }
     },
     {
