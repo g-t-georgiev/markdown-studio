@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T12:08:52Z",
+  "generatedAt": "2026-12-04T12:11:10Z",
   "branches": [
     {
       "name": "chore/release-0.7.0",
@@ -18,10 +18,10 @@
     },
     {
       "name": "dev",
-      "sha": "0515cceabb6ecc8a244b88d2bf8a79909ae2119c",
-      "date": "2026-12-04T14:06:34+02:00",
+      "sha": "e0222b6f02f2ad28f88be394540328fb43932daa",
+      "date": "2026-12-04T14:10:53+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore(release): bump version to 0.7.0",
+      "subject": "release: v0.7.0 VS Code extension",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -32,16 +32,16 @@
     },
     {
       "name": "main",
-      "sha": "42079be5c38684d343038661193877dfe2f77c9d",
-      "date": "2026-12-04T10:50:58+02:00",
+      "sha": "e0222b6f02f2ad28f88be394540328fb43932daa",
+      "date": "2026-12-04T14:10:53+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: v0.6.1 restore unsaved changes",
+      "subject": "release: v0.7.0 VS Code extension",
       "path": "branch/main/",
       "build": {
         "branch": "main",
-        "sha": "42079be5c38684d343038661193877dfe2f77c9d",
-        "run": "47301130340",
-        "builtAt": "2026-12-04T08:51:19Z"
+        "sha": "e0222b6f02f2ad28f88be394540328fb43932daa",
+        "run": "47331861109",
+        "builtAt": "2026-12-04T12:11:10Z"
       }
     },
     {
