@@ -56,6 +56,11 @@ export class DocumentSync {
     this.send({ ...change, id: this.inflightId, version: this.version });
   }
 
+  /** VS Code's version of the document if `text` is exactly what VS Code has, else null. */
+  versionOf(text: string): number | null {
+    return this.inflight === null && text === this.confirmed ? this.version : null;
+  }
+
   /** Start again from VS Code's text, dropping local edits (VS Code refused one). */
   reset(text: string, version: number): void {
     this.confirmed = text;

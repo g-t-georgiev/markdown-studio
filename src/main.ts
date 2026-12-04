@@ -38,8 +38,10 @@ import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import { slugify } from "./preview/remarkInline.ts";
 import { inVsCode, vscode } from "./platform.ts";
 import welcome from "./sample.md?raw";
-import type { ToWebview } from "./vscode/protocol.ts";
+import type { Settings, ToWebview } from "./vscode/protocol.ts";
 import { VsCodeHost } from "./vscode/host.ts";
+import { compatProblems, linkProblems, type Problem } from "./vscode/problems.ts";
+import { followVsCodeTheme } from "./theme.ts";
 import { DocumentSync, type TextEdit } from "./vscode/sync.ts";
 import {
   editorTopLine,
@@ -470,6 +472,7 @@ const compat = new CompatPanel({
   onShow: showIssue,
   onFix: fixIssues,
   canFix: (issue) => canFix(issue.feature),
+  onTargets: (targets) => vscode?.postMessage({ type: "targets", targets }),
 });
 
 // Safari has no requestIdleCallback.
@@ -485,7 +488,8 @@ function scheduleAnalysis(doc: RenderedMarkdown, source: string): void {
   cancelIdle(analysisHandle);
   analysisHandle = whenIdle(() => {
     analyzed = { source, hits: detectFeatures(source, doc) };
-    compat.update(evaluate(analyzed.hits));
+    const reports = evaluate(analyzed.hits);
+    compat.update(reports);
     const issues = validateLinks(source, doc, doc.headings);
     if (workspace.host) {
       const outLinks = linksOf(source, doc);
@@ -503,7 +507,29 @@ function scheduleAnalysis(doc: RenderedMarkdown, source: string): void {
       issues.sort((a, b) => a.from - b.from || a.to - b.to);
     }
     showLinkIssues(view, issues, source);
+    if (vscode && problemsOn) {
+      latestProblems = {
+        source,
+        problems: [
+          ...compatProblems(reports, compat.currentTargets, source),
+          ...linkProblems(issues),
+        ].sort((a, b) => a.from - b.from),
+      };
+      sendProblems();
+    }
   });
+}
+
+/** In VS Code: report problems in the Problems panel (setting `markdownStudio.problems`). */
+let problemsOn = true;
+let latestProblems: { source: string; problems: Problem[] } | null = null;
+/** Send the latest problems once VS Code has the text they were found in. */
+function sendProblems(): void {
+  if (!latestProblems || !sync || !vscode) return;
+  const version = sync.versionOf(latestProblems.source);
+  if (version === null) return; // after the next ack or document
+  vscode.postMessage({ type: "problems", version, problems: latestProblems.problems });
+  latestProblems = null;
 }
 
 let analyzed: { source: string; hits: FeatureHit[] } | null = null;
@@ -1832,6 +1858,19 @@ function restorePosition(line: number): void {
   );
 }
 
+let settingsApplied = false;
+/** VS Code's settings: on start and whenever they change. */
+function applySettings(settings: Settings): void {
+  compat.setTargets(settings.targets);
+  const wasOn = problemsOn;
+  problemsOn = settings.problems;
+  // A new tab (nothing remembered) opens in the default mode.
+  if (!settingsApplied && !tabState.mode) setMode(settings.defaultMode);
+  settingsApplied = true;
+  // Targets or reporting changed: analyse again (the extension cleared what it had).
+  if (latest && (problemsOn || wasOn)) scheduleAnalysis(latest, latestSource);
+}
+
 /** The folder, reached through the extension; null for an untitled document. */
 let vsHost: VsCodeHost | null = null;
 
@@ -1889,14 +1928,20 @@ function receiveDocument(message: Extract<ToWebview, { type: "document" }>): voi
 }
 
 if (vscode) {
+  followVsCodeTheme();
   window.addEventListener("message", (event: MessageEvent<ToWebview>) => {
     const message = event.data;
     switch (message?.type) {
       case "document":
         receiveDocument(message);
+        sendProblems();
         break;
       case "ack":
         sync?.ack(message.id, message.version, view.state.doc.toString());
+        sendProblems();
+        break;
+      case "settings":
+        applySettings(message);
         break;
       case "reject":
         sync?.reject(message.id, view.state.doc.toString());

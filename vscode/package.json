@@ -36,6 +36,57 @@
         "priority": "option"
       }
     ],
+    "configuration": {
+      "title": "Markdown Studio",
+      "properties": {
+        "markdownStudio.compatibility.targets": {
+          "type": "array",
+          "default": [
+            "github"
+          ],
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "commonmark",
+              "gfm",
+              "github",
+              "gitlab",
+              "vscode",
+              "obsidian",
+              "pandoc",
+              "vitepress"
+            ],
+            "enumDescriptions": [
+              "CommonMark",
+              "GFM spec",
+              "GitHub.com",
+              "GitLab",
+              "VS Code preview",
+              "Obsidian",
+              "Pandoc",
+              "VitePress"
+            ]
+          },
+          "markdownDescription": "Platforms the document must render on. Places that do not render fully there are reported in the Problems panel. Also set from the compatibility badge."
+        },
+        "markdownStudio.defaultMode": {
+          "type": "string",
+          "default": "preview",
+          "enum": [
+            "preview",
+            "edit",
+            "split"
+          ],
+          "markdownDescription": "The mode a file opens in. A tab you have used keeps its own mode."
+        },
+        "markdownStudio.problems": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Report compatibility and link problems of files open in Markdown Studio in the Problems panel."
+        }
+      }
+    },
     "commands": [
       {
         "command": "markdownStudio.open",

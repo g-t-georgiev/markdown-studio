@@ -19,6 +19,8 @@ export interface CompatPanelOptions {
   onFix: (issues: Issue[]) => void;
   /** Whether a quick fix exists for an issue. */
   canFix: (issue: Issue) => boolean;
+  /** The user changed the targets. */
+  onTargets?: (targets: PlatformId[]) => void;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -56,6 +58,17 @@ export class CompatPanel {
   private reports: PlatformReport[] = [];
   private targets: PlatformId[] = loadTargets();
   private readonly expanded = new Set<PlatformId>();
+
+  get currentTargets(): PlatformId[] {
+    return this.targets;
+  }
+
+  /** Targets set elsewhere (VS Code's settings). */
+  setTargets(targets: PlatformId[]): void {
+    this.targets = targets.filter((t) => PLATFORM_IDS.includes(t));
+    this.renderBadge();
+    if (!this.popover.hidden) this.renderList();
+  }
 
   constructor(opts: CompatPanelOptions) {
     this.opts = opts;
@@ -180,6 +193,7 @@ export class CompatPanel {
         /* ignore */
       }
       this.renderBadge();
+      this.opts.onTargets?.(this.targets);
     });
     line.append(expand, target);
     row.append(line);
