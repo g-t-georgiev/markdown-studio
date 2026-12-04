@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T09:30:20Z",
+  "generatedAt": "2026-12-04T09:42:14Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "ed87464683c3b9418461dfe952aca443be166c96",
         "run": "47306948444",
         "builtAt": "2026-12-04T09:29:23Z"
+      }
+    },
+    {
+      "name": "feature/vscode-editing",
+      "sha": "6d3f6d2b66bd66629454fcd493ddddd0b09098ea",
+      "date": "2026-12-04T11:41:57+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(vscode): edit the document from Markdown Studio",
+      "path": "branch/feature-vscode-editing/",
+      "build": {
+        "branch": "feature/vscode-editing",
+        "sha": "6d3f6d2b66bd66629454fcd493ddddd0b09098ea",
+        "run": "47308955371",
+        "builtAt": "2026-12-04T09:42:14Z"
       }
     },
     {
