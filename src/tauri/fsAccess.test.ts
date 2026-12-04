@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   baseName,
   filtersOf,
+  handleAt,
   installFileSystemAccess,
+  isImageName,
   joinPath,
   parentPath,
   relativeParts,
@@ -235,5 +237,19 @@ describe("a folder in the desktop app", () => {
     await host.remove("new");
     expect(await host.stat("new/b.md")).toBeNull();
     vi.unstubAllGlobals();
+  });
+});
+
+describe("paths given to the desktop app", () => {
+  it("become file or folder handles, or null when nothing is there", async () => {
+    const mem = memoryFs();
+    installFileSystemAccess(mem.fs, dialogs({}).d, {});
+    await mem.fs.mkdir("C:\\notes");
+    await mem.fs.writeFile("C:\\notes\\a.md", new TextEncoder().encode("# A"));
+    expect(await handleAt("C:\\notes")).toBeInstanceOf(TauriDirectoryHandle);
+    expect(await handleAt("C:\\notes\\a.md")).toBeInstanceOf(TauriFileHandle);
+    expect(await handleAt("C:\\notes\\gone.md")).toBeNull();
+    expect(isImageName("x.JPG")).toBe(true);
+    expect(isImageName("x.md")).toBe(false);
   });
 });

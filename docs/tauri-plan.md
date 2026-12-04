@@ -6,12 +6,12 @@ Roadmap item 8 in `CLAUDE.md`: Markdown Studio as a desktop app for Windows, mac
 
 The work PC cannot install Rust or the C++ build tools; the personal PC can. The split:
 
-| Part                                                                            | Needs                                                     | Where                                                  |
-| :------------------------------------------------------------------------------ | :-------------------------------------------------------- | :----------------------------------------------------- |
-| The app side: `TauriHost`, the platform seam, dialogs, file opening, updater UI | TypeScript and the `@tauri-apps/*` packages (Bun)         | Anywhere. Unit tests fake the native side (`mockIPC`). |
-| The Tauri CLI (`tauri icon`, `tauri signer generate`, config checks)            | `@tauri-apps/cli`, an npm package with a prebuilt binary  | Anywhere                                               |
-| The Rust shell (`src-tauri/`): written anywhere, compiled by `cargo`            | Rust (rustup), and on Windows the Visual Studio C++ tools | CI on every push (Windows, macOS, Linux runners)       |
-| Running it (`bun run tauri dev`) and the checklist below                        | All of the above, or an installer built by CI             | The personal PC                                        |
+| Part                                                                      | Needs                                                     | Where                                              |
+| :------------------------------------------------------------------------ | :-------------------------------------------------------- | :------------------------------------------------- |
+| The app side: the desktop file handles, dialogs, file opening, updater UI | TypeScript and the `@tauri-apps/*` packages (Bun)         | Anywhere. Unit tests use an in-memory file system. |
+| The Tauri CLI (`tauri icon`, `tauri signer generate`, config checks)      | `@tauri-apps/cli`, an npm package with a prebuilt binary  | Anywhere                                           |
+| The Rust shell (`src-tauri/`): written anywhere, compiled by `cargo`      | Rust (rustup), and on Windows the Visual Studio C++ tools | CI on every push (Windows, macOS, Linux runners)   |
+| Running it (`bun run tauri dev`) and the checklist below                  | All of the above, or an installer built by CI             | The personal PC                                    |
 
 CI is the compiler for the work PC: the desktop workflow builds the installers on each push that touches the app or `src-tauri/` and uploads them as artifacts. The Windows NSIS installer installs per user (no admin rights); whether the work PC's policy runs an unsigned installer is checked once in step 1.
 
@@ -56,7 +56,7 @@ Done in step 2 (a change of approach from the plan above):
 - The window title follows the document (`setTitle`), and closing the window with unsaved changes asks Save / Don't Save / Cancel with the app's own dialog (`onCloseRequested`).
 - As in the browser, unsaved text comes back after a restart, linked to its file; a saved file does not reopen by itself.
 - Tests: `fsAccess.test.ts` runs the handles against an in-memory file system, including the real `BrowserHost` over them.
-- Not yet: a Content Security Policy (`csp: null`) waits for the first run, where its needs can be checked; a file dropped on the window opens without its file on macOS and Linux (Save asks where), until step 4 uses Tauri's drop events.
+- Not yet: a Content Security Policy (`csp: null`) waits for the first run, where its needs can be checked; a file dropped on the window opens without its file on macOS and Linux (Save asks where), until step 4 uses Tauri's drop events (done there).
 
 ### 3. Workspace
 
@@ -76,6 +76,14 @@ Done in step 3:
 - File associations for `.md` and `.markdown` (`bundle.fileAssociations`): double-clicking opens Markdown Studio.
 - A file passed on the command line or opened from the system (`RunEvent::Opened` on macOS) opens in the running window: `plugin-single-instance` hands a second launch's file to the first.
 - Recent files and folders in the file menu.
+
+Done in step 4:
+
+- `bundle.fileAssociations` registers `.md` and `.markdown` (role Editor) with the installers.
+- `src-tauri/src/lib.rs` collects the files the system asks to open: the launch arguments, a second launch's arguments (`plugin-single-instance`, registered first; the running window comes to the front and the second process exits) and macOS's `RunEvent::Opened`. Each joins the file system scope, then waits in a queue; the page drains it (`take_opened_files`) at start-up and on each `files-opened` event, so a file is never lost before the page listens. `src/tauri/open.ts` turns the paths into handles: a folder opens as the workspace, a document opens after the folder is restored (so a file inside it opens as part of it).
+- Drops: Tauri's drop handler turns off HTML5 drag and drop on Windows, which the file tree's moves use. So the window is built in `lib.rs` instead of `tauri.conf.json`, with the handler off on Windows only. On Windows a dropped file is an HTML5 drop, read through WebView2's own `getAsFileSystemHandle`; on macOS and Linux the shell's drop events bring paths (the fs plugin adds dropped paths to the scope): Markdown files and folders open, images go into the document at the drop point.
+- Recent files and folders were already in the file menu (step 2's handles).
+- `plugin-single-instance` needs Rust 1.94 (`rust-version` in `Cargo.toml`).
 
 ### 5. Export
 
@@ -106,7 +114,7 @@ Done in step 3:
 - [ ] **Scaffold (step 1):** the app starts on Windows (and macOS or Linux if at hand); the CI installer installs per user and starts; on the work PC, whether the unsigned installer runs at all.
 - [ ] **Platform (step 2):** Open, Save, Save As (the native dialogs); the window title and unsaved marker; closing with unsaved changes (Save / Don't Save / Cancel); unsaved text comes back after a restart, linked to its file; Open Folder, the tree, saving in the folder; the recent list after a restart.
 - [ ] **Workspace (step 3):** open a folder; tree, links, images, backlinks, renames; files changed outside the app; the folder reopens after a restart without asking.
-- [ ] **Files (step 4):** double-click a `.md` file with the app closed and with it open; a second file opens in the same window; recent files.
+- [ ] **Files (step 4):** double-click a `.md` file with the app closed and with it open; a second file opens in the same window; recent files; dropping a Markdown file, a folder and an image (on Windows: whether saving a dropped file writes to it or WebView2 asks for permission).
 - [ ] **Export (step 5):** Export HTML, Copy as HTML, Print or Save as PDF.
 - [ ] **Updates (step 6):** install an older build, then check that Update installs the release and restarts.
 

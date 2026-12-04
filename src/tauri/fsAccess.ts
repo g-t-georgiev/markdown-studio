@@ -326,6 +326,24 @@ async function showDirectoryPicker(options: PickerOptions = {}): Promise<TauriDi
 }
 
 /**
+ * A handle for the file or folder at `path` (opened from the system, dropped), or null. Typed
+ * as the browser's handles, which the rest of the app takes.
+ */
+export async function handleAt(
+  path: string,
+): Promise<FileSystemFileHandle | FileSystemDirectoryHandle | null> {
+  const info = await nativeFs().stat(path);
+  if (!info) return null;
+  const handle = info.isDirectory ? new TauriDirectoryHandle(path) : new TauriFileHandle(path);
+  return handle as unknown as FileSystemFileHandle | FileSystemDirectoryHandle;
+}
+
+/** Whether the file named `name` is an image, by its extension. */
+export function isImageName(name: string): boolean {
+  return mimeOf(name).startsWith("image/");
+}
+
+/**
  * Give `target` (the window) the pickers, backed by `fs` and `dialogs`. Must run before the
  * modules that check for the API (`fileService.ts`, `browserHost.ts`) are evaluated.
  */

@@ -39,6 +39,8 @@ import type { Heading } from "./preview/rehypeHeadings.ts";
 import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import { slugify } from "./preview/remarkInline.ts";
 import { inTauri, inVsCode, vscode } from "./platform.ts";
+import { handleAt } from "./tauri/fsAccess.ts";
+import { onDesktopDrop, onOpenedPaths, sortOpened } from "./tauri/open.ts";
 import { watchFolder } from "./tauri/watch.ts";
 import { guardWindowClose, setWindowTitle } from "./tauri/window.ts";
 import welcome from "./sample.md?raw";
@@ -1801,6 +1803,36 @@ window.addEventListener("drop", (e) => {
   })().catch(reportError);
 });
 
+/**
+ * Open what the desktop app was given by path: a folder as the workspace, then a document.
+ * Images are inserted into the document, only when dropped (`at`, in CSS pixels): at the drop
+ * point over the editor, else at the cursor.
+ */
+async function openDesktopPaths(paths: string[], at?: { x: number; y: number }): Promise<void> {
+  const { folder, file, images } = sortOpened(await Promise.all(paths.map(handleAt)));
+  if (at && images.length && !folder && !file) {
+    if (mode === "preview") setMode("edit");
+    const over = document.elementFromPoint(at.x, at.y);
+    const pos = over && view.dom.contains(over) ? (view.posAtCoords(at) ?? undefined) : undefined;
+    const files = await Promise.all(images.map((image) => image.getFile()));
+    await insertImages(view, files, imageHost, pos);
+    return;
+  }
+  if (folder) await openWorkspace(new BrowserHost(folder), folder);
+  if (file) await openFileHandle(file);
+}
+
+// On macOS and Linux, files dragged from outside come as the shell's drop events, with paths.
+if (inTauri)
+  void onDesktopDrop({
+    enter: () => (dropOverlay.hidden = false),
+    leave: () => (dropOverlay.hidden = true),
+    drop: (paths, x, y) => {
+      dropOverlay.hidden = true;
+      void openDesktopPaths(paths, { x, y }).catch(reportError);
+    },
+  }).catch(reportError);
+
 // ── Boot ─────────────────────────────────────────────────────
 
 const tabState = inVsCode ? readTabState() : {};
@@ -2033,6 +2065,12 @@ if (!inVsCode)
     // After the folder is back, so a file inside it opens as part of the folder.
     void restoring.then(() => openFileHandle(handle)).catch(reportError);
   });
+
+/** Files the system asks the desktop app to open: at start-up, or from a later launch. */
+if (inTauri)
+  void onOpenedPaths((paths) => {
+    void restoring.then(() => openDesktopPaths(paths)).catch(reportError);
+  }).catch(reportError);
 
 if (import.meta.env.PROD && !inVsCode && !inTauri && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
