@@ -1,7 +1,21 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T13:17:22Z",
+  "generatedAt": "2026-12-04T13:26:57Z",
   "branches": [
+    {
+      "name": "chore/vscode-host-tests",
+      "sha": "cca5571569622f4d64abf03b6534e35ecd088c78",
+      "date": "2026-12-04T15:26:39+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "test(vscode): host tests and a real-input smoke test in vs code",
+      "path": "branch/chore-vscode-host-tests/",
+      "build": {
+        "branch": "chore/vscode-host-tests",
+        "sha": "cca5571569622f4d64abf03b6534e35ecd088c78",
+        "run": "47343827738",
+        "builtAt": "2026-12-04T13:26:57Z"
+      }
+    },
     {
       "name": "dev",
       "sha": "9988cf0015b317bfcb3d4dc61c290821d5f8b10e",
