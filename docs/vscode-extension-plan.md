@@ -6,15 +6,15 @@ Roadmap item 7 in `CLAUDE.md`: Markdown Studio as an editor for `.md` files insi
 
 One feature per branch and pull request, each branched from the previous one:
 
-| #   | Branch                       | Depends on                         |
-| :-- | :--------------------------- | :--------------------------------- |
-| 1   | `feature/vscode-scaffold`    | (this plan)                        |
-| 2   | `feature/vscode-platform`    | the extension package from 1       |
-| 3   | `feature/vscode-editing`     | the app in the webview from 2      |
-| 4   | `feature/vscode-workspace`   | document sync from 3               |
-| 5   | `feature/vscode-problems`    | the workspace host from 4          |
-| 6   | `feature/vscode-export`      | the app in the webview from 2      |
-| 7   | `feature/vscode-updates`     | the release pipeline from 1        |
+| #   | Branch                     | Depends on                    |
+| :-- | :------------------------- | :---------------------------- |
+| 1   | `feature/vscode-scaffold`  | (this plan)                   |
+| 2   | `feature/vscode-platform`  | the extension package from 1  |
+| 3   | `feature/vscode-editing`   | the app in the webview from 2 |
+| 4   | `feature/vscode-workspace` | document sync from 3          |
+| 5   | `feature/vscode-problems`  | the workspace host from 4     |
+| 6   | `feature/vscode-export`    | the app in the webview from 2 |
+| 7   | `feature/vscode-updates`   | the release pipeline from 1   |
 
 Then a `dev` → `main` release (v0.7.0), the first one that ships a `.vsix`.
 
