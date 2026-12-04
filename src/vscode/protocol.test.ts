@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vite-plus/test";
-import { isNewer } from "./protocol.ts";
+import { lineColumn, toLf } from "./protocol.ts";
 
-describe("document messages", () => {
-  it("applies only versions newer than the last one", () => {
-    expect(isNewer({ version: 1 }, -1)).toBe(true);
-    expect(isNewer({ version: 3 }, 2)).toBe(true);
-    expect(isNewer({ version: 2 }, 2)).toBe(false);
-    expect(isNewer({ version: 1 }, 2)).toBe(false);
+describe("line endings", () => {
+  it("turns CRLF and CR into LF", () => {
+    expect(toLf("a\r\nb\rc\n")).toBe("a\nb\nc\n");
+  });
+
+  it("finds the line and column of an offset", () => {
+    const text = "ab\ncd\n\nef";
+    expect(lineColumn(text, 0)).toEqual({ line: 0, character: 0 });
+    expect(lineColumn(text, 2)).toEqual({ line: 0, character: 2 }); // before the break
+    expect(lineColumn(text, 3)).toEqual({ line: 1, character: 0 });
+    expect(lineColumn(text, 6)).toEqual({ line: 2, character: 0 });
+    expect(lineColumn(text, 9)).toEqual({ line: 3, character: 2 });
   });
 });

@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import type { ToExtension, ToWebview } from "../../src/vscode/protocol.ts";
+import { lineColumn, toLf, type ToExtension, type ToWebview } from "../../src/vscode/protocol.ts";
 import { makeNonce, webviewHtml } from "./html.ts";
 
 const VIEW_TYPE = "markdownStudio.editor";
@@ -19,8 +19,9 @@ export function activate(context: vscode.ExtensionContext): void {
 export function deactivate(): void {}
 
 /**
- * Markdown Studio as an editor for Markdown files. The VS Code document stays the source of
- * truth; the webview runs the full app on it, read-only until edits are sent back.
+ * Markdown Studio as an editor for Markdown files. The VS Code document is the source of
+ * truth: the webview edits it through `WorkspaceEdit`s, and undo, save and the unsaved marker
+ * are VS Code's. See `src/vscode/sync.ts` for the webview's side.
  */
 class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
   private readonly context: vscode.ExtensionContext;
@@ -46,21 +47,79 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
       nonce: makeNonce(),
     });
 
-    const send = () => {
-      const message: ToWebview = {
+    const post = (message: ToWebview) => void webview.postMessage(message);
+    // The webview works in `\n` text; the file keeps its own line endings.
+    const text = () => toLf(document.getText());
+    const sendDocument = (extra: { applied?: number; resync?: boolean } = {}) =>
+      post({
         type: "document",
-        text: document.getText(),
+        text: text(),
         version: document.version,
         name: document.uri.path.slice(document.uri.path.lastIndexOf("/") + 1),
+        ...extra,
+      });
+
+    // Changes this panel makes itself are answered with ack, not echoed back as a document.
+    let applying = 0;
+    let queue = Promise.resolve();
+    const applyEdit = async (edit: Extract<ToExtension, { type: "edit" }>) => {
+      if (edit.version !== document.version) {
+        post({ type: "reject", id: edit.id }); // VS Code changed first; that change was sent
+        return;
+      }
+      const before = text();
+      const expected = before.slice(0, edit.from) + edit.insert + before.slice(edit.to);
+      const at = (offset: number) => {
+        const { line, character } = lineColumn(before, offset);
+        return new vscode.Position(line, character);
       };
-      void webview.postMessage(message);
+      const eol = document.eol === vscode.EndOfLine.CRLF ? "\r\n" : "\n";
+      const change = new vscode.WorkspaceEdit();
+      change.replace(
+        document.uri,
+        new vscode.Range(at(edit.from), at(edit.to)),
+        edit.insert.replace(/\n/g, eol),
+      );
+      applying++;
+      let ok = false;
+      try {
+        ok = await vscode.workspace.applyEdit(change);
+      } finally {
+        applying--;
+      }
+      if (!ok) {
+        void vscode.window.showWarningMessage(
+          `Markdown Studio could not edit ${document.fileName}.`,
+        );
+        sendDocument({ resync: true }); // back to what the file really says
+      } else if (text() === expected) {
+        post({ type: "ack", id: edit.id, version: document.version });
+      } else {
+        sendDocument({ applied: edit.id }); // applied, and something else changed too
+      }
     };
+
     const subscriptions = [
       webview.onDidReceiveMessage((message: ToExtension) => {
-        if (message.type === "ready") send();
+        switch (message.type) {
+          case "ready":
+            sendDocument();
+            break;
+          case "edit":
+            queue = queue
+              .then(() => applyEdit(message))
+              .catch(() => sendDocument({ resync: true }));
+            break;
+          case "undo":
+          case "redo":
+            void vscode.commands.executeCommand(message.type);
+            break;
+        }
       }),
       vscode.workspace.onDidChangeTextDocument((event) => {
-        if (event.document.uri.toString() === document.uri.toString()) send();
+        if (event.document.uri.toString() !== document.uri.toString()) return;
+        if (applying > 0 || event.contentChanges.length === 0) return;
+        sendDocument();
       }),
     ];
     panel.onDidDispose(() => subscriptions.forEach((s) => s.dispose()));

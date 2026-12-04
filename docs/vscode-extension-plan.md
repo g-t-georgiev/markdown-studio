@@ -62,7 +62,7 @@ Nothing prevents a downgrade; only VS Code's command line asks for `--force` as 
 - **VS Code platform:** the document comes from the extension and changes go back to it; no file menu, drafts, recent list or service worker; settings and UI state go to the webview state and VS Code settings; links to other files open through VS Code.
 - **Keyboard:** inside VS Code the app's window-wide shortcuts (Ctrl+E, `Ctrl+\`, Ctrl+S, Ctrl+P, Ctrl+Shift+E/O, Alt+Left/Right) are left to VS Code, whose bindings users expect. Editor shortcuts inside CodeMirror (bold, links, tables) stay. The app's own commands get contributed keybindings later, active only when the Markdown Studio editor has focus.
 
-Done in step 2: `src/platform.ts` detects the webview; `main.ts` takes the document from the extension and keeps it read-only (a transaction filter lets through only changes that come from VS Code) until step 3 sends edits back. The Files and Links tabs are hidden until step 4 provides a folder.
+Done in step 2: `src/platform.ts` detects the webview; `main.ts` takes the document from the extension and kept it read-only until step 3 sent edits back. The Files and Links tabs are hidden until step 4 provides a folder.
 
 The editor, preview, analyzer, outline, link tools and side panel are shared unchanged.
 
@@ -72,6 +72,15 @@ The editor, preview, analyzer, outline, link tools and side panel are shared unc
 - Edits in the webview go back as minimal `WorkspaceEdit`s (the analyzer's `minimalChange`), debounced and tagged so their echo is ignored.
 - Undo and redo are VS Code's (`Ctrl+Z` in the webview runs VS Code's undo), so history is shared with the text editor. Save, Save As, Revert and the dirty marker are VS Code's.
 - Scroll position and mode (preview, edit, split) are kept in the webview state, so they survive hiding the tab.
+
+Done in step 3:
+
+- `src/vscode/sync.ts` (`DocumentSync`, pure and unit-tested) keeps the webview's text in step with VS Code's. One edit is in flight at a time: the minimal change from the text VS Code confirmed, tagged with an id and the document version it applies to. Typing meanwhile goes out with the next edit.
+- The extension (`vscode/src/extension.ts`) applies edits one after another. A stale version gets `reject`, an exact result `ack`, and a result that includes other changes too (a formatter on type) gets the `document` with `applied`. A refused edit (read-only file) gets a warning and the `document` with `resync`. Its own edits do not come back as documents.
+- A change made elsewhere arrives as a `document` and is merged with local edits VS Code has not confirmed yet (CodeMirror's `ChangeSet.map`), so nothing typed is lost and the cursor stays put.
+- Text crosses as `\n` text: CodeMirror counts a line break as one character even in CRLF files. The extension turns offsets into line and column (`lineColumn`) and writes inserts with the file's own line ending.
+- Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z in the editor run VS Code's undo and redo. The app's own unsaved marker is off; VS Code's tab shows it.
+- Mode and the top source line are stored per tab with `setState`, and restored when VS Code recreates the webview.
 
 ### The workspace host (step 4)
 
