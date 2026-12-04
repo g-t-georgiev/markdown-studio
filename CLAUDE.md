@@ -25,7 +25,7 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 
 ## Architecture
 
-- `src/main.ts`: app shell. Modes (preview/edit/split) live in `#app[data-mode]`; also file commands, global shortcuts and drag and drop.
+- `src/main.ts`: app shell. Modes (preview/edit/split) live in `#app[data-mode]`; also file commands, global shortcuts and drag and drop. The draft (localStorage, written from `updateTitle`) only brings back unsaved changes; a single file's handle is kept in IndexedDB (`setDraftHandle`) so `reattachDraft` links them to their file again.
 - `src/editor/`: CodeMirror 6 setup, formatting helpers (wrap-on-type, smart URL paste), and Lezer extensions for extended syntax.
 - `src/preview/pipeline.ts`: unified pipeline. Order matters:
   remark-parse → frontmatter → gfm (`singleTilde: false`) → math → definition lists → directive → containers → emoji hits (records `:shortcode:` positions) → gemoji → alerts → inline extensions → heading ids (`{#id}`) → remark-rehype → rehype-raw → source lines (`data-line`) → slug → **sanitize** → KaTeX (after sanitize on purpose).

@@ -42,9 +42,13 @@ export async function pickFolder(): Promise<FileSystemDirectoryHandle | null> {
  * Whether the app may read and write `handle`. With `request`, asks the user (this needs a
  * click or key press); without it, only checks.
  */
-export async function hasPermission(handle: FileSystemHandle, request: boolean): Promise<boolean> {
+export async function hasPermission(
+  handle: FileSystemHandle,
+  request: boolean,
+  mode: PermissionMode["mode"] = "readwrite",
+): Promise<boolean> {
   const h = handle as PermissionHandle;
-  const opts: PermissionMode = { mode: "readwrite" };
+  const opts: PermissionMode = { mode };
   if (!h.queryPermission) return true;
   if ((await h.queryPermission(opts)) === "granted") return true;
   if (!request || !h.requestPermission) return false;
