@@ -30,6 +30,8 @@
     "@lezer/highlight": "^1.2.5",
     "@lezer/markdown": "^1.8.3",
     "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-fs": "^2.8.0",
     "character-entities": "^2.0.2",
     "codemirror": "^6.0.2",
     "gemoji": "^8.1.0",

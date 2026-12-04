@@ -103,7 +103,7 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 ```
 src/
   main.ts               app shell, modes, file commands, shortcuts
-  platform.ts           browser or VS Code webview
+  platform.ts           browser, VS Code webview or desktop app
   theme.ts              colour scheme (follows VS Code's theme in the webview)
   editor/setup.ts       CodeMirror 6 configuration and theme
   editor/formatting.ts  wrap-on-type, formatting keymap, smart paste
@@ -157,6 +157,9 @@ src/
   vscode/host.ts        WorkspaceHost over messages to the extension
   vscode/problems.ts    analyzer and link issues as Problems panel entries (pure)
   vscode/worker.ts      the index worker, inlined for the webview
+  tauri/fsAccess.ts     the File System Access API for the desktop app (native dialogs, plugin-fs)
+  tauri/install.ts      installs it before the rest of the app loads
+  tauri/window.ts       desktop window title and the unsaved-changes guard on close
   workspace/startWorker.ts  starts the index worker (swapped for vscode/worker.ts in the webview build)
   pwa/serviceWorker.ts  the service worker source, generated at build time (plugin in vite.config.ts)
   preview/parse.ts      the DOM-free parse half of the pipeline (also used by the worker)
@@ -168,6 +171,7 @@ src/
   links/lint.ts         CodeMirror diagnostics, gutter and problems panel
   preview/rehypeHeadings.ts  records each heading with the id the preview gave it
 pages/index.html        GitHub Pages landing page (branch previews)
+src-tauri/              the desktop shell (Tauri 2): config, capabilities, Rust entry, icons
 vscode/                 the VS Code extension: manifest, extension host side (src/), tests (test/)
 scripts/                packing the extension, versions and releases, publishing branch previews
 ```
@@ -181,7 +185,7 @@ scripts/                packing the extension, versions and releases, publishing
 5. ~~UX polish: outline/TOC, link IntelliSense, live link validation, slash commands, table assistant, image paste~~
 6. ~~Workspace: open a folder in the browser (file tree, following links, relative images, path completion and link checks across files, backlinks, heading and file rename, `{#id}` heading ids), export to HTML and PDF, and an installable app (PWA)~~
 7. ~~VS Code extension: Markdown Studio as a custom editor for `.md` files, with the preview, analyzer and editing features inside VS Code; updates install over the previous version (plan in `docs/vscode-extension-plan.md`)~~
-8. Desktop shell (Tauri)
+8. Desktop shell (Tauri), in progress: native installers for Windows, macOS and Linux (plan in `docs/tauri-plan.md`)
 
 ## License
 

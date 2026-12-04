@@ -1,3 +1,5 @@
+// First: in the desktop app it provides the file pickers the modules below look for.
+import "./tauri/install.ts";
 import "github-markdown-css/github-markdown.css";
 import "./style.css";
 
@@ -37,6 +39,7 @@ import type { Heading } from "./preview/rehypeHeadings.ts";
 import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import { slugify } from "./preview/remarkInline.ts";
 import { inTauri, inVsCode, vscode } from "./platform.ts";
+import { guardWindowClose, setWindowTitle } from "./tauri/window.ts";
 import welcome from "./sample.md?raw";
 import type { ExportCommand, Settings, ToWebview } from "./vscode/protocol.ts";
 import { VsCodeHost } from "./vscode/host.ts";
@@ -462,6 +465,7 @@ function updateTitle(): void {
   fileNameEl.classList.toggle("dirty", dirty);
   const folder = workspace.host ? ` — ${workspace.host.name}` : "";
   document.title = `${dirty ? "● " : ""}${current.name}${folder} — Markdown Studio`;
+  if (inTauri) void setWindowTitle(document.title).catch(reportError);
   // Every change of document, text or saved state passes here.
   persistDraft();
 }
@@ -1702,8 +1706,11 @@ window.addEventListener(
 // mode it may be behind). Ctrl+P goes through commands.print instead.
 window.addEventListener("beforeprint", () => renderNow());
 
+// The desktop window asks with the app's own dialog (Save / Don't save / Cancel) instead.
+if (inTauri) void guardWindowClose(() => guardUnsaved()).catch(reportError);
+
 window.addEventListener("beforeunload", (e) => {
-  if (inVsCode) return;
+  if (inVsCode || inTauri) return;
   if ((current.handle || current.path) && isDirty()) e.preventDefault();
 });
 

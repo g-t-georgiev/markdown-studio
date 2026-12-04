@@ -1,7 +1,9 @@
 /**
  * Recently opened folders and files. File System Access handles can be stored in IndexedDB
- * (not localStorage), which is how a folder reopens on the next visit.
+ * (not localStorage), which is how a folder reopens on the next visit. The desktop app's
+ * handles are stored as their data and revived on the way out (`reviveHandle`).
  */
+import { reviveHandle } from "../tauri/fsAccess.ts";
 
 export interface RecentEntry {
   kind: "folder" | "file";
@@ -41,7 +43,8 @@ async function run<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => I
 
 export async function getRecent(): Promise<RecentEntry[]> {
   try {
-    return ((await run("readonly", (s) => s.get(KEY))) as RecentEntry[] | undefined) ?? [];
+    const entries = ((await run("readonly", (s) => s.get(KEY))) as RecentEntry[] | undefined) ?? [];
+    return entries.map((e) => ({ ...e, handle: reviveHandle(e.handle) }));
   } catch {
     return [];
   }
@@ -83,7 +86,8 @@ const DRAFT_HANDLE = "draft-handle";
 /** The file behind the unsaved draft (localStorage cannot hold file handles), or null. */
 export async function getDraftHandle(): Promise<FileSystemFileHandle | null> {
   try {
-    return ((await run("readonly", (s) => s.get(DRAFT_HANDLE))) as FileSystemFileHandle) ?? null;
+    const stored = (await run("readonly", (s) => s.get(DRAFT_HANDLE))) as FileSystemFileHandle;
+    return stored ? reviveHandle(stored) : null;
   } catch {
     return null;
   }
