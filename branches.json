@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T09:57:04Z",
+  "generatedAt": "2026-12-04T10:03:45Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "dfaf7715f274342e8d5db273cedfd7e02572f06b",
         "run": "47309879763",
         "builtAt": "2026-12-04T09:48:06Z"
+      }
+    },
+    {
+      "name": "feature/vscode-problems",
+      "sha": "86c8c0178157ceddcc2e0e3b7853dd5271e3a71c",
+      "date": "2026-12-04T12:03:26+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(vscode): report problems and follow VS Code's settings and theme",
+      "path": "branch/feature-vscode-problems/",
+      "build": {
+        "branch": "feature/vscode-problems",
+        "sha": "86c8c0178157ceddcc2e0e3b7853dd5271e3a71c",
+        "run": "47312303916",
+        "builtAt": "2026-12-04T10:03:45Z"
       }
     },
     {
