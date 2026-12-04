@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T12:30:46Z",
+  "generatedAt": "2026-12-04T12:31:24Z",
   "branches": [
     {
-      "name": "chore/lean-shiki-ci-actions",
-      "sha": "9a8988b823fe3623cc32cf5a4e22d939b11d9867",
-      "date": "2026-12-04T14:23:13+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "perf(preview): bundle only the two Shiki themes in use",
-      "path": "branch/chore-lean-shiki-ci-actions/",
-      "build": {
-        "branch": "chore/lean-shiki-ci-actions",
-        "sha": "9a8988b823fe3623cc32cf5a4e22d939b11d9867",
-        "run": "47333765900",
-        "builtAt": "2026-12-04T12:23:30Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "e0222b6f02f2ad28f88be394540328fb43932daa",
-      "date": "2026-12-04T14:10:53+02:00",
+      "sha": "41d38bfd1120227b2fac52eaacde3a51985f445e",
+      "date": "2026-12-04T14:31:08+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: v0.7.0 VS Code extension",
+      "subject": "chore: Node 24 GitHub actions and only the Shiki themes in use",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "e0222b6f02f2ad28f88be394540328fb43932daa",
-        "run": "47331888288",
-        "builtAt": "2026-12-04T12:11:25Z"
+        "sha": "41d38bfd1120227b2fac52eaacde3a51985f445e",
+        "run": "47334991578",
+        "builtAt": "2026-12-04T12:31:24Z"
       }
     },
     {
