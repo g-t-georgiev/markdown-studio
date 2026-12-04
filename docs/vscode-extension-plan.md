@@ -104,6 +104,13 @@ Done in step 4:
 - Settings: compatibility targets, default mode, and whether diagnostics are reported.
 - The theme follows VS Code's (light, dark, high contrast) through the webview's body classes.
 
+Done in step 5:
+
+- After each analysis the webview turns the compatibility issues for the target platforms (one problem per place, naming the platforms) and the link issues into `Problem`s (`src/vscode/problems.ts`, pure). It sends them with the version of the text they were found in, only once VS Code has that text (`DocumentSync.versionOf`).
+- `vscode/src/problems.ts` places them in a `DiagnosticCollection` and offers the text-only fixes as quick fixes (the analyzer's portable rewrites, link corrections) while the document is still at that version. Fixes that run code (creating a missing note) stay in Markdown Studio. Problems are cleared when the file's last Markdown Studio tab closes, since only open documents are analysed.
+- Settings: `markdownStudio.compatibility.targets` (also set from the compatibility badge, which writes it back), `markdownStudio.defaultMode` (a new tab's mode) and `markdownStudio.problems`. `vscode/src/manifest.test.ts` keeps the target list equal to the analyzer's platforms.
+- Theme: `src/theme.ts` reads light or dark from VS Code's body class and pins every `prefers-color-scheme` rule of the page to it, since that media query cannot be relied on to follow VS Code's theme. Exports read the original rules (`withSystemMedia`); Mermaid re-renders on change.
+
 ### Export (step 6)
 
 - Export HTML and Copy as HTML reuse `src/export/` and save through VS Code's save dialog.

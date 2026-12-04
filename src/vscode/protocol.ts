@@ -5,6 +5,19 @@
  * UTF-16 offsets into that text; the extension converts to and from the file's own endings.
  */
 
+import type { PlatformId } from "../compat/rules.ts";
+import type { Problem } from "./problems.ts";
+
+/** Markdown Studio's settings in VS Code (`markdownStudio.*`). */
+export interface Settings {
+  /** Platforms whose compatibility problems are reported. */
+  targets: PlatformId[];
+  /** The mode a new tab opens in. */
+  defaultMode: "preview" | "edit" | "split";
+  /** Report compatibility and link problems in the Problems panel. */
+  problems: boolean;
+}
+
 /** A file operation on the workspace folder (see `WorkspaceHost`); paths are workspace paths. */
 export type FsRequest =
   | { op: "list" }
@@ -44,6 +57,7 @@ export type ToWebview =
   /** The answer to `fs` request `id`. */
   | { type: "fs"; id: number; ok: true; value: unknown }
   | { type: "fs"; id: number; ok: false; code?: FsErrorCode; message: string }
+  | ({ type: "settings" } & Settings)
   /** Files in the folder changed on disk. */
   | { type: "files-changed" }
   /** Show a heading (by id or text) or a line: the document was opened from a link. */
@@ -58,6 +72,10 @@ export type ToExtension =
   | { type: "undo" }
   | { type: "redo" }
   | { type: "fs"; id: number; request: FsRequest }
+  /** The document's problems, found in its text at `version`. */
+  | { type: "problems"; version: number; problems: Problem[] }
+  /** Targets changed in the compatibility panel: store them in the settings. */
+  | { type: "targets"; targets: PlatformId[] }
   /** Open a file of the folder in VS Code; for Markdown, at a heading or line (from 1). */
   | { type: "open"; path: string; anchor?: string; line?: number };
 

@@ -1,3 +1,4 @@
+import { currentScheme, withSystemMedia } from "../theme.ts";
 import { filterCss, type RuleLike } from "./css.ts";
 
 /** Layout for the exported page; the app's own layout rules are left behind. */
@@ -113,10 +114,13 @@ export async function inlineImages(root: HTMLElement): Promise<void> {
   );
 }
 
-const DARK = "(prefers-color-scheme: dark)";
-
 /** The page's CSS rules that style something in `content`, pinned to one colour scheme. */
 export function collectCss(content: HTMLElement, scheme: "light" | "dark"): string {
+  // In VS Code the page's colour-scheme rules are pinned to its theme: read the real ones.
+  return withSystemMedia(() => collectPinned(content, scheme));
+}
+
+function collectPinned(content: HTMLElement, scheme: "light" | "dark"): string {
   const dark = scheme === "dark";
   const rules: RuleLike[] = [];
   for (const sheet of document.styleSheets) {
@@ -152,9 +156,7 @@ export async function staticCopy(preview: HTMLElement): Promise<HTMLElement> {
   return copy;
 }
 
-export function currentScheme(): "light" | "dark" {
-  return matchMedia(DARK).matches ? "dark" : "light";
-}
+export { currentScheme };
 
 /**
  * A self-contained HTML document of the rendered preview, in the colour scheme on screen

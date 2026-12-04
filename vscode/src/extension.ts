@@ -2,12 +2,25 @@ import * as vscode from "vscode";
 import { lineColumn, toLf, type ToExtension, type ToWebview } from "../../src/vscode/protocol.ts";
 import { answerFs, folderOf, uriOf, type Folder } from "./folder.ts";
 import { makeNonce, webviewHtml } from "./html.ts";
+import { Problems, readSettings, saveTargets } from "./problems.ts";
 
 const VIEW_TYPE = "markdownStudio.editor";
 
 export function activate(context: vscode.ExtensionContext): void {
+  const problems = new Problems();
+  const editor = new MarkdownStudioEditor(context, problems);
   context.subscriptions.push(
-    vscode.window.registerCustomEditorProvider(VIEW_TYPE, new MarkdownStudioEditor(context), {
+    problems.collection,
+    vscode.languages.registerCodeActionsProvider({ language: "markdown" }, problems, {
+      providedCodeActionKinds: Problems.kinds,
+    }),
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (!event.affectsConfiguration("markdownStudio")) return;
+      const settings = readSettings();
+      if (!settings.problems) problems.clear();
+      editor.broadcast({ type: "settings", ...settings });
+    }),
+    vscode.window.registerCustomEditorProvider(VIEW_TYPE, editor, {
       supportsMultipleEditorsPerDocument: true,
     }),
     vscode.commands.registerCommand("markdownStudio.open", (uri?: vscode.Uri) => {
@@ -32,8 +45,16 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
   /** Where to go in a document a link is opening, until its panel is ready. */
   private readonly reveals = new Map<string, Extract<ToWebview, { type: "reveal" }>>();
 
-  constructor(context: vscode.ExtensionContext) {
+  private readonly problems: Problems;
+
+  constructor(context: vscode.ExtensionContext, problems: Problems) {
     this.context = context;
+    this.problems = problems;
+  }
+
+  /** Send a message to every open Markdown Studio panel. */
+  broadcast(message: ToWebview): void {
+    for (const posts of this.panels.values()) for (const post of posts) post(message);
   }
 
   async resolveCustomTextEditor(
@@ -113,6 +134,7 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
       webview.onDidReceiveMessage((message: ToExtension) => {
         switch (message.type) {
           case "ready": {
+            post({ type: "settings", ...readSettings() });
             sendDocument();
             const reveal = this.reveals.get(key);
             this.reveals.delete(key);
@@ -124,6 +146,13 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
             break;
           case "open":
             if (folder) void this.open(folder, message).catch(showError);
+            break;
+          case "problems":
+            if (readSettings().problems)
+              this.problems.report(document, message.version, message.problems);
+            break;
+          case "targets":
+            void saveTargets(message.targets).catch(showError);
             break;
           case "edit":
             queue = queue
@@ -146,7 +175,10 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
     panel.onDidDispose(() => {
       subscriptions.forEach((s) => s.dispose());
       posts.delete(post);
-      if (!posts.size) this.panels.delete(key);
+      if (!posts.size) {
+        this.panels.delete(key);
+        this.problems.clear(document.uri); // only open documents are analysed
+      }
     });
   }
 

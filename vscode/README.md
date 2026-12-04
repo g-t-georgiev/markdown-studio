@@ -9,8 +9,16 @@ Preview Markdown the way GitHub, Obsidian and other platforms render it: GitHub 
 
 The file stays an ordinary VS Code document: undo, save, Git and other extensions work as usual.
 
+While a file is open in Markdown Studio, the places that will not render on your target platforms and broken links show in the **Problems** panel, many with a quick fix. Links, backlinks and relative images work across the folder.
+
+## Settings
+
+- `markdownStudio.compatibility.targets`: the platforms the document must render on (default: GitHub). Also set from the compatibility badge.
+- `markdownStudio.defaultMode`: `preview`, `edit` or `split` for a newly opened file.
+- `markdownStudio.problems`: report problems in the Problems panel (default: on).
+
 ## Updates
 
 New versions install over the old one; there is never a need to uninstall first.
 
-This is an early build: edit in Markdown Studio or in VS Code's text editor side by side, and both follow each other live. Links across files and reports in the Problems panel follow in the next versions.
+This is an early build: export and update notifications follow in the next versions.

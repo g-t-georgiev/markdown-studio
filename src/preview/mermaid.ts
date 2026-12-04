@@ -4,6 +4,8 @@
  * (theme, source) so re-renders while typing reuse them.
  */
 
+import { currentScheme, onSchemeChange } from "../theme.ts";
+
 type MermaidApi = typeof import("mermaid").default;
 
 let mermaidPromise: Promise<MermaidApi> | null = null;
@@ -12,10 +14,8 @@ let counter = 0;
 const cache = new Map<string, string>();
 const MAX_CACHE = 100;
 
-const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
 function currentTheme(): "dark" | "default" {
-  return darkQuery.matches ? "dark" : "default";
+  return currentScheme() === "dark" ? "dark" : "default";
 }
 
 async function getMermaid(): Promise<MermaidApi> {
@@ -60,5 +60,5 @@ export async function renderMermaid(source: string): Promise<MermaidResult> {
 
 /** Invoke `cb` when the colour scheme changes (diagrams must be re-rendered). */
 export function onThemeChange(cb: () => void): void {
-  darkQuery.addEventListener("change", cb);
+  onSchemeChange(cb);
 }
