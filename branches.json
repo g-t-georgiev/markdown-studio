@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T13:55:41Z",
+  "generatedAt": "2026-12-04T13:58:00Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "a6ecfc033a4535a832e5c7d0e5b361176fd3cc15",
         "run": "47348528592",
         "builtAt": "2026-12-04T13:55:40Z"
+      }
+    },
+    {
+      "name": "fix/pages-artifact-wait",
+      "sha": "bec756d3ae0c955da3e941b5acf0b1b0c587280f",
+      "date": "2026-12-04T15:57:42+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "fix(pages): wait until the pages artifact is listed before deploying",
+      "path": "branch/fix-pages-artifact-wait/",
+      "build": {
+        "branch": "fix/pages-artifact-wait",
+        "sha": "bec756d3ae0c955da3e941b5acf0b1b0c587280f",
+        "run": "47348937761",
+        "builtAt": "2026-12-04T13:58:00Z"
       }
     },
     {
