@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T15:08:02Z",
+  "generatedAt": "2026-12-04T15:17:00Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "ea92b818967916a79520ce6266e20db0a13e5d9b",
-      "date": "2026-12-04T17:01:07+02:00",
+      "sha": "9c7c06e0856a931f8110a1613979f0f9b810dea5",
+      "date": "2026-12-04T17:16:43+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(desktop): watch the open folder for changes on disk",
+      "subject": "Merge pull request #52 from g-t-georgiev/feature/tauri-files",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
         "sha": "ea92b818967916a79520ce6266e20db0a13e5d9b",
         "run": "47360138475",
         "builtAt": "2026-12-04T15:01:27Z"
-      }
-    },
-    {
-      "name": "feature/tauri-files",
-      "sha": "898167508ca223d7906d5942aec9a54981ffc9eb",
-      "date": "2026-12-04T17:07:42+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(desktop): open markdown files from the system and from drops",
-      "path": "branch/feature-tauri-files/",
-      "build": {
-        "branch": "feature/tauri-files",
-        "sha": "898167508ca223d7906d5942aec9a54981ffc9eb",
-        "run": "47361366541",
-        "builtAt": "2026-12-04T15:08:01Z"
       }
     },
     {
