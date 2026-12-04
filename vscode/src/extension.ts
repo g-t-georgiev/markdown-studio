@@ -4,10 +4,12 @@ import { handleExport } from "./export.ts";
 import { answerFs, folderOf, uriOf, type Folder } from "./folder.ts";
 import { makeNonce, webviewHtml } from "./html.ts";
 import { Problems, readSettings, saveTargets } from "./problems.ts";
+import { startUpdateChecks } from "./updates.ts";
 
 const VIEW_TYPE = "markdownStudio.editor";
 
 export function activate(context: vscode.ExtensionContext): void {
+  startUpdateChecks(context);
   const problems = new Problems();
   const editor = new MarkdownStudioEditor(context, problems);
   context.subscriptions.push(

@@ -56,8 +56,8 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 4. ~~Platform Compatibility Analyzer~~ (`src/compat/`; plan in `docs/compat-analyzer-plan.md`). `rules.ts` is the source of truth for the matrix; re-verify it against each platform's docs and bump `verifiedAt` when changing it.
 5. ~~UX polish~~ (plan and notes in `docs/ux-polish-plan.md`): outline/TOC, link IntelliSense, live link validation, slash commands, table assistant, image paste.
 6. ~~Workspace~~ (`src/workspace/`, `src/export/`, `src/pwa/`; plan and notes in `docs/workspace-plan.md`): open a folder through the File System Access API (`showDirectoryPicker`), behind a `WorkspaceHost` interface that steps 7 and 8 implement too. File tree, following wiki/relative links, relative images, path completion and link checks across files, backlinks, heading and file rename, `{#id}` heading ids, HTML/PDF export, installable PWA with `.md` file handling. Single-file mode stays for Firefox and Safari.
-7. **VS Code extension** (next; plan in `docs/vscode-extension-plan.md`): Markdown Studio as a custom editor (`CustomTextEditorProvider`) for `.md` files. The app runs in a webview and the VS Code document stays the source of truth; `workspace.fs` implements `WorkspaceHost`. The compatibility analyzer and link checks could also report to the Problems panel.
-8. **Desktop shell (Tauri)**: a thin shell over the same app, with `plugin-fs` implementing `WorkspaceHost`. Built and tested on the user's personal PC (the work PC cannot install Rust or the C++ build tools); CI can build the installers.
+7. ~~VS Code extension~~ (`vscode/`, `src/vscode/`; plan and notes in `docs/vscode-extension-plan.md`): custom editor with two-way sync, folder access, Problems panel, export and a built-in update check. Real-VS Code checks are listed in the plan's Testing section.
+8. **Desktop shell (Tauri)** (next): a thin shell over the same app, with `plugin-fs` implementing `WorkspaceHost`. Built and tested on the user's personal PC (the work PC cannot install Rust or the C++ build tools); CI can build the installers.
 
 ## Gotchas
 

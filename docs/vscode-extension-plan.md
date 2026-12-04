@@ -28,7 +28,7 @@ An update must replace the installed extension, never sit next to it or require 
 - **CI enforces it.** The release workflow runs on a `v*` tag and fails unless the tag equals `package.json`'s version and that version is higher than the previous tag. It builds `markdown-studio-<version>.vsix` and attaches it to a GitHub Release.
 - **Installing a newer `.vsix` updates in place.** "Extensions: Install from VSIX…" (or `code --install-extension`) over an older version replaces it, with no uninstall step. Step 1 checks this with a separate extensions folder.
 - **Automatic updates.** VS Code only updates extensions on its own from a gallery. Step 7 adds both routes:
-  - **Built-in update check** (works without any marketplace): once a day the extension asks GitHub for the latest release. If it is newer, a notification offers **Update**, which downloads the `.vsix` and installs it with VS Code's `workbench.extensions.installExtension` command, then offers **Reload**. A setting turns it off. If the repository is private, releases must be published somewhere the check can read (decided in step 7).
+  - **Built-in update check** (works without any marketplace): once a day the extension asks GitHub for the latest release. If it is newer, a notification offers **Update**, which downloads the `.vsix` and installs it with VS Code's `workbench.extensions.installExtension` command, then offers **Reload**. A setting turns it off. The repository is public, so the check needs no token.
   - **Marketplace and Open VSX:** the release workflow publishes there too once their tokens are added as repository secrets. Then VS Code (and VSCodium, Cursor and others through Open VSX) updates the extension automatically like any other.
 - **Branch builds** (`.vsix` artifacts from CI) are for testing. They carry the version of the branch they come from, so installing one replaces the installed extension too; the update check only offers releases.
 
@@ -38,7 +38,7 @@ Nothing prevents a downgrade; only VS Code's command line asks for `--force` as 
 
 - **From a `.vsix`:** install the older file with **Extensions: Install from VSIX…** (or `code --install-extension <file> --force`). It replaces the installed version in place, like an update.
 - **From the Marketplace or Open VSX:** the extension's gear menu offers **Install Specific Version…**, listing the published versions. VS Code then stops auto-updating that extension until the user turns it back on. This comes with publishing, no code of ours.
-- **The built-in update check respects a rollback:** when the installed version is lower than one it has already installed or offered, it treats that as a deliberate choice and does not offer that version again (only a newer one), and its notification has **Skip this version**.
+- **The built-in update check respects a rollback:** it remembers the highest version ever installed. An installed version lower than that is a deliberate choice, so versions up to the highest are not offered again, only newer ones. Its notification also has **Skip This Version**.
 
 ## Architecture
 
@@ -123,11 +123,32 @@ Done in step 6:
 - **Print** writes the page to the extension's global storage (`print/<name>.html`) with a script that opens the print dialog once it loads, and opens it in the default browser, where "Save as PDF" is a print destination.
 - **Copy** writes rich HTML to the clipboard from the webview when allowed. Otherwise VS Code's clipboard gets the HTML source, since it only holds text.
 
+### Updates (step 7)
+
+Done in step 7:
+
+- `vscode/src/updateCheck.ts` (pure, tested) reads GitHub's latest release and picks its `.vsix`. It offers the release when it is newer than the installed version and than the highest version ever installed (a rollback), and not skipped. `vscode/src/updates.ts` runs it 15 seconds after start-up, then hourly, at most once a day (`markdownStudio.updates.check`). **Markdown Studio: Check for Updates** checks now and offers any newer release.
+- The notification offers **Update**, **Release Notes** and **Skip This Version**. **Update** downloads to the extension's storage, installs with `workbench.extensions.installExtension`, then offers **Reload Window**. Closing the notification offers the version again the next day.
+- The extension activates on `onStartupFinished`, so the check runs without a Markdown Studio tab.
+- The release workflow publishes to the Visual Studio Marketplace (`VSCE_PAT`) and Open VSX (`OVSX_PAT`, through `bunx ovsx`) once those repository secrets exist. Each token is given only to its own step.
+- Still open before publishing to a marketplace: the publisher name (permanent) and a license. A marketplace install updates itself, so the built-in check would duplicate it then: turn it off by default, or tell the two installs apart.
+
 ## Testing
 
 - Unit tests for the pure parts: the message protocol, the version checks, the release version script, diagnostics mapping.
 - Each step is checked by hand in VS Code with `code --extensionDevelopmentPath`, and the packed `.vsix` is installed into a separate extensions folder (`code --extensions-dir`) to check installs and in-place updates without touching the real setup.
 - Automated VS Code integration tests (`@vscode/test-electron` downloads a VS Code build) are added in CI only, where downloads are allowed.
+- Steps 3–7 were checked in a browser harness: the built webview under the real CSP, with a fake extension answering its messages. The extension host side (`vscode/src/`) has unit tests only for its pure parts.
+
+### To check in real VS Code
+
+Install the `.vsix` and open a folder with a few linked notes, an image, and a CRLF file.
+
+- [ ] **Editing (step 3):** typing in Markdown Studio and in the text editor side by side, in both directions; Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z in Markdown Studio; Ctrl+S and the unsaved dot; a CRLF file (edits land in the right place, the file stays CRLF); a read-only file (warning, text restored); mode and scroll kept when the tab is hidden and shown.
+- [ ] **Folder (step 4):** relative images; link completion and broken-link checks across files; Ctrl+click a link and a wiki link (opens the file at the heading, in the text editor or Markdown Studio, whichever is the default); backlinks (Links tab); renaming a heading with F2 updates links in other files (open ones become unsaved); creating, changing and deleting files outside the app refreshes links and images; a file outside any workspace folder; an untitled file.
+- [ ] **Problems (step 5):** problems appear for the target platforms and links, and update while typing; quick fixes apply; targets changed from the badge update the setting and the other way round; `markdownStudio.problems` off clears them; closing the tab clears them; `markdownStudio.defaultMode` for a new tab; light, dark and high-contrast themes, switched while open (preview, code, Mermaid).
+- [ ] **Export (step 6):** Export HTML… (save dialog next to the file, Open in Browser); Copy as HTML (paste into a rich editor; or HTML source with the fallback message); Print or Save as PDF… (browser opens with the print dialog, light page).
+- [ ] **Updates (step 7):** Check for Updates with no release yet ("latest version"); after v0.7.0 is released, install a lower test build (for example 0.6.9 built with `bun scripts/vsix.ts --version 0.6.9`) and check that Update installs 0.7.0 in place and Reload Window works; Skip This Version; a rollback (install 0.6.9 by hand after 0.7.0) is not offered 0.7.0 again; `markdownStudio.updates.check` off.
 
 ## Limits
 
