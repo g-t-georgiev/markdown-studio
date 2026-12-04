@@ -1,19 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T11:56:54Z",
+  "generatedAt": "2026-12-04T11:59:21Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "d912a6d41e63a7e3502217d2419b7a6d120d8091",
-      "date": "2026-12-04T13:56:20+02:00",
+      "sha": "adefcae9e1c35b32f221cf0caa572407895e5b01",
+      "date": "2026-12-04T13:59:00+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(vscode): reach the document's folder from Markdown Studio",
+      "subject": "feat(vscode): report problems and follow VS Code's settings and theme",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "d912a6d41e63a7e3502217d2419b7a6d120d8091",
-        "run": "47329660883",
-        "builtAt": "2026-12-04T11:56:36Z"
+        "sha": "adefcae9e1c35b32f221cf0caa572407895e5b01",
+        "run": "47330034584",
+        "builtAt": "2026-12-04T11:59:21Z"
       }
     },
     {
@@ -28,20 +28,6 @@
         "sha": "19422a98f167d7f062b2267d89ffd1b6b8de5e61",
         "run": "47312632631",
         "builtAt": "2026-12-04T10:05:58Z"
-      }
-    },
-    {
-      "name": "feature/vscode-problems",
-      "sha": "86c8c0178157ceddcc2e0e3b7853dd5271e3a71c",
-      "date": "2026-12-04T12:03:26+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(vscode): report problems and follow VS Code's settings and theme",
-      "path": "branch/feature-vscode-problems/",
-      "build": {
-        "branch": "feature/vscode-problems",
-        "sha": "86c8c0178157ceddcc2e0e3b7853dd5271e3a71c",
-        "run": "47312303916",
-        "builtAt": "2026-12-04T10:03:45Z"
       }
     },
     {
