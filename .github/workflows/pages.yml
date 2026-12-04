@@ -30,6 +30,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+    outputs:
+      deploy: ${{ steps.latest.outputs.deploy }}
     steps:
       - name: Check out the pushed commit with all branches
         uses: actions/checkout@v6
@@ -49,20 +51,40 @@ jobs:
           bunx vp build --base ./
 
       - name: Publish to gh-pages
+        id: publish
         env:
           BRANCH: ${{ github.ref_name }}
           DIST: ${{ github.event_name != 'delete' && 'dist' || '' }}
         run: bash scripts/pages-publish.sh "$BRANCH" $DIST
 
-  # Deploys whatever gh-pages holds when it starts, so a newer deploy makes an older,
-  # still-running one redundant: cancel it.
+      # A release or a merge starts several runs at once. Each deploy publishes all of gh-pages,
+      # so only the run whose commit is still the newest deploys; the others skip (instead of
+      # being cancelled by a concurrency group, which marks their commits as not successful).
+      - name: Deploy only if no later run has published
+        id: latest
+        env:
+          PUSHED: ${{ steps.publish.outputs.sha }}
+        run: |
+          if [ -z "$PUSHED" ]; then echo "Nothing new to deploy"; echo "deploy=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          sleep 30
+          head="$(git ls-remote origin refs/heads/gh-pages | cut -f1)"
+          if [ "$head" = "$PUSHED" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "gh-pages moved on to $head; that run deploys this build too"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Deploys whatever gh-pages holds when it starts. Deploys that still overlap run one after
+  # the other; none is cancelled.
   deploy:
     needs: publish
+    if: needs.publish.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
       group: pages-deploy
-      cancel-in-progress: true
+      cancel-in-progress: false
     permissions:
       contents: read
       pages: write

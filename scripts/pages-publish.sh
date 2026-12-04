@@ -10,6 +10,9 @@
 # Runs of this workflow are not queued (GitHub keeps only one waiting run per concurrency
 # group and cancels the rest), so two may publish at once. The push is never forced: if
 # another run pushed first, start again from the new gh-pages, up to five times.
+#
+# In GitHub Actions, the commit pushed is written as the step output `sha` (none if there was
+# nothing to publish), so the workflow can tell whether a later run has pushed since.
 set -euo pipefail
 
 BRANCH="$1"
@@ -76,7 +79,10 @@ publish() {
   git -C site -c user.name="github-actions[bot]" \
     -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
     commit --quiet -m "chore(pages): deploy ${BRANCH} @ ${GITHUB_SHA:0:7}"
-  if git -C site push --quiet origin gh-pages; then PUBLISHED=1; fi
+  if git -C site push --quiet origin gh-pages; then
+    PUBLISHED=1
+    echo "sha=$(git -C site rev-parse HEAD)" >> "${GITHUB_OUTPUT:-/dev/null}"
+  fi
 }
 
 for attempt in 1 2 3 4 5; do
