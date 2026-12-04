@@ -1,19 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T10:08:51Z",
+  "generatedAt": "2026-12-04T11:56:36Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "dfaf7715f274342e8d5db273cedfd7e02572f06b",
-      "date": "2026-12-04T11:47:52+02:00",
+      "sha": "d912a6d41e63a7e3502217d2419b7a6d120d8091",
+      "date": "2026-12-04T13:56:20+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(vscode): edit the document from Markdown Studio",
+      "subject": "feat(vscode): reach the document's folder from Markdown Studio",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "dfaf7715f274342e8d5db273cedfd7e02572f06b",
-        "run": "47309879763",
-        "builtAt": "2026-12-04T09:48:06Z"
+        "sha": "d912a6d41e63a7e3502217d2419b7a6d120d8091",
+        "run": "47329660883",
+        "builtAt": "2026-12-04T11:56:36Z"
       }
     },
     {
@@ -56,20 +56,6 @@
         "sha": "4a73722307716469aec1e0798e9a7ad4d8a9cff0",
         "run": "47313116313",
         "builtAt": "2026-12-04T10:08:50Z"
-      }
-    },
-    {
-      "name": "feature/vscode-workspace",
-      "sha": "4d7eb50e3a242742e2559a190b12dbc8faafabff",
-      "date": "2026-12-04T11:56:45+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(vscode): reach the document's folder from Markdown Studio",
-      "path": "branch/feature-vscode-workspace/",
-      "build": {
-        "branch": "feature/vscode-workspace",
-        "sha": "4d7eb50e3a242742e2559a190b12dbc8faafabff",
-        "run": "47311264201",
-        "builtAt": "2026-12-04T09:57:04Z"
       }
     },
     {
