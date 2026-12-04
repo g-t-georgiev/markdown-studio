@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T12:01:35Z",
+  "generatedAt": "2026-12-04T12:03:16Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "9d0d72990fe1fcaa15cdc8d031bd47a2a342f7ea",
-      "date": "2026-12-04T14:01:04+02:00",
+      "sha": "fcdbfc0444c8bbb0b5cbea58ec9626fab0c5ff37",
+      "date": "2026-12-04T14:02:59+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(vscode): export, copy and print from Markdown Studio",
+      "subject": "feat(vscode): offer new releases from a built-in update check",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "9d0d72990fe1fcaa15cdc8d031bd47a2a342f7ea",
-        "run": "47330357635",
-        "builtAt": "2026-12-04T12:01:22Z"
-      }
-    },
-    {
-      "name": "feature/vscode-updates",
-      "sha": "4a73722307716469aec1e0798e9a7ad4d8a9cff0",
-      "date": "2026-12-04T12:08:35+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(vscode): offer new releases from a built-in update check",
-      "path": "branch/feature-vscode-updates/",
-      "build": {
-        "branch": "feature/vscode-updates",
-        "sha": "4a73722307716469aec1e0798e9a7ad4d8a9cff0",
-        "run": "47313116313",
-        "builtAt": "2026-12-04T10:08:50Z"
+        "sha": "fcdbfc0444c8bbb0b5cbea58ec9626fab0c5ff37",
+        "run": "47330647200",
+        "builtAt": "2026-12-04T12:03:16Z"
       }
     },
     {
