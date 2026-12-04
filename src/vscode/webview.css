@@ -1,0 +1,14 @@
+/* The webview scrolls the page itself; the app's own layout (fixed panes) is not used here. */
+html,
+body {
+  height: auto;
+  overflow: auto;
+}
+
+body {
+  padding: 0;
+}
+
+.markdown-body {
+  padding-bottom: 40px;
+}

@@ -37,8 +37,8 @@ An update must replace the installed extension, never sit next to it or require 
 ### Package layout
 
 - `vscode/`: the extension. `vscode/package.json` is its manifest (contributes, activation, settings) and is not part of the Bun workspace; it has no runtime dependencies.
-- `vscode/src/extension.ts`: the extension host side (Node), bundled by Vite+ (Rolldown) into `vscode/dist/extension.cjs` with `vscode` as an external.
-- The webview runs the app itself, built from the same `src/` with a VS Code entry into `vscode/dist/webview/`.
+- `vscode/src/extension.ts`: the extension host side (Node), bundled by `vp pack` into `vscode/out/dist/extension.cjs` with `vscode` as an external.
+- The webview runs the app itself, built from the same `src/` with a VS Code entry into `vscode/out/dist/webview/` (`src/vscode/` holds its entry and message types).
 - `scripts/vsix.ts` builds both, copies the version into the manifest and packs the `.vsix` with `@vscode/vsce` (a dev dependency).
 
 ### Custom editor
