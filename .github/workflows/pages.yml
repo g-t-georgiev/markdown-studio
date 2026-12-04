@@ -86,6 +86,7 @@ jobs:
       group: pages-deploy
       cancel-in-progress: false
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -104,6 +105,22 @@ jobs:
         with:
           path: .
           name: github-pages-${{ github.run_attempt }}
+
+      # The artifact is not always listed the moment it is uploaded, and deploy-pages looks
+      # it up once ("No artifacts named ... were found"): wait until the run lists it.
+      - name: Wait until the artifact is listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          query="[.artifacts[] | select(.name == \"$NAME\")] | length"
+          for _ in $(seq 1 30); do
+            found="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq "$query" || echo 0)"
+            [ "${found:-0}" -ge 1 ] && exit 0
+            sleep 2
+          done
+          echo "::error::$NAME was not listed after 60 s"
+          exit 1
 
       - id: deployment
         uses: actions/deploy-pages@v5
