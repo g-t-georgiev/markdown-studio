@@ -20,7 +20,7 @@ export function deactivate(): void {}
 
 /**
  * Markdown Studio as an editor for Markdown files. The VS Code document stays the source of
- * truth; for now the webview shows its live preview (editing comes with the full app).
+ * truth; the webview runs the full app on it, read-only until edits are sent back.
  */
 class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
   private readonly context: vscode.ExtensionContext;
@@ -51,6 +51,7 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
         type: "document",
         text: document.getText(),
         version: document.version,
+        name: document.uri.path.slice(document.uri.path.lastIndexOf("/") + 1),
       };
       void webview.postMessage(message);
     };
