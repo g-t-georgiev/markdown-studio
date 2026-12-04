@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { lineColumn, toLf, type ToExtension, type ToWebview } from "../../src/vscode/protocol.ts";
+import { handleExport } from "./export.ts";
 import { answerFs, folderOf, uriOf, type Folder } from "./folder.ts";
 import { makeNonce, webviewHtml } from "./html.ts";
 import { Problems, readSettings, saveTargets } from "./problems.ts";
@@ -23,6 +24,12 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.window.registerCustomEditorProvider(VIEW_TYPE, editor, {
       supportsMultipleEditorsPerDocument: true,
     }),
+    ...(["exportHtml", "copyHtml", "print"] as const).map((command) =>
+      vscode.commands.registerCommand(`markdownStudio.${command}`, () => {
+        if (!editor.sendToActive({ type: "command", command }))
+          void vscode.window.showInformationMessage("Open a file in Markdown Studio first.");
+      }),
+    ),
     vscode.commands.registerCommand("markdownStudio.open", (uri?: vscode.Uri) => {
       const target = uri ?? vscode.window.activeTextEditor?.document.uri;
       if (target) void vscode.commands.executeCommand("vscode.openWith", target, VIEW_TYPE);
@@ -50,6 +57,15 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
   constructor(context: vscode.ExtensionContext, problems: Problems) {
     this.context = context;
     this.problems = problems;
+  }
+
+  /** The Markdown Studio panel last focused, while it is open. */
+  private active: ((message: ToWebview) => void) | null = null;
+
+  /** Send a message to the active panel; false if there is none. */
+  sendToActive(message: ToWebview): boolean {
+    this.active?.(message);
+    return this.active !== null;
   }
 
   /** Send a message to every open Markdown Studio panel. */
@@ -151,6 +167,9 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
             if (readSettings().problems)
               this.problems.report(document, message.version, message.problems);
             break;
+          case "export":
+            void handleExport(message, document, this.context.globalStorageUri).catch(showError);
+            break;
           case "targets":
             void saveTargets(message.targets).catch(showError);
             break;
@@ -172,7 +191,14 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
       }),
       ...(folder ? [watchFolder(folder, () => post({ type: "files-changed" }))] : []),
     ];
+    if (panel.active) this.active = post;
+    subscriptions.push(
+      panel.onDidChangeViewState(() => {
+        if (panel.active) this.active = post;
+      }),
+    );
     panel.onDidDispose(() => {
+      if (this.active === post) this.active = null;
       subscriptions.forEach((s) => s.dispose());
       posts.delete(post);
       if (!posts.size) {

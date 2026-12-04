@@ -93,6 +93,21 @@
         "title": "Open in Markdown Studio",
         "category": "Markdown Studio",
         "icon": "$(open-preview)"
+      },
+      {
+        "command": "markdownStudio.exportHtml",
+        "title": "Export HTML…",
+        "category": "Markdown Studio"
+      },
+      {
+        "command": "markdownStudio.copyHtml",
+        "title": "Copy as HTML",
+        "category": "Markdown Studio"
+      },
+      {
+        "command": "markdownStudio.print",
+        "title": "Print or Save as PDF…",
+        "category": "Markdown Studio"
       }
     ],
     "menus": {
@@ -101,6 +116,21 @@
           "command": "markdownStudio.open",
           "when": "resourceLangId == markdown && activeCustomEditorId != markdownStudio.editor",
           "group": "navigation"
+        },
+        {
+          "command": "markdownStudio.exportHtml",
+          "when": "activeCustomEditorId == markdownStudio.editor",
+          "group": "markdownStudio@1"
+        },
+        {
+          "command": "markdownStudio.copyHtml",
+          "when": "activeCustomEditorId == markdownStudio.editor",
+          "group": "markdownStudio@2"
+        },
+        {
+          "command": "markdownStudio.print",
+          "when": "activeCustomEditorId == markdownStudio.editor",
+          "group": "markdownStudio@3"
         }
       ],
       "explorer/context": [
@@ -108,6 +138,20 @@
           "command": "markdownStudio.open",
           "when": "resourceLangId == markdown",
           "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "markdownStudio.exportHtml",
+          "when": "activeCustomEditorId == markdownStudio.editor"
+        },
+        {
+          "command": "markdownStudio.copyHtml",
+          "when": "activeCustomEditorId == markdownStudio.editor"
+        },
+        {
+          "command": "markdownStudio.print",
+          "when": "activeCustomEditorId == markdownStudio.editor"
         }
       ]
     }

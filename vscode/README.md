@@ -11,6 +11,10 @@ The file stays an ordinary VS Code document: undo, save, Git and other extension
 
 While a file is open in Markdown Studio, the places that will not render on your target platforms and broken links show in the **Problems** panel, many with a quick fix. Links, backlinks and relative images work across the folder.
 
+## Export
+
+From the editor title's **…** menu or the Command Palette: **Export HTML…** (a self-contained page), **Copy as HTML**, and **Print or Save as PDF…** (opens the page in your browser with the print dialog).
+
 ## Settings
 
 - `markdownStudio.compatibility.targets`: the platforms the document must render on (default: GitHub). Also set from the compatibility badge.
@@ -21,4 +25,4 @@ While a file is open in Markdown Studio, the places that will not render on your
 
 New versions install over the old one; there is never a need to uninstall first.
 
-This is an early build: export and update notifications follow in the next versions.
+This is an early build: update notifications follow in the next version.
