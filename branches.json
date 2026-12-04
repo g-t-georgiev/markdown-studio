@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T10:03:45Z",
+  "generatedAt": "2026-12-04T10:05:58Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "dfaf7715f274342e8d5db273cedfd7e02572f06b",
         "run": "47309879763",
         "builtAt": "2026-12-04T09:48:06Z"
+      }
+    },
+    {
+      "name": "feature/vscode-export",
+      "sha": "19422a98f167d7f062b2267d89ffd1b6b8de5e61",
+      "date": "2026-12-04T12:05:30+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(vscode): export, copy and print from Markdown Studio",
+      "path": "branch/feature-vscode-export/",
+      "build": {
+        "branch": "feature/vscode-export",
+        "sha": "19422a98f167d7f062b2267d89ffd1b6b8de5e61",
+        "run": "47312632631",
+        "builtAt": "2026-12-04T10:05:58Z"
       }
     },
     {
