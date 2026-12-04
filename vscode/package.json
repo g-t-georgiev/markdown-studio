@@ -1,0 +1,177 @@
+{
+  "name": "markdown-studio",
+  "displayName": "Markdown Studio",
+  "version": "0.0.0",
+  "description": "Preview and edit Markdown with GitHub alerts, Obsidian callouts, math, Mermaid and a platform compatibility analyzer.",
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "katex",
+    "markdown",
+    "mermaid",
+    "obsidian",
+    "preview"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/g-t-georgiev/markdown-studio.git"
+  },
+  "publisher": "g-t-georgiev",
+  "main": "./dist/extension.cjs",
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "markdownStudio.editor",
+        "displayName": "Markdown Studio",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "configuration": {
+      "title": "Markdown Studio",
+      "properties": {
+        "markdownStudio.compatibility.targets": {
+          "type": "array",
+          "default": [
+            "github"
+          ],
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "commonmark",
+              "gfm",
+              "github",
+              "gitlab",
+              "vscode",
+              "obsidian",
+              "pandoc",
+              "vitepress"
+            ],
+            "enumDescriptions": [
+              "CommonMark",
+              "GFM spec",
+              "GitHub.com",
+              "GitLab",
+              "VS Code preview",
+              "Obsidian",
+              "Pandoc",
+              "VitePress"
+            ]
+          },
+          "markdownDescription": "Platforms the document must render on. Places that do not render fully there are reported in the Problems panel. Also set from the compatibility badge."
+        },
+        "markdownStudio.defaultMode": {
+          "type": "string",
+          "default": "preview",
+          "enum": [
+            "preview",
+            "edit",
+            "split"
+          ],
+          "markdownDescription": "The mode a file opens in. A tab you have used keeps its own mode."
+        },
+        "markdownStudio.problems": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Report compatibility and link problems of files open in Markdown Studio in the Problems panel."
+        },
+        "markdownStudio.updates.check": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Once a day, check GitHub for a newer Markdown Studio release and offer to install it over this one. Versions you skip, or go back from by installing an older one, are not offered again."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "markdownStudio.open",
+        "title": "Open in Markdown Studio",
+        "category": "Markdown Studio",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "markdownStudio.exportHtml",
+        "title": "Export HTML…",
+        "category": "Markdown Studio"
+      },
+      {
+        "command": "markdownStudio.copyHtml",
+        "title": "Copy as HTML",
+        "category": "Markdown Studio"
+      },
+      {
+        "command": "markdownStudio.print",
+        "title": "Print or Save as PDF…",
+        "category": "Markdown Studio"
+      },
+      {
+        "command": "markdownStudio.checkForUpdates",
+        "title": "Check for Updates",
+        "category": "Markdown Studio"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "markdownStudio.open",
+          "when": "resourceLangId == markdown && activeCustomEditorId != markdownStudio.editor",
+          "group": "navigation"
+        },
+        {
+          "command": "markdownStudio.exportHtml",
+          "when": "activeCustomEditorId == markdownStudio.editor",
+          "group": "markdownStudio@1"
+        },
+        {
+          "command": "markdownStudio.copyHtml",
+          "when": "activeCustomEditorId == markdownStudio.editor",
+          "group": "markdownStudio@2"
+        },
+        {
+          "command": "markdownStudio.print",
+          "when": "activeCustomEditorId == markdownStudio.editor",
+          "group": "markdownStudio@3"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "markdownStudio.open",
+          "when": "resourceLangId == markdown",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "markdownStudio.exportHtml",
+          "when": "activeCustomEditorId == markdownStudio.editor"
+        },
+        {
+          "command": "markdownStudio.copyHtml",
+          "when": "activeCustomEditorId == markdownStudio.editor"
+        },
+        {
+          "command": "markdownStudio.print",
+          "when": "activeCustomEditorId == markdownStudio.editor"
+        }
+      ]
+    }
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "//": "Extension manifest template. The build copies it into vscode/out with the product version from the root package.json. Never change publisher or name: they are the extension's identity, and a different one installs as a separate extension instead of updating this one."
+}

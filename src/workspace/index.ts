@@ -8,25 +8,32 @@ export type Indexer = (source: string) => Promise<DocIndex>;
 
 export const directIndexer: Indexer = async (source) => indexDocument(source);
 
-/** An indexer that runs in a Web Worker, so large folders do not block typing. */
-export function workerIndexer(): Indexer {
-  let worker: Worker | null = null;
+/** The index worker, started the usual way (a module worker from its own URL). */
+const startWorker = () =>
+  new Worker(new URL("./indexWorker.ts", import.meta.url), { type: "module" });
+
+/**
+ * An indexer that runs in a Web Worker, so large folders do not block typing. `start` makes
+ * the worker, on first use (VS Code starts it differently).
+ */
+export function workerIndexer(start: () => Worker | Promise<Worker> = startWorker): Indexer {
+  let worker: Promise<Worker> | null = null;
   let next = 0;
   const waiting = new Map<number, { resolve: (i: DocIndex) => void; reject: (e: Error) => void }>();
   return (source) => {
-    if (!worker) {
-      worker = new Worker(new URL("./indexWorker.ts", import.meta.url), { type: "module" });
-      worker.onmessage = (e: MessageEvent<{ id: number; index?: DocIndex; error?: string }>) => {
+    worker ??= Promise.resolve(start()).then((w) => {
+      w.onmessage = (e: MessageEvent<{ id: number; index?: DocIndex; error?: string }>) => {
         const job = waiting.get(e.data.id);
         waiting.delete(e.data.id);
         if (e.data.index) job?.resolve(e.data.index);
         else job?.reject(new Error(e.data.error ?? "Indexing failed"));
       };
-    }
+      return w;
+    });
     const id = ++next;
     return new Promise<DocIndex>((resolve, reject) => {
       waiting.set(id, { resolve, reject });
-      worker!.postMessage({ id, source });
+      worker!.then((w) => w.postMessage({ id, source }), reject);
     });
   };
 }

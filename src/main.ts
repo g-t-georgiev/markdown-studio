@@ -2,8 +2,8 @@ import "github-markdown-css/github-markdown.css";
 import "./style.css";
 
 import { markdownLanguage } from "@codemirror/lang-markdown";
-import { Transaction } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
+import { Annotation, Compartment, EditorState, Prec, Transaction } from "@codemirror/state";
+import { EditorView, keymap } from "@codemirror/view";
 import { detectFeatures } from "./compat/detect.ts";
 import { evaluate, type Issue } from "./compat/evaluate.ts";
 import type { FeatureHit } from "./compat/features.ts";
@@ -36,7 +36,13 @@ import type { RenderedMarkdown } from "./preview/pipeline.ts";
 import type { Heading } from "./preview/rehypeHeadings.ts";
 import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import { slugify } from "./preview/remarkInline.ts";
+import { inVsCode, vscode } from "./platform.ts";
 import welcome from "./sample.md?raw";
+import type { ExportCommand, Settings, ToWebview } from "./vscode/protocol.ts";
+import { VsCodeHost } from "./vscode/host.ts";
+import { compatProblems, linkProblems, type Problem } from "./vscode/problems.ts";
+import { followVsCodeTheme } from "./theme.ts";
+import { DocumentSync, type TextEdit } from "./vscode/sync.ts";
 import {
   editorTopLine,
   previewTopLine,
@@ -108,6 +114,7 @@ const keys = (combo: string) => (isMac ? combo.replace("Ctrl+", "⌘") : combo);
 // ── DOM skeleton ─────────────────────────────────────────────
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
+app.dataset.host = inVsCode ? "vscode" : "browser";
 app.innerHTML = `
   <div class="file-chip" title="File">
     <button type="button" class="file-name"></button>
@@ -163,6 +170,7 @@ interface Draft {
 let restoredDraft: Draft | null = null;
 
 function loadInitialDoc(): string {
+  if (inVsCode) return "";
   try {
     const stored = localStorage.getItem(DRAFT_KEY);
     const draft = stored ? (JSON.parse(stored) as Draft) : null;
@@ -214,22 +222,7 @@ const preview = new Preview({
     view.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
     view.focus();
   },
-  resolveImage(src, img) {
-    let decoded = src;
-    try {
-      decoded = decodeURIComponent(src);
-    } catch {
-      /* keep as written */
-    }
-    const session = sessionImages.get(src) ?? sessionImages.get(decoded);
-    if (session || !workspace.host) return session;
-    const path =
-      img.dataset.syntax === "wikiembed"
-        ? resolveWiki(decoded, workspace.files, current.path ?? "").path
-        : workspace.actual(resolveHref(current.path ?? "", src)?.path ?? "");
-    if (!path) return undefined;
-    return imageUrls.cached(path) ?? imageUrls.load(path);
-  },
+  resolveImage: resolveImageUrl,
   onOpenLink(link) {
     const href = link.getAttribute("href") ?? "";
     const wiki = link.classList.contains("wikilink");
@@ -272,6 +265,31 @@ const imageHost: ImageHost = {
   },
   onError: (err) => reportError(err),
 };
+/** Set while the folder VS Code sent with the document is first listed. */
+let folderLoading: Promise<void> | null = null;
+
+/** The URL of an image in the document: pasted this session, or a file of the folder. */
+function resolveImageUrl(
+  src: string,
+  img: HTMLImageElement,
+): string | undefined | Promise<string | undefined> {
+  if (folderLoading) return folderLoading.then(() => resolveImageUrl(src, img));
+  let decoded = src;
+  try {
+    decoded = decodeURIComponent(src);
+  } catch {
+    /* keep as written */
+  }
+  const session = sessionImages.get(src) ?? sessionImages.get(decoded);
+  if (session || !workspace.host) return session;
+  const path =
+    img.dataset.syntax === "wikiembed"
+      ? resolveWiki(decoded, workspace.files, current.path ?? "").path
+      : workspace.actual(resolveHref(current.path ?? "", src)?.path ?? "");
+  if (!path) return undefined;
+  return imageUrls.cached(path) ?? imageUrls.load(path);
+}
+
 function scheduleRender(): void {
   clearTimeout(renderTimer);
   renderTimer = window.setTimeout(renderNow, RENDER_DEBOUNCE_MS);
@@ -283,6 +301,15 @@ function renderNow(): void {
 
 // ── Editor ───────────────────────────────────────────────────
 
+/** A document change that came from VS Code. */
+const fromHost = Annotation.define<boolean>();
+
+/** Read-only until VS Code's text arrives. */
+const hostReadOnly = new Compartment();
+
+/** Keeps the editor and VS Code's document in step; null until VS Code's text arrives. */
+let sync: DocumentSync | null = null;
+
 const view: EditorView = createEditor({
   parent: editorPane,
   doc: initialDoc,
@@ -291,6 +318,7 @@ const view: EditorView = createEditor({
     scheduleRender();
   },
   extensions: [
+    ...(inVsCode ? vsCodeEditing() : []),
     compatHighlight,
     linkLint,
     tableAssist,
@@ -333,11 +361,40 @@ const view: EditorView = createEditor({
   ],
 });
 
+/**
+ * In VS Code the document is VS Code's: local edits go to it through `sync` (see
+ * `src/vscode/sync.ts`), and undo and redo are VS Code's, so both editors share one history.
+ * Nothing changes the text before VS Code's arrives.
+ */
+function vsCodeEditing() {
+  const send = (type: "undo" | "redo") => () => {
+    vscode?.postMessage({ type });
+    return true;
+  };
+  return [
+    hostReadOnly.of(EditorState.readOnly.of(true)),
+    EditorState.transactionFilter.of((tr) =>
+      tr.docChanged && !sync && !tr.annotation(fromHost) ? [] : tr,
+    ),
+    Prec.highest(
+      keymap.of([
+        { key: "Mod-z", run: send("undo"), shift: send("redo"), preventDefault: true },
+        { key: "Mod-y", run: send("redo"), preventDefault: true },
+      ]),
+    ),
+    EditorView.updateListener.of((u) => {
+      if (u.docChanged && !u.transactions.some((tr) => tr.annotation(fromHost)))
+        sync?.changed(u.state.doc.toString());
+    }),
+  ];
+}
+
 let draftTimer = 0;
 let draftHandle: FileSystemFileHandle | null = null;
 
 /** Remember the document for the next visit (soon, not on every keystroke). */
 function persistDraft(): void {
+  if (inVsCode) return;
   clearTimeout(draftTimer);
   draftTimer = window.setTimeout(writeDraft, 400);
 }
@@ -391,6 +448,7 @@ async function reattachDraft(): Promise<void> {
 }
 
 function isDirty(): boolean {
+  if (inVsCode) return false; // VS Code shows its own unsaved marker
   return view.state.doc.toString() !== savedContent;
 }
 
@@ -414,6 +472,7 @@ const compat = new CompatPanel({
   onShow: showIssue,
   onFix: fixIssues,
   canFix: (issue) => canFix(issue.feature),
+  onTargets: (targets) => vscode?.postMessage({ type: "targets", targets }),
 });
 
 // Safari has no requestIdleCallback.
@@ -429,7 +488,8 @@ function scheduleAnalysis(doc: RenderedMarkdown, source: string): void {
   cancelIdle(analysisHandle);
   analysisHandle = whenIdle(() => {
     analyzed = { source, hits: detectFeatures(source, doc) };
-    compat.update(evaluate(analyzed.hits));
+    const reports = evaluate(analyzed.hits);
+    compat.update(reports);
     const issues = validateLinks(source, doc, doc.headings);
     if (workspace.host) {
       const outLinks = linksOf(source, doc);
@@ -447,7 +507,29 @@ function scheduleAnalysis(doc: RenderedMarkdown, source: string): void {
       issues.sort((a, b) => a.from - b.from || a.to - b.to);
     }
     showLinkIssues(view, issues, source);
+    if (vscode && problemsOn) {
+      latestProblems = {
+        source,
+        problems: [
+          ...compatProblems(reports, compat.currentTargets, source),
+          ...linkProblems(issues),
+        ].sort((a, b) => a.from - b.from),
+      };
+      sendProblems();
+    }
   });
+}
+
+/** In VS Code: report problems in the Problems panel (setting `markdownStudio.problems`). */
+let problemsOn = true;
+let latestProblems: { source: string; problems: Problem[] } | null = null;
+/** Send the latest problems once VS Code has the text they were found in. */
+function sendProblems(): void {
+  if (!latestProblems || !sync || !vscode) return;
+  const version = sync.versionOf(latestProblems.source);
+  if (version === null) return; // after the next ack or document
+  vscode.postMessage({ type: "problems", version, problems: latestProblems.problems });
+  latestProblems = null;
 }
 
 let analyzed: { source: string; hits: FeatureHit[] } | null = null;
@@ -540,14 +622,15 @@ const outline = new OutlineView({
   visible: () => side.showing("outline"),
 });
 
-side.addTab({
-  id: "files",
-  label: "Files",
-  shortcut: keys("Ctrl+Shift+E"),
-  el: tree.el,
-  onShow: () => tree.render(),
-  focus: () => tree.focus(),
-});
+if (!inVsCode)
+  side.addTab({
+    id: "files",
+    label: "Files",
+    shortcut: keys("Ctrl+Shift+E"),
+    el: tree.el,
+    onShow: () => tree.render(),
+    focus: () => tree.focus(),
+  });
 const backlinks = new BacklinksView({
   visible: () => side.showing("links"),
   onOpen: (path, line, from, to) => void openAt(path, line, from, to).catch(reportError),
@@ -575,7 +658,12 @@ side.restore("outline");
 app.toggleAttribute("data-side", side.isOpen);
 
 /** Headings and links of every note in the folder (link checks, completion, backlinks). */
-const index = new WorkspaceIndex(workspace, workerIndexer());
+const index = new WorkspaceIndex(
+  workspace,
+  inVsCode
+    ? workerIndexer(() => import("./vscode/worker.ts").then((m) => new m.default()))
+    : workerIndexer(),
+);
 // Other files changed: their headings may fix (or break) this document's links.
 index.subscribe(() => {
   if (latest) scheduleAnalysis(latest, latestSource);
@@ -667,6 +755,7 @@ function setMode(next: Mode, initial = false): void {
   } catch {
     /* ignore */
   }
+  saveTabState();
 
   if (next !== "edit") renderNow();
   updateSection();
@@ -757,6 +846,10 @@ async function openPath(path: string, record = true): Promise<boolean> {
   const host = workspace.host;
   if (!host) return false;
   if (path === current.path) return true;
+  if (vscode) {
+    vscode.postMessage({ type: "open", path });
+    return false;
+  }
   if (!isMarkdown(path)) {
     // Not something the editor shows: let the browser open it.
     const url = URL.createObjectURL(await host.readBlob(path));
@@ -776,10 +869,7 @@ async function openPath(path: string, record = true): Promise<boolean> {
 function reveal(anchor: string | null, line?: number): void {
   const headings = latest?.headings ?? [];
   if (anchor) {
-    const slug = slugify(anchor);
-    const heading =
-      headings.find((h) => h.id === anchor) ??
-      headings.find((h) => h.id === slug || slugify(h.text) === slug);
+    const heading = findHeading(headings, anchor);
     if (heading) {
       jumpToHeading(heading);
       return;
@@ -801,6 +891,10 @@ function refreshBacklinks(): void {
 
 /** Open a file at a line; in the editor, select the given range (a backlink). */
 async function openAt(path: string, line: number, from: number, to: number): Promise<void> {
+  if (vscode && path !== current.path) {
+    vscode.postMessage({ type: "open", path, line });
+    return;
+  }
   if (!(await openPath(path))) return;
   if (mode === "preview") {
     reveal(null, line);
@@ -1162,7 +1256,25 @@ async function followHref(href: string, wikiTarget?: string): Promise<void> {
       path = resolved.path;
     }
   }
+  if (vscode && path !== current.path && isMarkdown(path)) {
+    // VS Code opens it; the text editor needs a line, Markdown Studio takes the heading.
+    const line = anchor ? headingLine(index.headingsOf(path) ?? [], anchor) : undefined;
+    vscode.postMessage({ type: "open", path, anchor: anchor ?? undefined, line });
+    return;
+  }
   if (await openPath(path)) reveal(anchor);
+}
+
+/** The line of the heading an anchor names (by id, or by text for wiki links). */
+function findHeading(headings: Heading[], anchor: string): Heading | undefined {
+  const slug = slugify(anchor);
+  return (
+    headings.find((h) => h.id === anchor) ??
+    headings.find((h) => h.id === slug || slugify(h.text) === slug)
+  );
+}
+function headingLine(headings: Heading[], anchor: string): number | undefined {
+  return findHeading(headings, anchor)?.line;
 }
 
 /** Ctrl+click on a link in the editor. */
@@ -1553,6 +1665,7 @@ function reportError(err: unknown): void {
 window.addEventListener(
   "keydown",
   (e) => {
+    if (inVsCode) return;
     const mod = isMac ? e.metaKey : e.ctrlKey;
     // Alt+Left / Alt+Right: back and forward through linked files (only when there is
     // somewhere to go, so the editor keeps the keys otherwise).
@@ -1595,13 +1708,14 @@ window.addEventListener(
 window.addEventListener("beforeprint", () => renderNow());
 
 window.addEventListener("beforeunload", (e) => {
+  if (inVsCode) return;
   if ((current.handle || current.path) && isDirty()) e.preventDefault();
 });
 
 // The mouse's back and forward buttons would leave the app: use them for linked files.
 for (const type of ["mousedown", "mouseup"] as const) {
   window.addEventListener(type, (e) => {
-    if (e.button !== 3 && e.button !== 4) return;
+    if (inVsCode || (e.button !== 3 && e.button !== 4)) return;
     e.preventDefault();
     if (type === "mouseup") void (e.button === 3 ? goBack() : goForward()).catch(reportError);
   });
@@ -1610,7 +1724,7 @@ for (const type of ["mousedown", "mouseup"] as const) {
 // No file watching in the browser: look again when the user comes back to the app.
 let lastFocusCheck = 0;
 window.addEventListener("focus", () => {
-  if (!workspace.host || Date.now() - lastFocusCheck < 1500) return;
+  if (inVsCode || !workspace.host || Date.now() - lastFocusCheck < 1500) return;
   lastFocusCheck = Date.now();
   void workspace.refresh().catch(() => undefined);
   void reloadIfChanged().catch(() => undefined);
@@ -1647,7 +1761,7 @@ window.addEventListener("drop", (e) => {
     return;
   }
   const item = [...(e.dataTransfer?.items ?? [])].find((i) => i.kind === "file");
-  if (!item) return;
+  if (!item || inVsCode) return;
   e.preventDefault();
   const reading = readDropped(item);
   void (async () => {
@@ -1664,6 +1778,7 @@ window.addEventListener("drop", (e) => {
 
 // ── Boot ─────────────────────────────────────────────────────
 
+const tabState = inVsCode ? readTabState() : {};
 const storedMode = (() => {
   try {
     return localStorage.getItem(MODE_KEY) as Mode | null;
@@ -1671,8 +1786,9 @@ const storedMode = (() => {
     return null;
   }
 })();
+const startMode = tabState.mode ?? storedMode;
 updateTitle();
-setMode(storedMode === "edit" || storedMode === "split" ? storedMode : "preview", true);
+setMode(startMode === "edit" || startMode === "split" ? startMode : "preview", true);
 renderNow();
 
 /** Reopen the folder that was open last time (silently if the browser still allows it). */
@@ -1696,10 +1812,184 @@ async function restoreFolder(): Promise<void> {
     tree.setPending(folder.name);
   }
 }
-const restoring = restoreFolder().catch((err) => console.warn("Could not reopen the folder", err));
-void reattachDraft().catch((err) => console.warn("Could not reattach the draft", err));
-// Leaving the page: write the draft now rather than after the debounce.
-window.addEventListener("pagehide", writeDraft);
+const restoring = inVsCode
+  ? Promise.resolve()
+  : restoreFolder().catch((err) => console.warn("Could not reopen the folder", err));
+if (!inVsCode) {
+  void reattachDraft().catch((err) => console.warn("Could not reattach the draft", err));
+  // Leaving the page: write the draft now rather than after the debounce.
+  window.addEventListener("pagehide", writeDraft);
+}
+
+// ── VS Code ──────────────────────────────────────────────────
+
+/**
+ * This tab's mode and position. VS Code keeps a webview's state while its tab is hidden or
+ * moved, and the page starts again from it.
+ */
+interface TabState {
+  mode?: Mode;
+  line?: number;
+}
+function readTabState(): TabState {
+  return (vscode?.getState() as TabState | undefined) ?? {};
+}
+let tabStateTimer = 0;
+function saveTabState(): void {
+  if (!vscode || !sync) return; // nothing to remember before the document is in
+  clearTimeout(tabStateTimer);
+  tabStateTimer = window.setTimeout(() => {
+    const line = mode === "edit" ? editorTopLine(view) : previewTopLine(previewPane);
+    vscode?.setState({ mode, line } satisfies TabState);
+  }, 200);
+}
+if (vscode) {
+  previewPane.addEventListener("scroll", saveTabState, { passive: true });
+  view.scrollDOM.addEventListener("scroll", saveTabState, { passive: true });
+}
+
+/** Back where this tab was, once the preview has its final layout. */
+function restorePosition(line: number): void {
+  void preview.settled().then(() =>
+    requestAnimationFrame(() => {
+      if (mode !== "preview") scrollEditorToLine(view, line);
+      if (mode !== "edit") scrollPreviewToLine(previewPane, line);
+    }),
+  );
+}
+
+/**
+ * Export in VS Code: the page is built here, VS Code saves it (its save dialog), prints it
+ * (through the browser) or copies it.
+ */
+async function exportForVsCode(command: ExportCommand): Promise<void> {
+  if (!vscode) return;
+  const name = `${stem(current.name)}.html`;
+  if (command === "copyHtml") {
+    try {
+      await commands.copyHtml(); // rich HTML, if the webview may write the clipboard
+    } catch {
+      const copy = await staticCopy(await settledPreview());
+      const html = `<article class="markdown-body">${copy.innerHTML}</article>`;
+      vscode.postMessage({ type: "export", action: "copy", name, html });
+    }
+    return;
+  }
+  const print = command === "print";
+  const html = await exportHtml(
+    await settledPreview(),
+    documentTitle(),
+    print ? "light" : undefined,
+  );
+  vscode.postMessage({ type: "export", action: print ? "print" : "save", name, html });
+}
+
+let settingsApplied = false;
+/** VS Code's settings: on start and whenever they change. */
+function applySettings(settings: Settings): void {
+  compat.setTargets(settings.targets);
+  const wasOn = problemsOn;
+  problemsOn = settings.problems;
+  // A new tab (nothing remembered) opens in the default mode.
+  if (!settingsApplied && !tabState.mode) setMode(settings.defaultMode);
+  settingsApplied = true;
+  // Targets or reporting changed: analyse again (the extension cleared what it had).
+  if (latest && (problemsOn || wasOn)) scheduleAnalysis(latest, latestSource);
+}
+
+/** The folder, reached through the extension; null for an untitled document. */
+let vsHost: VsCodeHost | null = null;
+
+/** Files changed on disk: list the folder again, reload changed images. */
+function filesChanged(): void {
+  void workspace.refresh().catch(() => undefined);
+  void imageUrls.revalidate().then((changed) => changed && preview.refresh());
+}
+
+/** Apply changes that came from VS Code (they are VS Code's to undo, not ours). */
+function applyFromHost(edits: TextEdit[]): void {
+  if (edits.length)
+    view.dispatch({
+      changes: edits,
+      annotations: [fromHost.of(true), Transaction.addToHistory.of(false)],
+    });
+}
+
+/** VS Code's text: on open, after a change made elsewhere (undo, another editor), or a refusal. */
+function receiveDocument(message: Extract<ToWebview, { type: "document" }>): void {
+  const local = view.state.doc.toString();
+  current = {
+    name: message.name,
+    content: message.text,
+    handle: null,
+    path: message.folder?.path,
+  };
+  if (!vsHost && message.folder) {
+    vsHost = new VsCodeHost(message.folder.name, (m) => vscode?.postMessage(m));
+    folderLoading = workspace
+      .open(vsHost)
+      .catch(reportError)
+      .finally(() => (folderLoading = null));
+  }
+  if (!sync || message.resync) {
+    const first = !sync;
+    if (sync) sync.reset(message.text, message.version);
+    else
+      sync = new DocumentSync(message.text, message.version, (edit) =>
+        vscode?.postMessage({ type: "edit", ...edit }),
+      );
+    const change = minimalChange(local, message.text);
+    applyFromHost(change ? [change] : []);
+    if (first) {
+      view.dispatch({ effects: hostReadOnly.reconfigure([]) });
+      renderNow();
+      const line = readTabState().line;
+      if (line && line > 1) restorePosition(line);
+    }
+  } else {
+    applyFromHost(sync.received(message.text, message.version, local, message.applied));
+    sync.changed(view.state.doc.toString()); // local edits VS Code has not seen yet
+  }
+  updateTitle();
+}
+
+if (vscode) {
+  followVsCodeTheme();
+  window.addEventListener("message", (event: MessageEvent<ToWebview>) => {
+    const message = event.data;
+    switch (message?.type) {
+      case "document":
+        receiveDocument(message);
+        sendProblems();
+        break;
+      case "ack":
+        sync?.ack(message.id, message.version, view.state.doc.toString());
+        sendProblems();
+        break;
+      case "settings":
+        applySettings(message);
+        break;
+      case "command":
+        void exportForVsCode(message.command).catch(reportError);
+        break;
+      case "reject":
+        sync?.reject(message.id, view.state.doc.toString());
+        break;
+      case "fs":
+        vsHost?.answer(message);
+        break;
+      case "files-changed":
+        filesChanged();
+        break;
+      case "reveal": {
+        const { anchor, line } = message;
+        void preview.settled().then(() => reveal(anchor ?? null, line));
+        break;
+      }
+    }
+  });
+  vscode.postMessage({ type: "ready" });
+}
 
 // ── Installed app ────────────────────────────────────────────
 
@@ -1711,14 +2001,15 @@ interface LaunchQueue {
 }
 
 /** A .md file opened from the system (the installed app is registered for Markdown files). */
-(window as { launchQueue?: LaunchQueue }).launchQueue?.setConsumer((params) => {
-  const handle = params.files.find((f): f is FileSystemFileHandle => f.kind === "file");
-  if (!handle) return;
-  // After the folder is back, so a file inside it opens as part of the folder.
-  void restoring.then(() => openFileHandle(handle)).catch(reportError);
-});
+if (!inVsCode)
+  (window as { launchQueue?: LaunchQueue }).launchQueue?.setConsumer((params) => {
+    const handle = params.files.find((f): f is FileSystemFileHandle => f.kind === "file");
+    if (!handle) return;
+    // After the folder is back, so a file inside it opens as part of the folder.
+    void restoring.then(() => openFileHandle(handle)).catch(reportError);
+  });
 
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
+if (import.meta.env.PROD && !inVsCode && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`)
