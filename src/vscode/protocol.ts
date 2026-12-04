@@ -10,7 +10,14 @@ export type ToWebview = {
   text: string;
   /** VS Code's version number of the document, which grows with every change. */
   version: number;
+  /** The file name, for the outline and exports. */
+  name: string;
 };
 
 /** Webview → extension. */
 export type ToExtension = { type: "ready" };
+
+/** Whether a document message is newer than the last one applied (messages can overtake). */
+export function isNewer(message: { version: number }, applied: number): boolean {
+  return message.version > applied;
+}

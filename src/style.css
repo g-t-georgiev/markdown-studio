@@ -1428,3 +1428,13 @@ body {
     break-after: avoid;
   }
 }
+
+/* ── Inside VS Code ───────────────────────────────────────────
+   The document is VS Code's: no file name or file menu (the tab shows the name; saving and
+   opening are VS Code's). The side panel button stays. */
+
+#app[data-host="vscode"] .file-name,
+#app[data-host="vscode"] .file-menu,
+#app[data-host="vscode"] .drop-overlay {
+  display: none;
+}

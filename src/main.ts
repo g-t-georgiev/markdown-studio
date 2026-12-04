@@ -2,7 +2,7 @@ import "github-markdown-css/github-markdown.css";
 import "./style.css";
 
 import { markdownLanguage } from "@codemirror/lang-markdown";
-import { Transaction } from "@codemirror/state";
+import { Annotation, EditorState, Transaction } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { detectFeatures } from "./compat/detect.ts";
 import { evaluate, type Issue } from "./compat/evaluate.ts";
@@ -36,7 +36,9 @@ import type { RenderedMarkdown } from "./preview/pipeline.ts";
 import type { Heading } from "./preview/rehypeHeadings.ts";
 import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import { slugify } from "./preview/remarkInline.ts";
+import { inVsCode, vscode } from "./platform.ts";
 import welcome from "./sample.md?raw";
+import { isNewer, type ToWebview } from "./vscode/protocol.ts";
 import {
   editorTopLine,
   previewTopLine,
@@ -108,6 +110,7 @@ const keys = (combo: string) => (isMac ? combo.replace("Ctrl+", "⌘") : combo);
 // ── DOM skeleton ─────────────────────────────────────────────
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
+app.dataset.host = inVsCode ? "vscode" : "browser";
 app.innerHTML = `
   <div class="file-chip" title="File">
     <button type="button" class="file-name"></button>
@@ -163,6 +166,7 @@ interface Draft {
 let restoredDraft: Draft | null = null;
 
 function loadInitialDoc(): string {
+  if (inVsCode) return "";
   try {
     const stored = localStorage.getItem(DRAFT_KEY);
     const draft = stored ? (JSON.parse(stored) as Draft) : null;
@@ -291,6 +295,7 @@ const view: EditorView = createEditor({
     scheduleRender();
   },
   extensions: [
+    ...(inVsCode ? hostOwnsDocument() : []),
     compatHighlight,
     linkLint,
     tableAssist,
@@ -333,11 +338,26 @@ const view: EditorView = createEditor({
   ],
 });
 
+/** A document change that came from VS Code. */
+const fromHost = Annotation.define<boolean>();
+
+/**
+ * In VS Code the document is VS Code's: until edits are sent back to it, the only changes
+ * allowed are the ones that come from VS Code, so nothing can drift from the file.
+ */
+function hostOwnsDocument() {
+  return [
+    EditorState.readOnly.of(true),
+    EditorState.transactionFilter.of((tr) => (tr.docChanged && !tr.annotation(fromHost) ? [] : tr)),
+  ];
+}
+
 let draftTimer = 0;
 let draftHandle: FileSystemFileHandle | null = null;
 
 /** Remember the document for the next visit (soon, not on every keystroke). */
 function persistDraft(): void {
+  if (inVsCode) return;
   clearTimeout(draftTimer);
   draftTimer = window.setTimeout(writeDraft, 400);
 }
@@ -540,14 +560,15 @@ const outline = new OutlineView({
   visible: () => side.showing("outline"),
 });
 
-side.addTab({
-  id: "files",
-  label: "Files",
-  shortcut: keys("Ctrl+Shift+E"),
-  el: tree.el,
-  onShow: () => tree.render(),
-  focus: () => tree.focus(),
-});
+if (!inVsCode)
+  side.addTab({
+    id: "files",
+    label: "Files",
+    shortcut: keys("Ctrl+Shift+E"),
+    el: tree.el,
+    onShow: () => tree.render(),
+    focus: () => tree.focus(),
+  });
 const backlinks = new BacklinksView({
   visible: () => side.showing("links"),
   onOpen: (path, line, from, to) => void openAt(path, line, from, to).catch(reportError),
@@ -563,12 +584,13 @@ side.addTab({
   onShow: () => outline.render(),
   focus: () => outline.focus(),
 });
-side.addTab({
-  id: "links",
-  label: "Links",
-  el: backlinks.el,
-  onShow: () => refreshBacklinks(),
-});
+if (!inVsCode)
+  side.addTab({
+    id: "links",
+    label: "Links",
+    el: backlinks.el,
+    onShow: () => refreshBacklinks(),
+  });
 fileChip.prepend(side.button);
 app.append(side.panel);
 side.restore("outline");
@@ -1553,6 +1575,7 @@ function reportError(err: unknown): void {
 window.addEventListener(
   "keydown",
   (e) => {
+    if (inVsCode) return;
     const mod = isMac ? e.metaKey : e.ctrlKey;
     // Alt+Left / Alt+Right: back and forward through linked files (only when there is
     // somewhere to go, so the editor keeps the keys otherwise).
@@ -1595,13 +1618,14 @@ window.addEventListener(
 window.addEventListener("beforeprint", () => renderNow());
 
 window.addEventListener("beforeunload", (e) => {
+  if (inVsCode) return;
   if ((current.handle || current.path) && isDirty()) e.preventDefault();
 });
 
 // The mouse's back and forward buttons would leave the app: use them for linked files.
 for (const type of ["mousedown", "mouseup"] as const) {
   window.addEventListener(type, (e) => {
-    if (e.button !== 3 && e.button !== 4) return;
+    if (inVsCode || (e.button !== 3 && e.button !== 4)) return;
     e.preventDefault();
     if (type === "mouseup") void (e.button === 3 ? goBack() : goForward()).catch(reportError);
   });
@@ -1647,7 +1671,7 @@ window.addEventListener("drop", (e) => {
     return;
   }
   const item = [...(e.dataTransfer?.items ?? [])].find((i) => i.kind === "file");
-  if (!item) return;
+  if (!item || inVsCode) return;
   e.preventDefault();
   const reading = readDropped(item);
   void (async () => {
@@ -1696,10 +1720,40 @@ async function restoreFolder(): Promise<void> {
     tree.setPending(folder.name);
   }
 }
-const restoring = restoreFolder().catch((err) => console.warn("Could not reopen the folder", err));
-void reattachDraft().catch((err) => console.warn("Could not reattach the draft", err));
-// Leaving the page: write the draft now rather than after the debounce.
-window.addEventListener("pagehide", writeDraft);
+const restoring = inVsCode
+  ? Promise.resolve()
+  : restoreFolder().catch((err) => console.warn("Could not reopen the folder", err));
+if (!inVsCode) {
+  void reattachDraft().catch((err) => console.warn("Could not reattach the draft", err));
+  // Leaving the page: write the draft now rather than after the debounce.
+  window.addEventListener("pagehide", writeDraft);
+}
+
+// ── VS Code ──────────────────────────────────────────────────
+
+let hostVersion = -1;
+/** The document as VS Code has it: shown as is, with nothing unsaved on our side. */
+function receiveDocument(message: Extract<ToWebview, { type: "document" }>): void {
+  if (!isNewer(message, hostVersion)) return;
+  const first = hostVersion < 0;
+  hostVersion = message.version;
+  current = { name: message.name, content: message.text, handle: null };
+  savedContent = message.text;
+  const change = minimalChange(view.state.doc.toString(), message.text);
+  if (change)
+    view.dispatch({
+      changes: change,
+      annotations: [fromHost.of(true), Transaction.addToHistory.of(false)],
+    });
+  updateTitle();
+  if (first) renderNow();
+}
+if (vscode) {
+  window.addEventListener("message", (event: MessageEvent<ToWebview>) => {
+    if (event.data?.type === "document") receiveDocument(event.data);
+  });
+  vscode.postMessage({ type: "ready" });
+}
 
 // ── Installed app ────────────────────────────────────────────
 
@@ -1711,14 +1765,15 @@ interface LaunchQueue {
 }
 
 /** A .md file opened from the system (the installed app is registered for Markdown files). */
-(window as { launchQueue?: LaunchQueue }).launchQueue?.setConsumer((params) => {
-  const handle = params.files.find((f): f is FileSystemFileHandle => f.kind === "file");
-  if (!handle) return;
-  // After the folder is back, so a file inside it opens as part of the folder.
-  void restoring.then(() => openFileHandle(handle)).catch(reportError);
-});
+if (!inVsCode)
+  (window as { launchQueue?: LaunchQueue }).launchQueue?.setConsumer((params) => {
+    const handle = params.files.find((f): f is FileSystemFileHandle => f.kind === "file");
+    if (!handle) return;
+    // After the folder is back, so a file inside it opens as part of the folder.
+    void restoring.then(() => openFileHandle(handle)).catch(reportError);
+  });
 
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
+if (import.meta.env.PROD && !inVsCode && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`)

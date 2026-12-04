@@ -32,6 +32,14 @@ An update must replace the installed extension, never sit next to it or require 
   - **Marketplace and Open VSX:** the release workflow publishes there too once their tokens are added as repository secrets. Then VS Code (and VSCodium, Cursor and others through Open VSX) updates the extension automatically like any other.
 - **Branch builds** (`.vsix` artifacts from CI) are for testing. They carry the version of the branch they come from, so installing one replaces the installed extension too; the update check only offers releases.
 
+### Going back to an earlier version
+
+Nothing prevents a downgrade; only VS Code's command line asks for `--force` as a safeguard.
+
+- **From a `.vsix`:** install the older file with **Extensions: Install from VSIX…** (or `code --install-extension <file> --force`). It replaces the installed version in place, like an update.
+- **From the Marketplace or Open VSX:** the extension's gear menu offers **Install Specific Version…**, listing the published versions. VS Code then stops auto-updating that extension until the user turns it back on. This comes with publishing, no code of ours.
+- **The built-in update check respects a rollback:** when the installed version is lower than one it has already installed or offered, it treats that as a deliberate choice and does not offer that version again (only a newer one), and its notification has **Skip this version**.
+
 ## Architecture
 
 ### Package layout
@@ -52,6 +60,9 @@ An update must replace the installed extension, never sit next to it or require 
 
 - **Browser platform:** what the app does now.
 - **VS Code platform:** the document comes from the extension and changes go back to it; no file menu, drafts, recent list or service worker; settings and UI state go to the webview state and VS Code settings; links to other files open through VS Code.
+- **Keyboard:** inside VS Code the app's window-wide shortcuts (Ctrl+E, `Ctrl+\`, Ctrl+S, Ctrl+P, Ctrl+Shift+E/O, Alt+Left/Right) are left to VS Code, whose bindings users expect. Editor shortcuts inside CodeMirror (bold, links, tables) stay. The app's own commands get contributed keybindings later, active only when the Markdown Studio editor has focus.
+
+Done in step 2: `src/platform.ts` detects the webview; `main.ts` takes the document from the extension and keeps it read-only (a transaction filter lets through only changes that come from VS Code) until step 3 sends edits back. The Files and Links tabs are hidden until step 4 provides a folder.
 
 The editor, preview, analyzer, outline, link tools and side panel are shared unchanged.
 
@@ -65,7 +76,7 @@ The editor, preview, analyzer, outline, link tools and side panel are shared unc
 ### The workspace host (step 4)
 
 - `VsCodeHost` implements `WorkspaceHost` in the webview by messaging the extension, which uses `workspace.fs` and `workspace.findFiles` on the workspace folder that holds the document. Files outside any folder work as single documents.
-- The index worker, link checks across files, completion, backlinks, renames and relative images all work through it unchanged.
+- The index worker, link checks across files, completion, backlinks, renames and relative images all work through it unchanged. A webview cannot start a worker from a resource URL, so the worker script is loaded through a `blob:` URL there.
 - Following a link opens the file in VS Code (in Markdown Studio when it is the default for Markdown, otherwise the text editor), at the heading.
 - File system watchers replace the browser's "check on focus", so the index and images refresh as files change.
 
