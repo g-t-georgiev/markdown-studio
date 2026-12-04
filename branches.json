@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T13:50:44Z",
+  "generatedAt": "2026-12-04T13:55:31Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "6617fbc23d41e667cc849a7574b864ec4f02de7e",
-      "date": "2026-12-04T15:47:31+02:00",
+      "sha": "a6ecfc033a4535a832e5c7d0e5b361176fd3cc15",
+      "date": "2026-12-04T15:55:14+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: v0.7.2 Pages from GitHub Actions, VS Code tests, MIT license",
+      "subject": "fix(pages): deploy only from the newest publish, never cancel",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
         "sha": "6617fbc23d41e667cc849a7574b864ec4f02de7e",
         "run": "47347290377",
         "builtAt": "2026-12-04T13:48:01Z"
-      }
-    },
-    {
-      "name": "fix/pages-superseded-deploys",
-      "sha": "1757b85fe4e3227128af0b181deaf0fb74d7bf7d",
-      "date": "2026-12-04T15:50:28+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "fix(pages): deploy only from the newest publish, never cancel",
-      "path": "branch/fix-pages-superseded-deploys/",
-      "build": {
-        "branch": "fix/pages-superseded-deploys",
-        "sha": "1757b85fe4e3227128af0b181deaf0fb74d7bf7d",
-        "run": "47347742390",
-        "builtAt": "2026-12-04T13:50:44Z"
       }
     },
     {
