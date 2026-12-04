@@ -1,7 +1,21 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T08:51:36Z",
+  "generatedAt": "2026-12-04T08:55:23Z",
   "branches": [
+    {
+      "name": "chore/vscode-extension-plan",
+      "sha": "437bfda8746b16c2fd33eef89fb10c6b40d1749d",
+      "date": "2026-12-04T10:55:07+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "docs: plan the VS Code extension",
+      "path": "branch/chore-vscode-extension-plan/",
+      "build": {
+        "branch": "chore/vscode-extension-plan",
+        "sha": "437bfda8746b16c2fd33eef89fb10c6b40d1749d",
+        "run": "47301732898",
+        "builtAt": "2026-12-04T08:55:22Z"
+      }
+    },
     {
       "name": "dev",
       "sha": "42079be5c38684d343038661193877dfe2f77c9d",
