@@ -36,6 +36,8 @@ Then a `dev` → `main` release (v0.8.0), the first one that ships installers.
 - The window loads the web build (`dist/`, built with a relative base and without the service worker); `bun run tauri dev` uses the Vite dev server.
 - `.github/workflows/desktop.yml`: `tauri build` on `windows-latest`, `macos-latest` and `ubuntu-latest` (Rust cache), uploading the installers: NSIS `.exe` and `.msi`, `.dmg`, `.AppImage` and `.deb`.
 - Scripts: `bun run tauri` (the CLI), `bun run build:desktop`.
+- `Cargo.lock` is not committed yet: it needs `cargo`, so CI resolves the dependencies on each build. The first `bun run tauri dev` on the personal PC creates it; commit it then, so builds stay reproducible.
+- The webview has no Content Security Policy yet (`csp: null`); step 2 sets one once the app runs and its needs (workers from `blob:`, `data:` images, KaTeX fonts) can be checked.
 
 ### 2. Platform
 

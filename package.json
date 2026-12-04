@@ -11,6 +11,8 @@
     "check": "vp check",
     "test": "vp test",
     "build:extension": "bun scripts/vsix.ts",
+    "build:desktop": "tauri build",
+    "tauri": "tauri",
     "test:vscode": "bun run build:extension --tests && vscode-test --config vscode/.vscode-test.mjs",
     "test:smoke": "bun run build:extension && bun vscode/test/smoke/smoke.ts",
     "release:version": "bun scripts/release.ts set"
@@ -27,6 +29,7 @@
     "@codemirror/view": "^6.44.2",
     "@lezer/highlight": "^1.2.5",
     "@lezer/markdown": "^1.8.3",
+    "@tauri-apps/api": "^2.13.0",
     "character-entities": "^2.0.2",
     "codemirror": "^6.0.2",
     "gemoji": "^8.1.0",
@@ -53,6 +56,7 @@
     "vfile": "^6.0.3"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",
     "@types/mocha": "^10.0.10",

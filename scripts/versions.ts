@@ -5,6 +5,11 @@
 
 /** The extension's identity in VS Code. Changing it makes a new extension, not an update. */
 export const EXTENSION_ID = { publisher: "g-t-georgiev", name: "markdown-studio" } as const;
+/**
+ * The desktop app's identifier (tauri.conf.json): installers, file associations, its data
+ * folder and the updater key on it, so changing it would install a second app.
+ */
+export const DESKTOP_ID = "io.github.g-t-georgiev.markdown-studio";
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
 

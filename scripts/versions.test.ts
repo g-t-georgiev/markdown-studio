@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 import {
   compareVersions,
+  DESKTOP_ID,
   EXTENSION_ID,
   extensionManifest,
   latestTag,
@@ -54,5 +55,19 @@ describe("the extension manifest", () => {
     const manifest = extensionManifest(template, "0.7.0");
     expect(manifest.version).toBe("0.7.0");
     expect(manifest).not.toHaveProperty("//");
+  });
+});
+
+describe("the desktop app", () => {
+  const config = JSON.parse(
+    readFileSync(new URL("../src-tauri/tauri.conf.json", import.meta.url), "utf8"),
+  ) as { identifier: string; version: string };
+
+  it("keeps its identifier, so new builds update the installed app", () => {
+    expect(config.identifier).toBe(DESKTOP_ID);
+  });
+
+  it("takes the product version from package.json", () => {
+    expect(config.version).toBe("../package.json");
   });
 });

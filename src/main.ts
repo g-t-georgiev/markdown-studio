@@ -36,7 +36,7 @@ import type { RenderedMarkdown } from "./preview/pipeline.ts";
 import type { Heading } from "./preview/rehypeHeadings.ts";
 import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import { slugify } from "./preview/remarkInline.ts";
-import { inVsCode, vscode } from "./platform.ts";
+import { inTauri, inVsCode, vscode } from "./platform.ts";
 import welcome from "./sample.md?raw";
 import type { ExportCommand, Settings, ToWebview } from "./vscode/protocol.ts";
 import { VsCodeHost } from "./vscode/host.ts";
@@ -2004,7 +2004,7 @@ if (!inVsCode)
     void restoring.then(() => openFileHandle(handle)).catch(reportError);
   });
 
-if (import.meta.env.PROD && !inVsCode && "serviceWorker" in navigator) {
+if (import.meta.env.PROD && !inVsCode && !inTauri && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`)
