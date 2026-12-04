@@ -17,6 +17,12 @@
     "fs:allow-mkdir",
     "fs:allow-remove",
     "fs:allow-watch",
-    "fs:allow-unwatch"
+    "fs:allow-unwatch",
+    "opener:default",
+    {
+      "identifier": "opener:allow-open-path",
+      "allow": [{ "path": "**" }]
+    },
+    "clipboard-manager:allow-write-html"
   ]
 }

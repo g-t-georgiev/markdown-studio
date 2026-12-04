@@ -41,6 +41,14 @@ import { slugify } from "./preview/remarkInline.ts";
 import { inTauri, inVsCode, vscode } from "./platform.ts";
 import { handleAt } from "./tauri/fsAccess.ts";
 import { onDesktopDrop, onOpenedPaths, sortOpened } from "./tauri/open.ts";
+import {
+  absolutePath,
+  copyRichText,
+  onMac,
+  openExternal,
+  openWithSystem,
+  printInBrowser,
+} from "./tauri/system.ts";
 import { watchFolder } from "./tauri/watch.ts";
 import { guardWindowClose, setWindowTitle } from "./tauri/window.ts";
 import welcome from "./sample.md?raw";
@@ -853,7 +861,13 @@ async function openPath(path: string, record = true): Promise<boolean> {
     return false;
   }
   if (!isMarkdown(path)) {
-    // Not something the editor shows: let the browser open it.
+    // Not something the editor shows: the desktop app hands it to the system's app for it.
+    const absolute = inTauri && host instanceof BrowserHost ? absolutePath(host.root, path) : null;
+    if (absolute) {
+      await openWithSystem(absolute);
+      return false;
+    }
+    // In the browser, a new tab shows it.
     const url = URL.createObjectURL(await host.readBlob(path));
     window.open(url, "_blank", "noopener");
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
@@ -1220,7 +1234,8 @@ async function offerCreate(path: string): Promise<boolean> {
  */
 async function followHref(href: string, wikiTarget?: string): Promise<void> {
   if (EXTERNAL.test(href)) {
-    window.open(href, "_blank", "noopener,noreferrer");
+    if (inTauri) await openExternal(href);
+    else window.open(href, "_blank", "noopener,noreferrer");
     return;
   }
   if (href.startsWith("#") && wikiTarget === undefined) {
@@ -1577,12 +1592,16 @@ const commands = {
     );
   },
   async print() {
-    await printHtml(await exportHtml(await settledPreview(), documentTitle(), "light"));
+    const html = await exportHtml(await settledPreview(), documentTitle(), "light");
+    await (inTauri && onMac ? printInBrowser(html) : printHtml(html));
   },
   async copyHtml() {
     const root = await settledPreview();
     const copy = await staticCopy(root);
     const html = `<article class="markdown-body">${copy.innerHTML}</article>`;
+    // The desktop app writes through the system clipboard: WebKit may refuse a write that
+    // comes after the awaits above.
+    if (inTauri) return copyRichText(html, root.innerText);
     await navigator.clipboard.write([
       new ClipboardItem({
         "text/html": new Blob([html], { type: "text/html" }),

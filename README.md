@@ -152,6 +152,7 @@ src/
   ui/contextMenu.ts     small floating menu (the tree's right-click menu)
   export/html.ts        HTML export, printing and Copy as HTML
   export/css.ts         picks the CSS rules an export needs (pure)
+  export/autoPrint.ts   a page that prints itself once loaded (VS Code, desktop on macOS)
   vscode/webview.ts     the app's entry inside the VS Code webview (protocol.ts: its messages)
   vscode/sync.ts        keeps the webview's text in step with the VS Code document (pure)
   vscode/host.ts        WorkspaceHost over messages to the extension
@@ -162,6 +163,7 @@ src/
   tauri/window.ts       desktop window title and the unsaved-changes guard on close
   tauri/watch.ts        watches the open folder in the desktop app
   tauri/open.ts         files opened from the system or dropped on the desktop window
+  tauri/system.ts       links, files, printing and the clipboard through the system
   workspace/startWorker.ts  starts the index worker (swapped for vscode/worker.ts in the webview build)
   pwa/serviceWorker.ts  the service worker source, generated at build time (plugin in vite.config.ts)
   preview/parse.ts      the DOM-free parse half of the pipeline (also used by the worker)

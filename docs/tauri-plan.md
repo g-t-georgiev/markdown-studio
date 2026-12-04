@@ -90,6 +90,13 @@ Done in step 4:
 - Export HTML and Copy as HTML as in the browser; saving goes through the native dialog.
 - Print or Save as PDF: the webview's print where it has one (WebView2, WKWebView), else the exported HTML in the default browser, as in VS Code.
 
+Done in step 5:
+
+- Export HTML already worked since step 2: it saves through the app's own save picker, so the native dialog opens, starting in the open folder.
+- Print or Save as PDF: WebView2 (Windows) and WebKitGTK (Linux) print the export from the hidden frame, as in the browser. WKWebView (macOS) cannot print from the page, so there the export goes to the app's cache folder and opens in the default browser, which shows the print dialog itself (`print_in_browser` in `lib.rs`; `withAutoPrint`, now shared with the extension in `src/export/autoPrint.ts`).
+- Copy as HTML writes rich text and plain text through `plugin-clipboard-manager`: WebKit may refuse a clipboard write that comes after the wait for the preview to settle.
+- Found while doing this: links did nothing in the desktop app (a webview opens no new windows). `plugin-opener` now opens web and mail links in the default apps (`opener:default`), and its script takes the preview's `target="_blank"` clicks. Non-Markdown files of the folder (PDFs, images) open in the system's app for them instead of a browser tab (`src/tauri/system.ts`).
+
 ### 6. Updates
 
 - `plugin-updater` checks GitHub Releases for `latest.json` and offers to install a newer version in place, then restart; a setting turns the check off.
@@ -115,7 +122,7 @@ Done in step 4:
 - [ ] **Platform (step 2):** Open, Save, Save As (the native dialogs); the window title and unsaved marker; closing with unsaved changes (Save / Don't Save / Cancel); unsaved text comes back after a restart, linked to its file; Open Folder, the tree, saving in the folder; the recent list after a restart.
 - [ ] **Workspace (step 3):** open a folder; tree, links, images, backlinks, renames; files changed outside the app; the folder reopens after a restart without asking.
 - [ ] **Files (step 4):** double-click a `.md` file with the app closed and with it open; a second file opens in the same window; recent files; dropping a Markdown file, a folder and an image (on Windows: whether saving a dropped file writes to it or WebView2 asks for permission).
-- [ ] **Export (step 5):** Export HTML, Copy as HTML, Print or Save as PDF.
+- [ ] **Export (step 5):** Export HTML, Copy as HTML (paste into Word or a mail), Print or Save as PDF (on macOS: in the browser; on Linux: that WebKitGTK shows the print dialog); a web link in the preview and a link to a PDF in the folder open in their apps.
 - [ ] **Updates (step 6):** install an older build, then check that Update installs the release and restarts.
 
 ## Limits

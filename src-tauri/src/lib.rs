@@ -18,6 +18,17 @@ fn take_opened_files(opened: tauri::State<'_, Opened>) -> Vec<String> {
     std::mem::take(&mut *opened.0.lock().unwrap())
 }
 
+/// Print an exported page from the default browser: WKWebView (macOS) cannot print from the
+/// page. The page (which opens the print dialog itself) goes to the app's cache folder.
+#[tauri::command]
+fn print_in_browser(app: tauri::AppHandle, html: String) -> Result<(), String> {
+    let folder = app.path().app_cache_dir().map_err(|e| e.to_string())?.join("print");
+    std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+    let file = folder.join("print.html");
+    std::fs::write(&file, html).map_err(|e| e.to_string())?;
+    tauri_plugin_opener::open_path(&file, None::<&str>).map_err(|e| e.to_string())
+}
+
 /// The paths among a launch's arguments (the first is the program), relative to `cwd`.
 fn paths_in_args(args: &[String], cwd: &Path) -> Vec<PathBuf> {
     args.iter()
@@ -65,11 +76,14 @@ pub fn run() {
             show_window(app);
         }))
         .plugin(tauri_plugin_dialog::init())
+        // Links and files open in the system's apps; its script sends target="_blank" links there.
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_fs::init())
         // After the file system plugin, whose scope it saves and restores.
         .plugin(tauri_plugin_persisted_scope::init())
         .manage(Opened::default())
-        .invoke_handler(tauri::generate_handler![take_opened_files])
+        .invoke_handler(tauri::generate_handler![take_opened_files, print_in_browser])
         .setup(|app| {
             // The window is made here rather than in tauri.conf.json so the drop handling can
             // differ: on Windows, Tauri's drop handler would turn off HTML5 drag and drop in
