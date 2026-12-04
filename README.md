@@ -33,7 +33,16 @@ bun run dev      # vp dev   → http://localhost:5173
 bun run check    # vp check → format + lint + type-check
 bun run test     # vp test   → Vitest in watch mode (bunx vp test run for a single run)
 bun run build    # tsc && vp build
+bun run vsix     # VS Code extension → vscode/markdown-studio-<version>.vsix
 ```
+
+To try the extension: **Extensions: Install from VSIX…** in VS Code, or run it from source with `code --extensionDevelopmentPath=vscode/out` after `bun run vsix`.
+
+## Versions and releases
+
+`package.json`'s `version` is the product version, shared by the web app and the VS Code extension. A release PR (`dev` → `main`) raises it with `bun run release:version <x.y.z>` (minor for features, patch for fixes; it refuses a version that does not go up). After merging, the `vX.Y.Z` tag starts `.github/workflows/release.yml`, which checks that the tag matches the version, packs the extension and attaches it to a GitHub Release.
+
+The extension's identity (`g-t-georgiev.markdown-studio`) never changes, so each new `.vsix` installs as an update of the previous one, with no uninstall step.
 
 Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); the scripts use the project-local copy.
 
@@ -139,6 +148,7 @@ src/
   ui/contextMenu.ts     small floating menu (the tree's right-click menu)
   export/html.ts        HTML export, printing and Copy as HTML
   export/css.ts         picks the CSS rules an export needs (pure)
+  vscode/webview.ts     the app's entry inside the VS Code webview (protocol.ts: its messages)
   pwa/serviceWorker.ts  the service worker source, generated at build time (plugin in vite.config.ts)
   preview/parse.ts      the DOM-free parse half of the pipeline (also used by the worker)
   workspace/images.ts   object URLs for the folder's images, for the preview

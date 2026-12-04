@@ -1,6 +1,6 @@
 {
   "name": "markdown-studio",
-  "version": "0.0.0",
+  "version": "0.6.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,9 @@
     "build": "tsc && vp build",
     "preview": "vp preview",
     "check": "vp check",
-    "test": "vp test"
+    "test": "vp test",
+    "vsix": "bun scripts/vsix.ts",
+    "release:version": "bun scripts/release.ts set"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -51,6 +53,8 @@
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.11",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^4.1.1",
     "typescript": "~7.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
     "vite-plus": "1.9.0"

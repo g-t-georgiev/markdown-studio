@@ -1,0 +1,49 @@
+name: Release
+
+# Runs when a release tag (vX.Y.Z) is pushed after a dev → main release PR. The tag must equal
+# package.json's version and be higher than the previous release, so every published build
+# installs as an update of the one before. The packaged extension is attached to a GitHub
+# Release.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Package and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Check the version
+        run: bun scripts/release.ts check "$GITHUB_REF_NAME"
+
+      - name: Format, lint and type-check
+        run: bun run check
+
+      - name: Test
+        run: bunx vp test run
+
+      - name: Package the VS Code extension
+        run: bun run vsix
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" vscode/markdown-studio-*.vsix \
+            --title "Markdown Studio $GITHUB_REF_NAME" --generate-notes --verify-tag
