@@ -86,7 +86,14 @@ import {
   stem,
   wikiTarget,
 } from "./workspace/paths.ts";
-import { addRecent, getRecent, removeRecent, type RecentEntry } from "./workspace/recent.ts";
+import {
+  addRecent,
+  getDraftHandle,
+  getRecent,
+  removeRecent,
+  setDraftHandle,
+  type RecentEntry,
+} from "./workspace/recent.ts";
 import { FileTreeView } from "./workspace/tree.ts";
 import { Workspace } from "./workspace/workspace.ts";
 
@@ -143,14 +150,30 @@ let savedContent = "";
 /** The workspace path of the document saved as a draft, restored once its folder reopens. */
 let draftPath: string | undefined;
 
+/** What is kept between visits. Only unsaved changes come back; a saved document does not. */
+interface Draft {
+  name: string;
+  content: string;
+  path?: string;
+  /** The file's modification time when it was last read or saved. */
+  modified?: number;
+  /** Missing in drafts from before v0.6.1: treated as unsaved, so nothing is lost. */
+  dirty?: boolean;
+}
+let restoredDraft: Draft | null = null;
+
 function loadInitialDoc(): string {
   try {
-    const draft = localStorage.getItem(DRAFT_KEY);
-    if (draft) {
-      const parsed = JSON.parse(draft) as { name: string; content: string; path?: string };
-      current.name = parsed.name;
-      draftPath = parsed.path;
-      return parsed.content;
+    const stored = localStorage.getItem(DRAFT_KEY);
+    const draft = stored ? (JSON.parse(stored) as Draft) : null;
+    if (draft && draft.dirty !== false) {
+      // Unsaved changes from last time: they come back unsaved (savedContent stays ""), and
+      // reattachDraft() links them to their file again.
+      restoredDraft = draft;
+      current.name = draft.name;
+      current.modified = draft.modified;
+      draftPath = draft.path;
+      return draft.content;
     }
   } catch {
     /* storage unavailable or corrupt: fall through */
@@ -263,9 +286,8 @@ function renderNow(): void {
 const view: EditorView = createEditor({
   parent: editorPane,
   doc: initialDoc,
-  onChange(doc) {
+  onChange() {
     updateTitle();
-    persistDraft(doc);
     scheduleRender();
   },
   extensions: [
@@ -312,18 +334,60 @@ const view: EditorView = createEditor({
 });
 
 let draftTimer = 0;
-function persistDraft(doc: string): void {
+let draftHandle: FileSystemFileHandle | null = null;
+
+/** Remember the document for the next visit (soon, not on every keystroke). */
+function persistDraft(): void {
   clearTimeout(draftTimer);
-  draftTimer = window.setTimeout(() => {
+  draftTimer = window.setTimeout(writeDraft, 400);
+}
+
+function writeDraft(): void {
+  clearTimeout(draftTimer);
+  const dirty = isDirty();
+  const draft: Draft = {
+    name: current.name,
+    content: dirty ? view.state.doc.toString() : "",
+    path: current.path,
+    modified: current.modified,
+    dirty,
+  };
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    /* quota or privacy mode */
+  }
+  // A file in a folder comes back through its path; a single file needs its handle.
+  const handle = current.path ? null : (current.handle as FileSystemFileHandle | null);
+  if (handle !== draftHandle) {
+    draftHandle = handle;
+    void setDraftHandle(handle);
+  }
+}
+
+/**
+ * Link restored unsaved changes to their file again, so Save writes to it instead of asking
+ * for a new location. With read access the file's current text becomes the saved state, so
+ * the unsaved marker stays accurate.
+ */
+async function reattachDraft(): Promise<void> {
+  const draft = restoredDraft;
+  if (!draft || draft.path) return; // files in a folder reattach when the folder reopens
+  const handle = await getDraftHandle();
+  // Skip if another document was opened meanwhile.
+  if (!handle || current.handle || current.path || current.name !== draft.name) return;
+  draftHandle = handle;
+  current = { ...current, name: handle.name, handle };
+  if (await hasPermission(handle, false, "read")) {
     try {
-      localStorage.setItem(
-        DRAFT_KEY,
-        JSON.stringify({ name: current.name, content: doc, path: current.path }),
-      );
+      const file = await handle.getFile();
+      savedContent = await file.text();
+      current.modified ??= file.lastModified;
     } catch {
-      /* quota or privacy mode */
+      current = { ...current, handle: null }; // the file is gone: Save asks where to save
     }
-  }, 400);
+  }
+  updateTitle();
 }
 
 function isDirty(): boolean {
@@ -340,6 +404,8 @@ function updateTitle(): void {
   fileNameEl.classList.toggle("dirty", dirty);
   const folder = workspace.host ? ` — ${workspace.host.name}` : "";
   document.title = `${dirty ? "● " : ""}${current.name}${folder} — Markdown Studio`;
+  // Every change of document, text or saved state passes here.
+  persistDraft();
 }
 
 // ── Compatibility analyzer ───────────────────────────────
@@ -1139,17 +1205,8 @@ async function saveToWorkspace(content: string): Promise<boolean> {
   const host = workspace.host!;
   const path = current.path!;
   const stat = await host.stat(path);
-  if (stat && current.modified !== undefined && stat.modified !== current.modified) {
-    const answer = await showDialog({
-      title: `${basename(path)} changed on disk`,
-      body: "Another program changed this file after it was opened here. Save anyway and replace those changes?",
-      buttons: [
-        { label: "Overwrite", value: true, primary: true },
-        { label: "Cancel", value: false },
-      ],
-    });
-    if (!answer?.value) return false;
-  }
+  if (stat && current.modified !== undefined && stat.modified !== current.modified)
+    if (!(await confirmOverwrite(basename(path)))) return false;
   await host.write(path, content);
   current.modified = (await host.stat(path))?.modified;
   savedContent = content;
@@ -1157,6 +1214,33 @@ async function saveToWorkspace(content: string): Promise<boolean> {
   if (!stat) void workspace.refresh();
   else void index.sync();
   return true;
+}
+
+async function confirmOverwrite(name: string): Promise<boolean> {
+  const answer = await showDialog({
+    title: `${name} changed on disk`,
+    body: "Another program changed this file after it was opened here. Save anyway and replace those changes?",
+    buttons: [
+      { label: "Overwrite", value: true, primary: true },
+      { label: "Cancel", value: false },
+    ],
+  });
+  return !!answer?.value;
+}
+
+/**
+ * Save a single file (no folder) back to its file. After a restart the browser may ask for
+ * permission again; a cancelled prompt leaves the changes unsaved.
+ */
+async function saveToFile(handle: FileSystemFileHandle, content: string): Promise<void> {
+  if (!(await hasPermission(handle, true))) return;
+  const before = await handle.getFile().catch(() => null);
+  if (before && current.modified !== undefined && before.lastModified !== current.modified)
+    if (!(await confirmOverwrite(handle.name))) return;
+  await saveToHandle(handle, content);
+  current.modified = (await handle.getFile()).lastModified;
+  savedContent = content;
+  updateTitle();
 }
 
 /** If the open file was changed by another program and has no unsaved edits here, reload it. */
@@ -1321,9 +1405,8 @@ const commands = {
     const content = view.state.doc.toString();
     if (current.path && workspace.host) {
       await saveToWorkspace(content);
-    } else if (await saveToHandle(current.handle, content)) {
-      savedContent = content;
-      updateTitle();
+    } else if (current.handle) {
+      await saveToFile(current.handle as FileSystemFileHandle, content);
     } else {
       await commands.saveAs();
     }
@@ -1345,7 +1428,6 @@ const commands = {
       savedContent = content;
       tree.setCurrent(current.path ?? null);
       updateTitle();
-      persistDraft(content);
     }
   },
   async exportHtml() {
@@ -1615,6 +1697,9 @@ async function restoreFolder(): Promise<void> {
   }
 }
 const restoring = restoreFolder().catch((err) => console.warn("Could not reopen the folder", err));
+void reattachDraft().catch((err) => console.warn("Could not reattach the draft", err));
+// Leaving the page: write the draft now rather than after the debounce.
+window.addEventListener("pagehide", writeDraft);
 
 // ── Installed app ────────────────────────────────────────────
 

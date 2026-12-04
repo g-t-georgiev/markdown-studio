@@ -77,3 +77,23 @@ export async function removeRecent(entry: RecentEntry): Promise<void> {
   for (const old of await getRecent()) if (!(await same(old, entry))) kept.push(old);
   await setRecent(kept);
 }
+
+const DRAFT_HANDLE = "draft-handle";
+
+/** The file behind the unsaved draft (localStorage cannot hold file handles), or null. */
+export async function getDraftHandle(): Promise<FileSystemFileHandle | null> {
+  try {
+    return ((await run("readonly", (s) => s.get(DRAFT_HANDLE))) as FileSystemFileHandle) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setDraftHandle(handle: FileSystemFileHandle | null): Promise<void> {
+  try {
+    if (handle) await run("readwrite", (s) => s.put(handle, DRAFT_HANDLE));
+    else await run("readwrite", (s) => s.delete(DRAFT_HANDLE));
+  } catch {
+    /* storage unavailable: the draft just comes back detached */
+  }
+}
