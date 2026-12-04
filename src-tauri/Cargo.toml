@@ -7,7 +7,7 @@ authors = ["Georgi Toni Georgiev"]
 license = "MIT"
 repository = "https://github.com/g-t-georgiev/markdown-studio"
 edition = "2024"
-rust-version = "1.92"
+rust-version = "1.94"
 
 [lib]
 name = "markdown_studio_lib"
@@ -23,6 +23,8 @@ tauri-plugin-dialog = "2"
 tauri-plugin-fs = { version = "2", features = ["watch"] }
 # Keeps the files and folders picked in dialogs accessible after a restart.
 tauri-plugin-persisted-scope = "2"
+# A second launch (double-clicking another file) hands its files to the running window.
+tauri-plugin-single-instance = "2"
 
 [profile.release]
 # Smaller installers; the app's work happens in the webview.
