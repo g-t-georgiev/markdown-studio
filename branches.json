@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T14:23:33Z",
+  "generatedAt": "2026-12-04T14:34:03Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "8122c2873ff96f97a58fcc6ce6632df55e96fd5a",
         "run": "47353372164",
         "builtAt": "2026-12-04T14:23:23Z"
+      }
+    },
+    {
+      "name": "feature/tauri-platform",
+      "sha": "8752ba3240df8634520a2dc3003514b5aeecba6e",
+      "date": "2026-12-04T16:33:46+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(desktop): native dialogs and file access through the app's file api",
+      "path": "branch/feature-tauri-platform/",
+      "build": {
+        "branch": "feature/tauri-platform",
+        "sha": "8752ba3240df8634520a2dc3003514b5aeecba6e",
+        "run": "47355274722",
+        "builtAt": "2026-12-04T14:34:03Z"
       }
     },
     {
