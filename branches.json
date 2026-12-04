@@ -1,13 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T13:43:11Z",
+  "generatedAt": "2026-12-04T13:47:49Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "24959eba4395896129a5d31bcb440e0d28366f83",
-      "date": "2026-12-04T15:42:49+02:00",
+      "sha": "6617fbc23d41e667cc849a7574b864ec4f02de7e",
+      "date": "2026-12-04T15:47:31+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore(release): bump version to 0.7.2",
+      "subject": "release: v0.7.2 Pages from GitHub Actions, VS Code tests, MIT license",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -18,16 +18,16 @@
     },
     {
       "name": "main",
-      "sha": "b2c98a593e39dde46621fc28b0b87ee26244cf91",
-      "date": "2026-12-04T14:35:47+02:00",
+      "sha": "6617fbc23d41e667cc849a7574b864ec4f02de7e",
+      "date": "2026-12-04T15:47:31+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: v0.7.1 leaner build and Node 24 actions",
+      "subject": "release: v0.7.2 Pages from GitHub Actions, VS Code tests, MIT license",
       "path": "branch/main/",
       "build": {
         "branch": "main",
-        "sha": "b2c98a593e39dde46621fc28b0b87ee26244cf91",
-        "run": "47335716567",
-        "builtAt": "2026-12-04T12:36:04Z"
+        "sha": "6617fbc23d41e667cc849a7574b864ec4f02de7e",
+        "run": "47347250004",
+        "builtAt": "2026-12-04T13:47:49Z"
       }
     }
   ]
