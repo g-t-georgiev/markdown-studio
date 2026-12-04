@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T09:02:12Z",
+  "generatedAt": "2026-12-04T09:11:37Z",
   "branches": [
     {
-      "name": "chore/vscode-extension-plan",
-      "sha": "69b45b0235cac73c8776d7372efa39c97bb563d1",
-      "date": "2026-12-04T10:55:28+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "style(docs): format the VS Code extension plan table",
-      "path": "branch/chore-vscode-extension-plan/",
-      "build": {
-        "branch": "chore/vscode-extension-plan",
-        "sha": "69b45b0235cac73c8776d7372efa39c97bb563d1",
-        "run": "47301786494",
-        "builtAt": "2026-12-04T08:55:48Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "42079be5c38684d343038661193877dfe2f77c9d",
-      "date": "2026-12-04T10:50:58+02:00",
+      "sha": "ce4d1a3caf7f2b1ade686c467342f218f1bda23f",
+      "date": "2026-12-04T11:11:21+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: v0.6.1 restore unsaved changes",
+      "subject": "docs: plan the VS Code extension",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "42079be5c38684d343038661193877dfe2f77c9d",
-        "run": "47301155898",
-        "builtAt": "2026-12-04T08:51:35Z"
+        "sha": "ce4d1a3caf7f2b1ade686c467342f218f1bda23f",
+        "run": "47304192164",
+        "builtAt": "2026-12-04T09:11:36Z"
       }
     },
     {
