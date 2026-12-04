@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T09:11:48Z",
+  "generatedAt": "2026-12-04T09:13:25Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "ce4d1a3caf7f2b1ade686c467342f218f1bda23f",
-      "date": "2026-12-04T11:11:21+02:00",
+      "sha": "b1c59398f94ea510ef89f608c7cabd48f4b5a6af",
+      "date": "2026-12-04T11:13:09+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "docs: plan the VS Code extension",
+      "subject": "feat(vscode): package Markdown Studio as a VS Code extension",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "ce4d1a3caf7f2b1ade686c467342f218f1bda23f",
-        "run": "47304192164",
-        "builtAt": "2026-12-04T09:11:36Z"
-      }
-    },
-    {
-      "name": "feature/vscode-scaffold",
-      "sha": "51c8afb47fb19f630f19f7a55b8b95ee55cb4058",
-      "date": "2026-12-04T11:01:54+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(vscode): package Markdown Studio as a VS Code extension",
-      "path": "branch/feature-vscode-scaffold/",
-      "build": {
-        "branch": "feature/vscode-scaffold",
-        "sha": "51c8afb47fb19f630f19f7a55b8b95ee55cb4058",
-        "run": "47302743411",
-        "builtAt": "2026-12-04T09:02:12Z"
+        "sha": "b1c59398f94ea510ef89f608c7cabd48f4b5a6af",
+        "run": "47304473765",
+        "builtAt": "2026-12-04T09:13:25Z"
       }
     },
     {
