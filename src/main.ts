@@ -39,6 +39,7 @@ import type { Heading } from "./preview/rehypeHeadings.ts";
 import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import { slugify } from "./preview/remarkInline.ts";
 import { inTauri, inVsCode, vscode } from "./platform.ts";
+import { watchFolder } from "./tauri/watch.ts";
 import { guardWindowClose, setWindowTitle } from "./tauri/window.ts";
 import welcome from "./sample.md?raw";
 import type { ExportCommand, Settings, ToWebview } from "./vscode/protocol.ts";
@@ -1389,6 +1390,7 @@ async function openWorkspace(
 ): Promise<void> {
   if (!restoring && current.path && !(await guardUnsaved())) return;
   await workspace.open(host);
+  watchWorkspace(host);
   pendingFolder = null;
   tree.setPending(null);
   rememberFolderOpen(true);
@@ -1415,6 +1417,26 @@ async function openWorkspace(
   if (!restoring) side.open("files");
 }
 
+/** The desktop app watches the open folder (the browser looks again on focus instead). */
+let stopWatching: (() => void) | null = null;
+let watching = 0;
+function watchWorkspace(host: WorkspaceHost | null): void {
+  stopWatching?.();
+  stopWatching = null;
+  const started = ++watching;
+  const root = host instanceof BrowserHost ? (host.root as { path?: unknown }).path : undefined;
+  if (!inTauri || typeof root !== "string") return;
+  watchFolder(root, () => {
+    filesChanged();
+    void reloadIfChanged().catch(() => undefined);
+  })
+    .then((stop) => {
+      if (started === watching) stopWatching = stop;
+      else stop(); // another folder was opened (or this one closed) meanwhile
+    })
+    .catch((err) => console.warn("Not watching the folder for changes", err));
+}
+
 async function reopenFolder(): Promise<void> {
   const entry = pendingFolder;
   if (!entry) return;
@@ -1430,6 +1452,7 @@ async function closeWorkspace(): Promise<void> {
     savedContent = "";
   }
   workspace.close();
+  watchWorkspace(null);
   rememberFolderOpen(false);
   tree.setCurrent(null);
   updateTitle();

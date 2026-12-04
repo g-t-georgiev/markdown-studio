@@ -65,6 +65,12 @@ Done in step 2 (a change of approach from the plan above):
 - Check that the last folder reopens after a restart without a dialog (the persisted scope from step 2).
 - Images and links resolve through the host, as in the browser; the index worker runs as in the browser.
 
+Done in step 3:
+
+- `src/tauri/watch.ts` watches the open folder (`plugin-fs` `watch`, recursive, 300 ms debounce; the Rust plugin's `watch` feature). A change runs what VS Code's `files-changed` does: the listing, the index and changed images refresh, and the open file reloads if it changed on disk and has no unsaved edits. Changes inside folders the tree skips (`.git`, `node_modules`, hidden folders) are ignored, so Git does not cause rescans.
+- `main.ts` starts the watcher when a folder opens and stops it when the folder closes or another opens (`watchWorkspace`). The check on focus stays as a fallback.
+- The last folder reopens at start-up without a dialog: its handle comes back from the recent list and access is always granted (step 2's persisted scope).
+
 ### 4. Files
 
 - File associations for `.md` and `.markdown` (`bundle.fileAssociations`): double-clicking opens Markdown Studio.

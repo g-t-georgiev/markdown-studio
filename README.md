@@ -160,6 +160,7 @@ src/
   tauri/fsAccess.ts     the File System Access API for the desktop app (native dialogs, plugin-fs)
   tauri/install.ts      installs it before the rest of the app loads
   tauri/window.ts       desktop window title and the unsaved-changes guard on close
+  tauri/watch.ts        watches the open folder in the desktop app
   workspace/startWorker.ts  starts the index worker (swapped for vscode/worker.ts in the webview build)
   pwa/serviceWorker.ts  the service worker source, generated at build time (plugin in vite.config.ts)
   preview/parse.ts      the DOM-free parse half of the pipeline (also used by the worker)
