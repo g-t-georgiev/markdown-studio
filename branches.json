@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T12:36:24Z",
+  "generatedAt": "2026-12-04T13:11:40Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "b2c98a593e39dde46621fc28b0b87ee26244cf91",
         "run": "47335746763",
         "builtAt": "2026-12-04T12:36:24Z"
+      }
+    },
+    {
+      "name": "fix/pages-deploy",
+      "sha": "f373d330e476d6d5b4787dc0829b32bfb0836e7f",
+      "date": "2026-12-04T15:11:21+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "ci(pages): deploy branch previews from github actions",
+      "path": "branch/fix-pages-deploy/",
+      "build": {
+        "branch": "fix/pages-deploy",
+        "sha": "f373d330e476d6d5b4787dc0829b32bfb0836e7f",
+        "run": "47341321874",
+        "builtAt": "2026-12-04T13:11:40Z"
       }
     },
     {
