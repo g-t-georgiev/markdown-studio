@@ -1,0 +1,97 @@
+# Desktop shell (Tauri): implementation plan
+
+Roadmap item 8 in `CLAUDE.md`: Markdown Studio as a desktop app for Windows, macOS and Linux. It is a thin shell over the same app: Tauri 2 shows the built web app in the system webview (WebView2, WKWebView, WebKitGTK) and gives it what a browser cannot: the real file system without permission prompts, double-clicking a `.md` file to open it, files and folders that stay open across restarts, and updates that install themselves.
+
+## Where each part is built and tested
+
+The work PC cannot install Rust or the C++ build tools; the personal PC can. The split:
+
+| Part                                                                            | Needs                                                     | Where                                                  |
+| :------------------------------------------------------------------------------ | :-------------------------------------------------------- | :----------------------------------------------------- |
+| The app side: `TauriHost`, the platform seam, dialogs, file opening, updater UI | TypeScript and the `@tauri-apps/*` packages (Bun)         | Anywhere. Unit tests fake the native side (`mockIPC`). |
+| The Tauri CLI (`tauri icon`, `tauri signer generate`, config checks)            | `@tauri-apps/cli`, an npm package with a prebuilt binary  | Anywhere                                               |
+| The Rust shell (`src-tauri/`): written anywhere, compiled by `cargo`            | Rust (rustup), and on Windows the Visual Studio C++ tools | CI on every push (Windows, macOS, Linux runners)       |
+| Running it (`bun run tauri dev`) and the checklist below                        | All of the above, or an installer built by CI             | The personal PC                                        |
+
+CI is the compiler for the work PC: the desktop workflow builds the installers on each push that touches the app or `src-tauri/` and uploads them as artifacts. The Windows NSIS installer installs per user (no admin rights); whether the work PC's policy runs an unsigned installer is checked once in step 1.
+
+## Delivery
+
+One feature per branch and pull request, each branched from the previous one:
+
+| #   | Branch                    | Depends on                  |
+| :-- | :------------------------ | :-------------------------- |
+| 1   | `feature/tauri-scaffold`  | (this plan)                 |
+| 2   | `feature/tauri-platform`  | the shell from 1            |
+| 3   | `feature/tauri-workspace` | the platform seam from 2    |
+| 4   | `feature/tauri-files`     | opening documents from 2    |
+| 5   | `feature/tauri-export`    | the platform seam from 2    |
+| 6   | `feature/tauri-updates`   | the release pipeline from 1 |
+
+Then a `dev` → `main` release (v0.8.0), the first one that ships installers.
+
+### 1. Scaffold
+
+- `src-tauri/`: `Cargo.toml`, `tauri.conf.json`, `src/main.rs` / `lib.rs`, `capabilities/`, icons rendered from `public/favicon.svg` (`tauri icon`).
+- The window loads the web build (`dist/`, built with a relative base and without the service worker); `bun run tauri dev` uses the Vite dev server.
+- `.github/workflows/desktop.yml`: `tauri build` on `windows-latest`, `macos-latest` and `ubuntu-latest` (Rust cache), uploading the installers: NSIS `.exe` and `.msi`, `.dmg`, `.AppImage` and `.deb`.
+- Scripts: `bun run tauri` (the CLI), `bun run build:desktop`.
+
+### 2. Platform
+
+- `inTauri` next to `inVsCode` in `src/platform.ts`; `main.ts` picks the desktop behaviour at start-up, as it does for VS Code.
+- Open and Save As through the native dialogs (`plugin-dialog`), reading and writing through `plugin-fs`: no File System Access API, no draft handles in IndexedDB.
+- The window title shows the file and the unsaved marker; closing the window or quitting with unsaved changes asks first (Save / Don't Save / Cancel).
+- The last open file (and its unsaved text) comes back after a restart.
+- No service worker, no install prompt, no `launchQueue`.
+
+### 3. Workspace
+
+- `TauriHost` (`src/tauri/host.ts`) implements `WorkspaceHost` over `plugin-fs` (`readDir` through the shared `listFolder`, `readTextFile`, `readFile`, `writeFile`, `stat`, `remove`, `mkdir`), tested against a faked IPC like `VsCodeHost`.
+- Changes on disk (`watch`, debounced) refresh the tree, the index, links and images.
+- Folders picked in the dialog join the file system scope; `plugin-persisted-scope` keeps that across restarts, so the last folder reopens without asking.
+- Images and links resolve through the host, as in the browser; the index worker runs as in the browser.
+
+### 4. Files
+
+- File associations for `.md` and `.markdown` (`bundle.fileAssociations`): double-clicking opens Markdown Studio.
+- A file passed on the command line or opened from the system (`RunEvent::Opened` on macOS) opens in the running window: `plugin-single-instance` hands a second launch's file to the first.
+- Recent files and folders in the file menu.
+
+### 5. Export
+
+- Export HTML and Copy as HTML as in the browser; saving goes through the native dialog.
+- Print or Save as PDF: the webview's print where it has one (WebView2, WKWebView), else the exported HTML in the default browser, as in VS Code.
+
+### 6. Updates
+
+- `plugin-updater` checks GitHub Releases for `latest.json` and offers to install a newer version in place, then restart; a setting turns the check off.
+- Update packages are signed with a Tauri key pair (`tauri signer generate`, no Rust needed): the public key is in `tauri.conf.json`, the private key and its password are repository secrets (`TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`). The updater refuses unsigned or wrongly signed packages.
+- The release workflow builds the installers on the `vX.Y.Z` tag and attaches them and `latest.json` to the GitHub Release next to the `.vsix`.
+
+## Versions and identity
+
+- **The identifier is fixed for good:** `io.github.g-t-georgiev.markdown-studio` (`identifier` in `tauri.conf.json`). The installers, file associations, app data folder and updater all key on it; a new identifier installs a second app beside the first. `scripts/versions.test.ts` guards it like the extension's identity.
+- **One product version:** `tauri.conf.json` reads the version from the root `package.json`, so the web app, the extension and the desktop app share it and the release checks cover all three.
+- **Updates replace the installed version** (same identifier, higher version). Going back to an earlier version means running its installer by hand.
+- **Code signing:** the installers start unsigned. Windows SmartScreen and macOS Gatekeeper warn on first launch ("More info → Run anyway"; right-click → Open). Signing certificates cost money and are a later decision; the update signature above is separate and free.
+
+## Testing
+
+- **Unit tests (anywhere):** `TauriHost`, the platform seam and the updater logic with `@tauri-apps/api/mocks` (`mockIPC`), in Vitest like the rest.
+- **CI:** the desktop workflow compiles the shell and builds the installers on all three systems on every push that touches them.
+- **On the personal PC** (`bun run tauri dev`, then an installer from CI):
+
+### To check on the desktop
+
+- [ ] **Scaffold (step 1):** the app starts on Windows (and macOS or Linux if at hand); the CI installer installs per user and starts; on the work PC, whether the unsigned installer runs at all.
+- [ ] **Platform (step 2):** Open, Save, Save As, the title and unsaved marker; closing with unsaved changes; the last file comes back after a restart.
+- [ ] **Workspace (step 3):** open a folder; tree, links, images, backlinks, renames; files changed outside the app; the folder reopens after a restart without asking.
+- [ ] **Files (step 4):** double-click a `.md` file with the app closed and with it open; a second file opens in the same window; recent files.
+- [ ] **Export (step 5):** Export HTML, Copy as HTML, Print or Save as PDF.
+- [ ] **Updates (step 6):** install an older build, then check that Update installs the release and restarts.
+
+## Limits
+
+- Linux uses WebKitGTK, which lags behind Chromium; the CI build covers compiling, not rendering, so the preview (KaTeX, Mermaid, CSS) needs one look there.
+- No mobile targets.
