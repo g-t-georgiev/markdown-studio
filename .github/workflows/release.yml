@@ -44,7 +44,7 @@ jobs:
         run: bunx vp test run
 
       - name: Package the VS Code extension
-        run: bun run vsix
+        run: bun run build:extension
 
       - name: Create the GitHub Release
         env:

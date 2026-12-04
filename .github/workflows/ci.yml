@@ -35,10 +35,10 @@ jobs:
         run: bunx vp test run
 
       - name: Build
-        run: bun run build
+        run: bun run build:web
 
       - name: Package the VS Code extension
-        run: bun run vsix
+        run: bun run build:extension
 
       - name: Upload the extension
         uses: actions/upload-artifact@v6
@@ -47,3 +47,22 @@ jobs:
           path: vscode/*.vsix
           if-no-files-found: error
           retention-days: 30
+
+  vscode:
+    name: VS Code host tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Builds the extension and its tests, then runs them inside a downloaded VS Code.
+      # Linux runners have no display, so VS Code runs under a virtual X server.
+      - name: Run the host tests
+        run: xvfb-run -a bun run test:vscode

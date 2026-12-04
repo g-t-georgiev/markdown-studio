@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Markdown Studio extension",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/vscode/out",
+        "${workspaceFolder}/vscode/test/fixtures"
+      ],
+      "outFiles": ["${workspaceFolder}/vscode/out/dist/**/*.cjs"],
+      "preLaunchTask": "build:extension"
+    }
+  ]
+}

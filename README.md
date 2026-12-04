@@ -29,14 +29,16 @@ Requires [Bun](https://bun.sh) (`powershell -c "irm bun.sh/install.ps1 | iex"` o
 
 ```sh
 bun install
-bun run dev      # vp dev   → http://localhost:5173
-bun run check    # vp check → format + lint + type-check
-bun run test     # vp test   → Vitest in watch mode (bunx vp test run for a single run)
-bun run build    # tsc && vp build
-bun run vsix     # VS Code extension → vscode/markdown-studio-<version>.vsix
+bun run dev              # vp dev   → http://localhost:5173
+bun run check            # vp check → format + lint + type-check
+bun run test             # vp test   → Vitest in watch mode (bunx vp test run for a single run)
+bun run build:web        # tsc && vp build
+bun run build:extension  # VS Code extension → vscode/markdown-studio-<version>.vsix
+bun run test:vscode      # extension host tests in a downloaded VS Code
+bun run test:smoke       # real-input smoke test in VS Code (screenshots in test-results/)
 ```
 
-To try the extension: **Extensions: Install from VSIX…** in VS Code, or run it from source with `code --extensionDevelopmentPath=vscode/out` after `bun run vsix`.
+To try the extension: **Extensions: Install from VSIX…** in VS Code, or run it from source with `code --extensionDevelopmentPath=vscode/out` after `bun run build:extension`.
 
 ## Versions and releases
 
@@ -171,3 +173,7 @@ pages/index.html        GitHub Pages landing page (branch previews)
 6. ~~Workspace: open a folder in the browser (file tree, following links, relative images, path completion and link checks across files, backlinks, heading and file rename, `{#id}` heading ids), export to HTML and PDF, and an installable app (PWA)~~
 7. ~~VS Code extension: Markdown Studio as a custom editor for `.md` files, with the preview, analyzer and editing features inside VS Code; updates install over the previous version (plan in `docs/vscode-extension-plan.md`)~~
 8. Desktop shell (Tauri)
+
+## License
+
+[MIT](LICENSE)

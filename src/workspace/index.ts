@@ -8,15 +8,15 @@ export type Indexer = (source: string) => Promise<DocIndex>;
 
 export const directIndexer: Indexer = async (source) => indexDocument(source);
 
-/** The index worker, started the usual way (a module worker from its own URL). */
-const startWorker = () =>
-  new Worker(new URL("./indexWorker.ts", import.meta.url), { type: "module" });
-
 /**
  * An indexer that runs in a Web Worker, so large folders do not block typing. `start` makes
- * the worker, on first use (VS Code starts it differently).
+ * the worker, on first use.
  */
-export function workerIndexer(start: () => Worker | Promise<Worker> = startWorker): Indexer {
+export function workerIndexer(
+  start: () => Worker | Promise<Worker> = () =>
+    // Loaded on first use: in VS Code this module holds the whole worker, inline.
+    import("./startWorker.ts").then((m) => m.startWorker()),
+): Indexer {
   let worker: Promise<Worker> | null = null;
   let next = 0;
   const waiting = new Map<number, { resolve: (i: DocIndex) => void; reject: (e: Error) => void }>();

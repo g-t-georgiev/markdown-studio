@@ -5,7 +5,7 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 ## Stack and commands
 
 - **Vite+** (`vp`): dev server, Rolldown build, Oxlint, Oxfmt, Vitest. **Bun** is the package manager and runtime. TypeScript is strict with `erasableSyntaxOnly`, so no parameter properties and no enums.
-- `bun install`, `bun run dev`, `bun run check` (format + lint + type-check; must pass before committing), `bunx vp test run` (Vitest, once; `bun run test` watches), `bun run build`, `bun run vsix` (packs the VS Code extension into `vscode/`).
+- `bun install`, `bun run dev`, `bun run check` (format + lint + type-check; must pass before committing), `bunx vp test run` (Vitest, once; `bun run test` watches), `bun run build:web`, `bun run build:extension` (packs the VS Code extension into `vscode/`), `bun run test:vscode` (Mocha host tests in `vscode/test/host/*.host.ts`, run in a downloaded VS Code in `.vscode-test/`), `bun run test:smoke` (`vscode/test/smoke/`: real input over the DevTools protocol, three themes, screenshots in `test-results/vscode-smoke/`).
 - Imports must come from `vite-plus` (enforced by lint), e.g. `import { defineConfig } from "vite-plus"`. Tests use `vite-plus/test`.
 
 ## Branching, commits and reviews
@@ -20,7 +20,7 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 ## CI and branch previews
 
 - `.github/workflows/ci.yml`: check, test and build on every push and PR.
-- `.github/workflows/pages.yml`: builds each pushed branch with a relative base into the `gh-pages` branch at `branch/<name with / as ->/`, prunes deleted branches, and writes `branches.json`. The landing page source is `pages/index.html`. A branch only deploys once it contains the workflow. A manual run builds the branch it runs on.
+- `.github/workflows/pages.yml`: builds each pushed branch with a relative base into the `gh-pages` branch at `branch/<name with / as ->/`, prunes deleted branches, and writes `branches.json` (`scripts/pages-publish.sh`, which retries a push another run beat it to), then deploys `gh-pages` with `deploy-pages` (Pages source: "GitHub Actions"; the `github-pages` environment allows every branch). The landing page source is `pages/index.html`. A branch only deploys once it contains the workflow. A manual run builds the branch it runs on.
 - `.github/workflows/release.yml`: on a `vX.Y.Z` tag, checks the tag equals `package.json`'s version and is higher than the last release (`scripts/release.ts check`), then attaches the `.vsix` to a GitHub Release.
 - **Every release PR bumps the version** with `bun run release:version <x.y.z>` (minor for features, patch for fixes). The root `package.json` version is the product version for the web app and the extension. Never change the extension's `publisher` or `name` in `vscode/package.json` (`g-t-georgiev.markdown-studio`): a new identity installs as a separate extension instead of updating the old one (`scripts/versions.test.ts` guards it).
 - `.github/workflows/sync-dev.yml`: after every push to `main` (a release), fast-forwards `dev` to `main` so `dev` is never "behind main", then starts the `dev` preview build. If `dev` has diverged (e.g. after a hotfix) it fails instead of merging; then open a `main` → `dev` PR.
