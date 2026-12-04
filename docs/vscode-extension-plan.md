@@ -1,0 +1,92 @@
+# VS Code extension: implementation plan
+
+Roadmap item 7 in `CLAUDE.md`: Markdown Studio as an editor for `.md` files inside VS Code, with the same preview, editing features, compatibility analyzer and link checks as the web app. The VS Code document stays the source of truth: undo, save, dirty state, Git and other extensions keep working as they do for any text file.
+
+## Delivery
+
+One feature per branch and pull request, each branched from the previous one:
+
+| #   | Branch                     | Depends on                    |
+| :-- | :------------------------- | :---------------------------- |
+| 1   | `feature/vscode-scaffold`  | (this plan)                   |
+| 2   | `feature/vscode-platform`  | the extension package from 1  |
+| 3   | `feature/vscode-editing`   | the app in the webview from 2 |
+| 4   | `feature/vscode-workspace` | document sync from 3          |
+| 5   | `feature/vscode-problems`  | the workspace host from 4     |
+| 6   | `feature/vscode-export`    | the app in the webview from 2 |
+| 7   | `feature/vscode-updates`   | the release pipeline from 1   |
+
+Then a `dev` → `main` release (v0.7.0), the first one that ships a `.vsix`.
+
+## Versions and updates
+
+An update must replace the installed extension, never sit next to it or require uninstalling first. VS Code treats two builds as the same extension when their **identifier** (`publisher.name`) matches, and as an update when the **version** is higher. Settings, state and the user's "Reopen With" choices carry over.
+
+- **The identifier is fixed for good:** `g-t-georgiev.markdown-studio` (`publisher` and `name` in `vscode/package.json`). Changing either one later creates a different extension that cannot update the old one, so they are checked in CI and never edited.
+- **One product version.** The root `package.json` `version` is the version of Markdown Studio (web app and extension alike); it is set to the current release (0.6.1) now. The extension's manifest takes it at build time, so the two cannot drift.
+- **Every release bumps it.** A release PR (`dev` → `main`) sets the new version with `bun run release:version <x.y.z>` (a script that edits `package.json` and checks it is higher than the last tag). Semantic versioning: features raise the minor version, fixes the patch.
+- **CI enforces it.** The release workflow runs on a `v*` tag and fails unless the tag equals `package.json`'s version and that version is higher than the previous tag. It builds `markdown-studio-<version>.vsix` and attaches it to a GitHub Release.
+- **Installing a newer `.vsix` updates in place.** "Extensions: Install from VSIX…" (or `code --install-extension`) over an older version replaces it, with no uninstall step. Step 1 checks this with a separate extensions folder.
+- **Automatic updates.** VS Code only updates extensions on its own from a gallery. Step 7 adds both routes:
+  - **Built-in update check** (works without any marketplace): once a day the extension asks GitHub for the latest release. If it is newer, a notification offers **Update**, which downloads the `.vsix` and installs it with VS Code's `workbench.extensions.installExtension` command, then offers **Reload**. A setting turns it off. If the repository is private, releases must be published somewhere the check can read (decided in step 7).
+  - **Marketplace and Open VSX:** the release workflow publishes there too once their tokens are added as repository secrets. Then VS Code (and VSCodium, Cursor and others through Open VSX) updates the extension automatically like any other.
+- **Branch builds** (`.vsix` artifacts from CI) are for testing. They carry the version of the branch they come from, so installing one replaces the installed extension too; the update check only offers releases.
+
+## Architecture
+
+### Package layout
+
+- `vscode/`: the extension. `vscode/package.json` is its manifest (contributes, activation, settings) and is not part of the Bun workspace; it has no runtime dependencies.
+- `vscode/src/extension.ts`: the extension host side (Node), bundled by Vite+ (Rolldown) into `vscode/dist/extension.cjs` with `vscode` as an external.
+- The webview runs the app itself, built from the same `src/` with a VS Code entry into `vscode/dist/webview/`.
+- `scripts/vsix.ts` builds both, copies the version into the manifest and packs the `.vsix` with `@vscode/vsce` (a dev dependency).
+
+### Custom editor
+
+- A `CustomTextEditorProvider` registered for `*.md` and `*.markdown` with priority `option`: VS Code's own text editor stays the default, and "Reopen Editor With… → Markdown Studio" (or the `workbench.editorAssociations` setting) makes it the default for those who want it. A command **Open in Markdown Studio** and an editor title button do the same.
+- The webview gets a strict Content Security Policy with a nonce, and loads only from the extension's `dist/webview/` and the workspace folders (`localResourceRoots`), through `asWebviewUri`.
+
+### The platform seam (step 2)
+
+`main.ts` assumes a browser today: the File System Access API, `localStorage` drafts, the file menu, the PWA. Step 2 moves those behind a small `Platform` interface chosen at start-up:
+
+- **Browser platform:** what the app does now.
+- **VS Code platform:** the document comes from the extension and changes go back to it; no file menu, drafts, recent list or service worker; settings and UI state go to the webview state and VS Code settings; links to other files open through VS Code.
+
+The editor, preview, analyzer, outline, link tools and side panel are shared unchanged.
+
+### Document sync (step 3)
+
+- The extension sends the document text and version on open and on every change made elsewhere (text editor, Git, other extensions).
+- Edits in the webview go back as minimal `WorkspaceEdit`s (the analyzer's `minimalChange`), debounced and tagged so their echo is ignored.
+- Undo and redo are VS Code's (`Ctrl+Z` in the webview runs VS Code's undo), so history is shared with the text editor. Save, Save As, Revert and the dirty marker are VS Code's.
+- Scroll position and mode (preview, edit, split) are kept in the webview state, so they survive hiding the tab.
+
+### The workspace host (step 4)
+
+- `VsCodeHost` implements `WorkspaceHost` in the webview by messaging the extension, which uses `workspace.fs` and `workspace.findFiles` on the workspace folder that holds the document. Files outside any folder work as single documents.
+- The index worker, link checks across files, completion, backlinks, renames and relative images all work through it unchanged.
+- Following a link opens the file in VS Code (in Markdown Studio when it is the default for Markdown, otherwise the text editor), at the heading.
+- File system watchers replace the browser's "check on focus", so the index and images refresh as files change.
+
+### Problems panel and settings (step 5)
+
+- The compatibility analyzer's issues and the link checks go to a `DiagnosticCollection`, so they show in the Problems panel and on the file in the explorer, with quick fixes as code actions where the fix is pure (`fixes.ts`).
+- Settings: compatibility targets, default mode, and whether diagnostics are reported.
+- The theme follows VS Code's (light, dark, high contrast) through the webview's body classes.
+
+### Export (step 6)
+
+- Export HTML and Copy as HTML reuse `src/export/` and save through VS Code's save dialog.
+- Webviews cannot print. **Print or save as PDF** exports the page to a temporary file and opens it in the default browser, ready for Ctrl+P.
+
+## Testing
+
+- Unit tests for the pure parts: the message protocol, the version checks, the release version script, diagnostics mapping.
+- Each step is checked by hand in VS Code with `code --extensionDevelopmentPath`, and the packed `.vsix` is installed into a separate extensions folder (`code --extensions-dir`) to check installs and in-place updates without touching the real setup.
+- Automated VS Code integration tests (`@vscode/test-electron` downloads a VS Code build) are added in CI only, where downloads are allowed.
+
+## Limits
+
+- Webviews have no File System Access API and cannot print; both are covered above.
+- VS Code for the Web (vscode.dev) can run the extension only if the extension host bundle avoids Node APIs; that is a goal but not part of v0.7.0.
