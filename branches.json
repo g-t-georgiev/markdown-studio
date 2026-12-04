@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T13:37:09Z",
+  "generatedAt": "2026-12-04T13:40:03Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "a0ff74d2dd33a58055a4a98fea4a069933a346f2",
-      "date": "2026-12-04T15:29:43+02:00",
+      "sha": "0630e341fbd9f770d5924219dd6574fdbce29696",
+      "date": "2026-12-04T15:39:49+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "test(vscode): host tests and a real-input smoke test in VS Code",
+      "subject": "fix(pages): name the pages artifact per run attempt",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
         "sha": "a0ff74d2dd33a58055a4a98fea4a069933a346f2",
         "run": "47345499925",
         "builtAt": "2026-12-04T13:37:09Z"
-      }
-    },
-    {
-      "name": "fix/pages-rerun",
-      "sha": "cd460bb66466fea9daf9204adfbd8f65de329135",
-      "date": "2026-12-04T15:35:05+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "fix(pages): name the pages artifact per run attempt",
-      "path": "branch/fix-pages-rerun/",
-      "build": {
-        "branch": "fix/pages-rerun",
-        "sha": "cd460bb66466fea9daf9204adfbd8f65de329135",
-        "run": "47345212042",
-        "builtAt": "2026-12-04T13:35:23Z"
       }
     },
     {

@@ -1,1 +1,0 @@
-function e(){return new Worker(new URL(new URL(`indexWorker-NxJTxHg1.js`,import.meta.url).href,``+import.meta.url),{type:`module`})}export{e as startWorker};
