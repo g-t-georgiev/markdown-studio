@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T09:48:19Z",
+  "generatedAt": "2026-12-04T09:57:04Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "dfaf7715f274342e8d5db273cedfd7e02572f06b",
         "run": "47309879763",
         "builtAt": "2026-12-04T09:48:06Z"
+      }
+    },
+    {
+      "name": "feature/vscode-workspace",
+      "sha": "4d7eb50e3a242742e2559a190b12dbc8faafabff",
+      "date": "2026-12-04T11:56:45+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(vscode): reach the document's folder from Markdown Studio",
+      "path": "branch/feature-vscode-workspace/",
+      "build": {
+        "branch": "feature/vscode-workspace",
+        "sha": "4d7eb50e3a242742e2559a190b12dbc8faafabff",
+        "run": "47311264201",
+        "builtAt": "2026-12-04T09:57:04Z"
       }
     },
     {
