@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T12:30:32Z",
+  "generatedAt": "2026-12-04T12:30:46Z",
   "branches": [
     {
       "name": "chore/lean-shiki-ci-actions",
@@ -42,20 +42,6 @@
         "sha": "e0222b6f02f2ad28f88be394540328fb43932daa",
         "run": "47331861109",
         "builtAt": "2026-12-04T12:11:10Z"
-      }
-    },
-    {
-      "name": "revert-35-chore/release-0.7.0",
-      "sha": "184973c547cdb799e8744d2ad9aec2b4c1c94a9b",
-      "date": "2026-12-04T14:08:33+02:00",
-      "author": "Georgi Toni Georgiev",
-      "subject": "Revert \"chore(release): bump version to 0.7.0\"",
-      "path": "branch/revert-35-chore-release-0.7.0/",
-      "build": {
-        "branch": "revert-35-chore/release-0.7.0",
-        "sha": "184973c547cdb799e8744d2ad9aec2b4c1c94a9b",
-        "run": "47331500307",
-        "builtAt": "2026-12-04T12:08:52Z"
       }
     }
   ]
