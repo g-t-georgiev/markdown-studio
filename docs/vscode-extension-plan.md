@@ -142,13 +142,18 @@ Done in step 7:
 
 ### To check in real VS Code
 
-Install the `.vsix` and open a folder with a few linked notes, an image, and a CRLF file.
+Automated since v0.7.1 (run in a downloaded VS Code; `.vscode-test/`):
+
+- `bun run test:vscode` (`vscode/test/host/`, also in CI): every contributed command is registered; Open in Markdown Studio; compatibility and link problems from the webview, at the right place, following edits made in VS Code; quick fixes apply; a CRLF file outside the workspace; the `markdownStudio.problems` setting; closing the tab clears its problems.
+- `bun run test:smoke` (`vscode/test/smoke/`, real keyboard and mouse input, local only): `markdownStudio.defaultMode`; typing, Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z, Ctrl+S and the unsaved marker; a CRLF file edited in place stays CRLF; dark, light and high-contrast themes; no CSP violations or console errors.
+
+The rest still needs a person. Install the `.vsix` and open a folder with a few linked notes, an image, and a CRLF file.
 
 - [ ] **Editing (step 3):** typing in Markdown Studio and in the text editor side by side, in both directions; Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z in Markdown Studio; Ctrl+S and the unsaved dot; a CRLF file (edits land in the right place, the file stays CRLF); a read-only file (warning, text restored); mode and scroll kept when the tab is hidden and shown.
 - [ ] **Folder (step 4):** relative images; link completion and broken-link checks across files; Ctrl+click a link and a wiki link (opens the file at the heading, in the text editor or Markdown Studio, whichever is the default); backlinks (Links tab); renaming a heading with F2 updates links in other files (open ones become unsaved); creating, changing and deleting files outside the app refreshes links and images; a file outside any workspace folder; an untitled file.
 - [ ] **Problems (step 5):** problems appear for the target platforms and links, and update while typing; quick fixes apply; targets changed from the badge update the setting and the other way round; `markdownStudio.problems` off clears them; closing the tab clears them; `markdownStudio.defaultMode` for a new tab; light, dark and high-contrast themes, switched while open (preview, code, Mermaid).
 - [ ] **Export (step 6):** Export HTML… (save dialog next to the file, Open in Browser); Copy as HTML (paste into a rich editor; or HTML source with the fallback message); Print or Save as PDF… (browser opens with the print dialog, light page).
-- [ ] **Updates (step 7):** Check for Updates with no release yet ("latest version"); after v0.7.0 is released, install a lower test build (for example 0.6.9 built with `bun scripts/vsix.ts --version 0.6.9`) and check that Update installs 0.7.0 in place and Reload Window works; Skip This Version; a rollback (install 0.6.9 by hand after 0.7.0) is not offered 0.7.0 again; `markdownStudio.updates.check` off.
+- [ ] **Updates (step 7):** Check for Updates with no release yet ("latest version"); after v0.7.0 is released, install a lower test build (for example 0.6.9 built with `bun run build:extension --version 0.6.9`) and check that Update installs 0.7.0 in place and Reload Window works; Skip This Version; a rollback (install 0.6.9 by hand after 0.7.0) is not offered 0.7.0 again; `markdownStudio.updates.check` off.
 
 ## Limits
 

@@ -1,15 +1,17 @@
 /**
  * Build the VS Code extension and pack it as `vscode/markdown-studio-<version>.vsix`.
  *
- *   bun run vsix                     the version in package.json
- *   bun run vsix --version 0.7.1     another version (to test updates locally)
+ *   bun run build:extension                     the version in package.json
+ *   bun run build:extension --version 0.7.1     another version (to test updates locally)
+ *   bun run build:extension --tests             also bundle the VS Code host tests into vscode/out-test
  *
  * The extension folder is assembled in `vscode/out`, which is also what
  * `code --extensionDevelopmentPath=vscode/out` runs.
  */
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { build as pack } from "vite-plus/pack";
 import { extensionManifest } from "./versions.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -33,25 +35,21 @@ mkdirSync(at("vscode/out/dist"), { recursive: true });
 // The webview: the app, built with relative paths.
 run(["vp", "build", "--config", "vscode/vite.webview.config.ts"]);
 // The extension host side: one CommonJS file for Node, with `vscode` provided by VS Code.
-run([
-  "vp",
-  "pack",
-  "vscode/src/extension.ts",
-  "--no-config",
-  "--format",
-  "cjs",
-  "--platform",
-  "node",
-  "--deps.never-bundle",
-  "vscode",
-  "--out-dir",
-  "vscode/out/dist",
-  "--no-clean",
-  "--report=false",
-]);
+await pack({
+  entry: { extension: at("vscode/src/extension.ts") },
+  outDir: at("vscode/out/dist"),
+  format: ["cjs"],
+  platform: "node",
+  fixedExtension: false,
+  clean: false,
+  dts: false,
+  report: false,
+  deps: { neverBundle: ["vscode"] },
+});
 
 writeFileSync(at("vscode/out/package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 copyFileSync(at("vscode/README.md"), at("vscode/out/README.md"));
+copyFileSync(at("LICENSE"), at("vscode/out/LICENSE"));
 copyFileSync(at("public/icon-192.png"), at("vscode/out/icon.png"));
 writeFileSync(at("vscode/out/.vscodeignore"), "**/*.map\n");
 
@@ -59,14 +57,28 @@ writeFileSync(at("vscode/out/.vscodeignore"), "**/*.map\n");
 const file = `markdown-studio-${version}.vsix`;
 execFileSync(
   process.execPath,
-  [
-    at("node_modules/@vscode/vsce/vsce"),
-    "package",
-    "--no-dependencies",
-    "--skip-license",
-    "--out",
-    `../${file}`,
-  ],
+  [at("node_modules/@vscode/vsce/vsce"), "package", "--no-dependencies", "--out", `../${file}`],
   { cwd: at("vscode/out"), stdio: "inherit" },
 );
 console.log(`\nvscode/${file}`);
+
+// The host tests (`bun run test:vscode`), not part of the package: .cjs, since the root
+// package.json is an ES module one.
+if (process.argv.includes("--tests")) {
+  const dir = at("vscode/test/host");
+  await pack({
+    entry: Object.fromEntries(
+      readdirSync(dir)
+        .filter((f) => f.endsWith(".host.ts"))
+        .map((f) => [f.replace(/.ts$/, ""), `${dir}/${f}`]),
+    ),
+    outDir: at("vscode/out-test"),
+    format: ["cjs"],
+    platform: "node",
+    fixedExtension: true,
+    clean: true,
+    dts: false,
+    report: false,
+    deps: { neverBundle: ["vscode"] },
+  });
+}
