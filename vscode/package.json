@@ -84,6 +84,11 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Report compatibility and link problems of files open in Markdown Studio in the Problems panel."
+        },
+        "markdownStudio.updates.check": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Once a day, check GitHub for a newer Markdown Studio release and offer to install it over this one. Versions you skip, or go back from by installing an older one, are not offered again."
         }
       }
     },
@@ -107,6 +112,11 @@
       {
         "command": "markdownStudio.print",
         "title": "Print or Save as PDF…",
+        "category": "Markdown Studio"
+      },
+      {
+        "command": "markdownStudio.checkForUpdates",
+        "title": "Check for Updates",
         "category": "Markdown Studio"
       }
     ],
@@ -156,7 +166,9 @@
       ]
     }
   },
-  "activationEvents": [],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "icon": "icon.png",
   "engines": {
     "vscode": "^1.90.0"

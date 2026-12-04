@@ -20,9 +20,10 @@ From the editor title's **…** menu or the Command Palette: **Export HTML…** 
 - `markdownStudio.compatibility.targets`: the platforms the document must render on (default: GitHub). Also set from the compatibility badge.
 - `markdownStudio.defaultMode`: `preview`, `edit` or `split` for a newly opened file.
 - `markdownStudio.problems`: report problems in the Problems panel (default: on).
+- `markdownStudio.updates.check`: check for a new release once a day (default: on).
 
 ## Updates
 
-New versions install over the old one; there is never a need to uninstall first.
+New versions install over the old one; there is never a need to uninstall first. Once a day Markdown Studio checks for a new release and offers **Update**, **Release Notes** or **Skip This Version**. **Markdown Studio: Check for Updates** checks right away.
 
-This is an early build: update notifications follow in the next version.
+To go back to an earlier version, install its `.vsix`. Markdown Studio then offers only versions newer than the one you went back from.

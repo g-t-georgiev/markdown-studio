@@ -17,6 +17,11 @@ jobs:
     name: Package and publish
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Only whether the tokens exist, so the publish steps can test for them; each token goes
+    # to its own step alone, out of reach of the install and build steps.
+    env:
+      HAS_VSCE_PAT: ${{ secrets.VSCE_PAT != '' }}
+      HAS_OVSX_PAT: ${{ secrets.OVSX_PAT != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,3 +52,18 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" vscode/markdown-studio-*.vsix \
             --title "Markdown Studio $GITHUB_REF_NAME" --generate-notes --verify-tag
+
+      # Publishing to the marketplaces starts once their tokens are added as repository secrets
+      # (VSCE_PAT for the Visual Studio Marketplace, OVSX_PAT for Open VSX); until then the
+      # GitHub Release and the extension's own update check carry updates.
+      - name: Publish to the Visual Studio Marketplace
+        if: env.HAS_VSCE_PAT == 'true'
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: node node_modules/@vscode/vsce/vsce publish --packagePath vscode/markdown-studio-*.vsix
+
+      - name: Publish to Open VSX
+        if: env.HAS_OVSX_PAT == 'true'
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: bunx ovsx publish vscode/markdown-studio-*.vsix
