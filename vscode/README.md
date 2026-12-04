@@ -13,4 +13,4 @@ The file stays an ordinary VS Code document: undo, save, Git and other extension
 
 New versions install over the old one; there is never a need to uninstall first.
 
-This is an early build: the preview follows the document live. Editing, links across files and the compatibility analyzer follow in the next versions.
+This is an early build: edit in Markdown Studio or in VS Code's text editor side by side, and both follow each other live. Links across files and reports in the Problems panel follow in the next versions.

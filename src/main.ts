@@ -2,8 +2,8 @@ import "github-markdown-css/github-markdown.css";
 import "./style.css";
 
 import { markdownLanguage } from "@codemirror/lang-markdown";
-import { Annotation, EditorState, Transaction } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
+import { Annotation, Compartment, EditorState, Prec, Transaction } from "@codemirror/state";
+import { EditorView, keymap } from "@codemirror/view";
 import { detectFeatures } from "./compat/detect.ts";
 import { evaluate, type Issue } from "./compat/evaluate.ts";
 import type { FeatureHit } from "./compat/features.ts";
@@ -38,7 +38,8 @@ import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import { slugify } from "./preview/remarkInline.ts";
 import { inVsCode, vscode } from "./platform.ts";
 import welcome from "./sample.md?raw";
-import { isNewer, type ToWebview } from "./vscode/protocol.ts";
+import type { ToWebview } from "./vscode/protocol.ts";
+import { DocumentSync, type TextEdit } from "./vscode/sync.ts";
 import {
   editorTopLine,
   previewTopLine,
@@ -287,6 +288,15 @@ function renderNow(): void {
 
 // ── Editor ───────────────────────────────────────────────────
 
+/** A document change that came from VS Code. */
+const fromHost = Annotation.define<boolean>();
+
+/** Read-only until VS Code's text arrives. */
+const hostReadOnly = new Compartment();
+
+/** Keeps the editor and VS Code's document in step; null until VS Code's text arrives. */
+let sync: DocumentSync | null = null;
+
 const view: EditorView = createEditor({
   parent: editorPane,
   doc: initialDoc,
@@ -295,7 +305,7 @@ const view: EditorView = createEditor({
     scheduleRender();
   },
   extensions: [
-    ...(inVsCode ? hostOwnsDocument() : []),
+    ...(inVsCode ? vsCodeEditing() : []),
     compatHighlight,
     linkLint,
     tableAssist,
@@ -338,17 +348,31 @@ const view: EditorView = createEditor({
   ],
 });
 
-/** A document change that came from VS Code. */
-const fromHost = Annotation.define<boolean>();
-
 /**
- * In VS Code the document is VS Code's: until edits are sent back to it, the only changes
- * allowed are the ones that come from VS Code, so nothing can drift from the file.
+ * In VS Code the document is VS Code's: local edits go to it through `sync` (see
+ * `src/vscode/sync.ts`), and undo and redo are VS Code's, so both editors share one history.
+ * Nothing changes the text before VS Code's arrives.
  */
-function hostOwnsDocument() {
+function vsCodeEditing() {
+  const send = (type: "undo" | "redo") => () => {
+    vscode?.postMessage({ type });
+    return true;
+  };
   return [
-    EditorState.readOnly.of(true),
-    EditorState.transactionFilter.of((tr) => (tr.docChanged && !tr.annotation(fromHost) ? [] : tr)),
+    hostReadOnly.of(EditorState.readOnly.of(true)),
+    EditorState.transactionFilter.of((tr) =>
+      tr.docChanged && !sync && !tr.annotation(fromHost) ? [] : tr,
+    ),
+    Prec.highest(
+      keymap.of([
+        { key: "Mod-z", run: send("undo"), shift: send("redo"), preventDefault: true },
+        { key: "Mod-y", run: send("redo"), preventDefault: true },
+      ]),
+    ),
+    EditorView.updateListener.of((u) => {
+      if (u.docChanged && !u.transactions.some((tr) => tr.annotation(fromHost)))
+        sync?.changed(u.state.doc.toString());
+    }),
   ];
 }
 
@@ -411,6 +435,7 @@ async function reattachDraft(): Promise<void> {
 }
 
 function isDirty(): boolean {
+  if (inVsCode) return false; // VS Code shows its own unsaved marker
   return view.state.doc.toString() !== savedContent;
 }
 
@@ -689,6 +714,7 @@ function setMode(next: Mode, initial = false): void {
   } catch {
     /* ignore */
   }
+  saveTabState();
 
   if (next !== "edit") renderNow();
   updateSection();
@@ -1688,6 +1714,7 @@ window.addEventListener("drop", (e) => {
 
 // ── Boot ─────────────────────────────────────────────────────
 
+const tabState = inVsCode ? readTabState() : {};
 const storedMode = (() => {
   try {
     return localStorage.getItem(MODE_KEY) as Mode | null;
@@ -1695,8 +1722,9 @@ const storedMode = (() => {
     return null;
   }
 })();
+const startMode = tabState.mode ?? storedMode;
 updateTitle();
-setMode(storedMode === "edit" || storedMode === "split" ? storedMode : "preview", true);
+setMode(startMode === "edit" || startMode === "split" ? startMode : "preview", true);
 renderNow();
 
 /** Reopen the folder that was open last time (silently if the browser still allows it). */
@@ -1731,26 +1759,90 @@ if (!inVsCode) {
 
 // ── VS Code ──────────────────────────────────────────────────
 
-let hostVersion = -1;
-/** The document as VS Code has it: shown as is, with nothing unsaved on our side. */
-function receiveDocument(message: Extract<ToWebview, { type: "document" }>): void {
-  if (!isNewer(message, hostVersion)) return;
-  const first = hostVersion < 0;
-  hostVersion = message.version;
-  current = { name: message.name, content: message.text, handle: null };
-  savedContent = message.text;
-  const change = minimalChange(view.state.doc.toString(), message.text);
-  if (change)
-    view.dispatch({
-      changes: change,
-      annotations: [fromHost.of(true), Transaction.addToHistory.of(false)],
-    });
-  updateTitle();
-  if (first) renderNow();
+/**
+ * This tab's mode and position. VS Code keeps a webview's state while its tab is hidden or
+ * moved, and the page starts again from it.
+ */
+interface TabState {
+  mode?: Mode;
+  line?: number;
+}
+function readTabState(): TabState {
+  return (vscode?.getState() as TabState | undefined) ?? {};
+}
+let tabStateTimer = 0;
+function saveTabState(): void {
+  if (!vscode || !sync) return; // nothing to remember before the document is in
+  clearTimeout(tabStateTimer);
+  tabStateTimer = window.setTimeout(() => {
+    const line = mode === "edit" ? editorTopLine(view) : previewTopLine(previewPane);
+    vscode?.setState({ mode, line } satisfies TabState);
+  }, 200);
 }
 if (vscode) {
+  previewPane.addEventListener("scroll", saveTabState, { passive: true });
+  view.scrollDOM.addEventListener("scroll", saveTabState, { passive: true });
+}
+
+/** Back where this tab was, once the preview has its final layout. */
+function restorePosition(line: number): void {
+  void preview.settled().then(() =>
+    requestAnimationFrame(() => {
+      if (mode !== "preview") scrollEditorToLine(view, line);
+      if (mode !== "edit") scrollPreviewToLine(previewPane, line);
+    }),
+  );
+}
+
+/** Apply changes that came from VS Code (they are VS Code's to undo, not ours). */
+function applyFromHost(edits: TextEdit[]): void {
+  if (edits.length)
+    view.dispatch({
+      changes: edits,
+      annotations: [fromHost.of(true), Transaction.addToHistory.of(false)],
+    });
+}
+
+/** VS Code's text: on open, after a change made elsewhere (undo, another editor), or a refusal. */
+function receiveDocument(message: Extract<ToWebview, { type: "document" }>): void {
+  const local = view.state.doc.toString();
+  current = { name: message.name, content: message.text, handle: null };
+  if (!sync || message.resync) {
+    const first = !sync;
+    if (sync) sync.reset(message.text, message.version);
+    else
+      sync = new DocumentSync(message.text, message.version, (edit) =>
+        vscode?.postMessage({ type: "edit", ...edit }),
+      );
+    const change = minimalChange(local, message.text);
+    applyFromHost(change ? [change] : []);
+    if (first) {
+      view.dispatch({ effects: hostReadOnly.reconfigure([]) });
+      renderNow();
+      const line = readTabState().line;
+      if (line && line > 1) restorePosition(line);
+    }
+  } else {
+    applyFromHost(sync.received(message.text, message.version, local, message.applied));
+    sync.changed(view.state.doc.toString()); // local edits VS Code has not seen yet
+  }
+  updateTitle();
+}
+
+if (vscode) {
   window.addEventListener("message", (event: MessageEvent<ToWebview>) => {
-    if (event.data?.type === "document") receiveDocument(event.data);
+    const message = event.data;
+    switch (message?.type) {
+      case "document":
+        receiveDocument(message);
+        break;
+      case "ack":
+        sync?.ack(message.id, message.version, view.state.doc.toString());
+        break;
+      case "reject":
+        sync?.reject(message.id, view.state.doc.toString());
+        break;
+    }
   });
   vscode.postMessage({ type: "ready" });
 }
