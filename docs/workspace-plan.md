@@ -35,7 +35,7 @@ interface WorkspaceHost {
 ```
 
 - **Browser implementation:** `showDirectoryPicker()` (File System Access API, Chromium only). The directory handle is kept in IndexedDB, so the folder reopens on the next visit after one permission prompt (Chrome can also remember "Allow on every visit").
-- **Other hosts:** VS Code implements it with `workspace.fs` over webview messages (`src/vscode/host.ts`, step 7); the desktop app implements it with `plugin-fs` (step 8).
+- **Other hosts:** VS Code implements it with `workspace.fs` over webview messages (`src/vscode/host.ts`, step 7); the desktop app (step 8) reuses `BrowserHost`, over File System Access handles it implements with `plugin-fs` (`src/tauri/fsAccess.ts`), and watches the folder instead of checking on focus.
 - **Single-file mode stays.** Without a folder, or in Firefox and Safari, the app works exactly as today.
 - **Paths:** all paths are workspace-relative with `/`. Pure functions in `src/workspace/paths.ts` resolve a link from the current document (`../a/b.md#x`), refuse to leave the folder, and decode `%20` and `<…>` destinations. Unit tested.
 - **Skipped folders:** `.git`, `node_modules` and other dot-folders are not listed. Above 5,000 files the scan stops and says so.
