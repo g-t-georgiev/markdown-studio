@@ -89,6 +89,15 @@ Done in step 3:
 - Following a link opens the file in VS Code (in Markdown Studio when it is the default for Markdown, otherwise the text editor), at the heading.
 - File system watchers replace the browser's "check on focus", so the index and images refresh as files change.
 
+Done in step 4:
+
+- `src/vscode/host.ts` (`VsCodeHost`) sends each `WorkspaceHost` call as an `fs` message with an id; `vscode/src/folder.ts` answers it with `workspace.fs`. The folder is the workspace folder that holds the document, or else the document's own folder; an untitled document has none. Both hosts list folders with the shared `listFolder` (`src/workspace/host.ts`).
+- Files open in VS Code have unsaved text: `read` returns the document's text, `stat` changes with its version, and `write` edits the document (undoable, saved by the user) instead of the file on disk.
+- Following a link, a backlink or a wiki link sends `open` to the extension. It runs `vscode.open` at the heading's line (from the index) and sends `reveal` with the heading to a Markdown Studio panel, if that is where the file opens.
+- The index worker is built inline (`src/vscode/worker.ts`, `?worker&inline`) and starts from a `blob:` URL.
+- A watcher on the folder sends `files-changed` (debounced): the listing, the index and images refresh. Images wait for the first listing, so they never load from the webview's own URL.
+- The Links tab (backlinks, unlinked mentions) is shown. The Files tab stays hidden: VS Code's Explorer does that job, including renames and moves.
+
 ### Problems panel and settings (step 5)
 
 - The compatibility analyzer's issues and the link checks go to a `DiagnosticCollection`, so they show in the Problems panel and on the file in the explorer, with quick fixes as code actions where the fix is pure (`fixes.ts`).

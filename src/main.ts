@@ -39,6 +39,7 @@ import { slugify } from "./preview/remarkInline.ts";
 import { inVsCode, vscode } from "./platform.ts";
 import welcome from "./sample.md?raw";
 import type { ToWebview } from "./vscode/protocol.ts";
+import { VsCodeHost } from "./vscode/host.ts";
 import { DocumentSync, type TextEdit } from "./vscode/sync.ts";
 import {
   editorTopLine,
@@ -219,22 +220,7 @@ const preview = new Preview({
     view.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
     view.focus();
   },
-  resolveImage(src, img) {
-    let decoded = src;
-    try {
-      decoded = decodeURIComponent(src);
-    } catch {
-      /* keep as written */
-    }
-    const session = sessionImages.get(src) ?? sessionImages.get(decoded);
-    if (session || !workspace.host) return session;
-    const path =
-      img.dataset.syntax === "wikiembed"
-        ? resolveWiki(decoded, workspace.files, current.path ?? "").path
-        : workspace.actual(resolveHref(current.path ?? "", src)?.path ?? "");
-    if (!path) return undefined;
-    return imageUrls.cached(path) ?? imageUrls.load(path);
-  },
+  resolveImage: resolveImageUrl,
   onOpenLink(link) {
     const href = link.getAttribute("href") ?? "";
     const wiki = link.classList.contains("wikilink");
@@ -277,6 +263,31 @@ const imageHost: ImageHost = {
   },
   onError: (err) => reportError(err),
 };
+/** Set while the folder VS Code sent with the document is first listed. */
+let folderLoading: Promise<void> | null = null;
+
+/** The URL of an image in the document: pasted this session, or a file of the folder. */
+function resolveImageUrl(
+  src: string,
+  img: HTMLImageElement,
+): string | undefined | Promise<string | undefined> {
+  if (folderLoading) return folderLoading.then(() => resolveImageUrl(src, img));
+  let decoded = src;
+  try {
+    decoded = decodeURIComponent(src);
+  } catch {
+    /* keep as written */
+  }
+  const session = sessionImages.get(src) ?? sessionImages.get(decoded);
+  if (session || !workspace.host) return session;
+  const path =
+    img.dataset.syntax === "wikiembed"
+      ? resolveWiki(decoded, workspace.files, current.path ?? "").path
+      : workspace.actual(resolveHref(current.path ?? "", src)?.path ?? "");
+  if (!path) return undefined;
+  return imageUrls.cached(path) ?? imageUrls.load(path);
+}
+
 function scheduleRender(): void {
   clearTimeout(renderTimer);
   renderTimer = window.setTimeout(renderNow, RENDER_DEBOUNCE_MS);
@@ -609,20 +620,24 @@ side.addTab({
   onShow: () => outline.render(),
   focus: () => outline.focus(),
 });
-if (!inVsCode)
-  side.addTab({
-    id: "links",
-    label: "Links",
-    el: backlinks.el,
-    onShow: () => refreshBacklinks(),
-  });
+side.addTab({
+  id: "links",
+  label: "Links",
+  el: backlinks.el,
+  onShow: () => refreshBacklinks(),
+});
 fileChip.prepend(side.button);
 app.append(side.panel);
 side.restore("outline");
 app.toggleAttribute("data-side", side.isOpen);
 
 /** Headings and links of every note in the folder (link checks, completion, backlinks). */
-const index = new WorkspaceIndex(workspace, workerIndexer());
+const index = new WorkspaceIndex(
+  workspace,
+  inVsCode
+    ? workerIndexer(() => import("./vscode/worker.ts").then((m) => new m.default()))
+    : workerIndexer(),
+);
 // Other files changed: their headings may fix (or break) this document's links.
 index.subscribe(() => {
   if (latest) scheduleAnalysis(latest, latestSource);
@@ -805,6 +820,10 @@ async function openPath(path: string, record = true): Promise<boolean> {
   const host = workspace.host;
   if (!host) return false;
   if (path === current.path) return true;
+  if (vscode) {
+    vscode.postMessage({ type: "open", path });
+    return false;
+  }
   if (!isMarkdown(path)) {
     // Not something the editor shows: let the browser open it.
     const url = URL.createObjectURL(await host.readBlob(path));
@@ -824,10 +843,7 @@ async function openPath(path: string, record = true): Promise<boolean> {
 function reveal(anchor: string | null, line?: number): void {
   const headings = latest?.headings ?? [];
   if (anchor) {
-    const slug = slugify(anchor);
-    const heading =
-      headings.find((h) => h.id === anchor) ??
-      headings.find((h) => h.id === slug || slugify(h.text) === slug);
+    const heading = findHeading(headings, anchor);
     if (heading) {
       jumpToHeading(heading);
       return;
@@ -849,6 +865,10 @@ function refreshBacklinks(): void {
 
 /** Open a file at a line; in the editor, select the given range (a backlink). */
 async function openAt(path: string, line: number, from: number, to: number): Promise<void> {
+  if (vscode && path !== current.path) {
+    vscode.postMessage({ type: "open", path, line });
+    return;
+  }
   if (!(await openPath(path))) return;
   if (mode === "preview") {
     reveal(null, line);
@@ -1210,7 +1230,25 @@ async function followHref(href: string, wikiTarget?: string): Promise<void> {
       path = resolved.path;
     }
   }
+  if (vscode && path !== current.path && isMarkdown(path)) {
+    // VS Code opens it; the text editor needs a line, Markdown Studio takes the heading.
+    const line = anchor ? headingLine(index.headingsOf(path) ?? [], anchor) : undefined;
+    vscode.postMessage({ type: "open", path, anchor: anchor ?? undefined, line });
+    return;
+  }
   if (await openPath(path)) reveal(anchor);
+}
+
+/** The line of the heading an anchor names (by id, or by text for wiki links). */
+function findHeading(headings: Heading[], anchor: string): Heading | undefined {
+  const slug = slugify(anchor);
+  return (
+    headings.find((h) => h.id === anchor) ??
+    headings.find((h) => h.id === slug || slugify(h.text) === slug)
+  );
+}
+function headingLine(headings: Heading[], anchor: string): number | undefined {
+  return findHeading(headings, anchor)?.line;
 }
 
 /** Ctrl+click on a link in the editor. */
@@ -1660,7 +1698,7 @@ for (const type of ["mousedown", "mouseup"] as const) {
 // No file watching in the browser: look again when the user comes back to the app.
 let lastFocusCheck = 0;
 window.addEventListener("focus", () => {
-  if (!workspace.host || Date.now() - lastFocusCheck < 1500) return;
+  if (inVsCode || !workspace.host || Date.now() - lastFocusCheck < 1500) return;
   lastFocusCheck = Date.now();
   void workspace.refresh().catch(() => undefined);
   void reloadIfChanged().catch(() => undefined);
@@ -1794,6 +1832,15 @@ function restorePosition(line: number): void {
   );
 }
 
+/** The folder, reached through the extension; null for an untitled document. */
+let vsHost: VsCodeHost | null = null;
+
+/** Files changed on disk: list the folder again, reload changed images. */
+function filesChanged(): void {
+  void workspace.refresh().catch(() => undefined);
+  void imageUrls.revalidate().then((changed) => changed && preview.refresh());
+}
+
 /** Apply changes that came from VS Code (they are VS Code's to undo, not ours). */
 function applyFromHost(edits: TextEdit[]): void {
   if (edits.length)
@@ -1806,7 +1853,19 @@ function applyFromHost(edits: TextEdit[]): void {
 /** VS Code's text: on open, after a change made elsewhere (undo, another editor), or a refusal. */
 function receiveDocument(message: Extract<ToWebview, { type: "document" }>): void {
   const local = view.state.doc.toString();
-  current = { name: message.name, content: message.text, handle: null };
+  current = {
+    name: message.name,
+    content: message.text,
+    handle: null,
+    path: message.folder?.path,
+  };
+  if (!vsHost && message.folder) {
+    vsHost = new VsCodeHost(message.folder.name, (m) => vscode?.postMessage(m));
+    folderLoading = workspace
+      .open(vsHost)
+      .catch(reportError)
+      .finally(() => (folderLoading = null));
+  }
   if (!sync || message.resync) {
     const first = !sync;
     if (sync) sync.reset(message.text, message.version);
@@ -1842,6 +1901,17 @@ if (vscode) {
       case "reject":
         sync?.reject(message.id, view.state.doc.toString());
         break;
+      case "fs":
+        vsHost?.answer(message);
+        break;
+      case "files-changed":
+        filesChanged();
+        break;
+      case "reveal": {
+        const { anchor, line } = message;
+        void preview.settled().then(() => reveal(anchor ?? null, line));
+        break;
+      }
     }
   });
   vscode.postMessage({ type: "ready" });

@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { lineColumn, toLf, type ToExtension, type ToWebview } from "../../src/vscode/protocol.ts";
+import { answerFs, folderOf, uriOf, type Folder } from "./folder.ts";
 import { makeNonce, webviewHtml } from "./html.ts";
 
 const VIEW_TYPE = "markdownStudio.editor";
@@ -26,6 +27,10 @@ export function deactivate(): void {}
 class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
   private readonly context: vscode.ExtensionContext;
   private template: Promise<string> | null = null;
+  /** Open panels by document URI, to reveal a heading in one a link opened. */
+  private readonly panels = new Map<string, Set<(message: ToWebview) => void>>();
+  /** Where to go in a document a link is opening, until its panel is ready. */
+  private readonly reveals = new Map<string, Extract<ToWebview, { type: "reveal" }>>();
 
   constructor(context: vscode.ExtensionContext) {
     this.context = context;
@@ -48,6 +53,10 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
     });
 
     const post = (message: ToWebview) => void webview.postMessage(message);
+    const key = document.uri.toString();
+    const posts = this.panels.get(key) ?? new Set();
+    this.panels.set(key, posts.add(post));
+    const folder = folderOf(document);
     // The webview works in `\n` text; the file keeps its own line endings.
     const text = () => toLf(document.getText());
     const sendDocument = (extra: { applied?: number; resync?: boolean } = {}) =>
@@ -56,6 +65,7 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
         text: text(),
         version: document.version,
         name: document.uri.path.slice(document.uri.path.lastIndexOf("/") + 1),
+        folder: folder ? { name: folder.name, path: folder.path } : undefined,
         ...extra,
       });
 
@@ -102,8 +112,18 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
     const subscriptions = [
       webview.onDidReceiveMessage((message: ToExtension) => {
         switch (message.type) {
-          case "ready":
+          case "ready": {
             sendDocument();
+            const reveal = this.reveals.get(key);
+            this.reveals.delete(key);
+            if (reveal) post(reveal);
+            break;
+          }
+          case "fs":
+            void answerFs(folder, message.id, message.request).then(post);
+            break;
+          case "open":
+            if (folder) void this.open(folder, message).catch(showError);
             break;
           case "edit":
             queue = queue
@@ -121,8 +141,41 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
         if (applying > 0 || event.contentChanges.length === 0) return;
         sendDocument();
       }),
+      ...(folder ? [watchFolder(folder, () => post({ type: "files-changed" }))] : []),
     ];
-    panel.onDidDispose(() => subscriptions.forEach((s) => s.dispose()));
+    panel.onDidDispose(() => {
+      subscriptions.forEach((s) => s.dispose());
+      posts.delete(post);
+      if (!posts.size) this.panels.delete(key);
+    });
+  }
+
+  /**
+   * Open a file of the folder the way VS Code opens it (in Markdown Studio when it is the
+   * default editor for Markdown, else the text editor), at the heading or line.
+   */
+  private async open(folder: Folder, target: Extract<ToExtension, { type: "open" }>) {
+    const uri = uriOf(folder, target.path);
+    const key = uri.toString();
+    const reveal: Extract<ToWebview, { type: "reveal" }> = {
+      type: "reveal",
+      anchor: target.anchor,
+      line: target.line,
+    };
+    const going = target.anchor !== undefined || target.line !== undefined;
+    if (going) this.reveals.set(key, reveal);
+    const line = Math.max(0, (target.line ?? 1) - 1);
+    await vscode.commands.executeCommand("vscode.open", uri, {
+      selection: target.line ? new vscode.Range(line, 0, line, 0) : undefined,
+    });
+    // A Markdown Studio panel that was already open gets it now; a new one when it is ready.
+    const posts = this.panels.get(key);
+    if (going && posts?.size && this.reveals.get(key) === reveal) {
+      this.reveals.delete(key);
+      for (const post of posts) post(reveal);
+    }
+    // Opened in the text editor (or not at all): forget it.
+    setTimeout(() => this.reveals.get(key) === reveal && this.reveals.delete(key), 10_000);
   }
 
   private readTemplate(root: vscode.Uri): Promise<string> {
@@ -131,4 +184,28 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
     ).then((bytes) => new TextDecoder().decode(bytes));
     return this.template;
   }
+}
+
+function showError(err: unknown): void {
+  void vscode.window.showErrorMessage(
+    `Markdown Studio: ${err instanceof Error ? err.message : String(err)}`,
+  );
+}
+
+/** Tell the webview when files in its folder change on disk (debounced). */
+function watchFolder(folder: Folder, changed: () => void): vscode.Disposable {
+  const watcher = vscode.workspace.createFileSystemWatcher(
+    new vscode.RelativePattern(folder.root, "**/*"),
+  );
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const soon = () => {
+    clearTimeout(timer);
+    timer = setTimeout(changed, 300);
+  };
+  const events = [watcher.onDidCreate(soon), watcher.onDidChange(soon), watcher.onDidDelete(soon)];
+  return new vscode.Disposable(() => {
+    clearTimeout(timer);
+    events.forEach((e) => e.dispose());
+    watcher.dispose();
+  });
 }

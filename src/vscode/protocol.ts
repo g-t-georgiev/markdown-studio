@@ -5,6 +5,18 @@
  * UTF-16 offsets into that text; the extension converts to and from the file's own endings.
  */
 
+/** A file operation on the workspace folder (see `WorkspaceHost`); paths are workspace paths. */
+export type FsRequest =
+  | { op: "list" }
+  | { op: "read"; path: string }
+  | { op: "readBlob"; path: string }
+  | { op: "write"; path: string; content: string | Uint8Array }
+  | { op: "stat"; path: string }
+  | { op: "remove"; path: string; onlyIfEmpty?: boolean }
+  | { op: "createFolder"; path: string };
+
+export type FsErrorCode = "not-found" | "exists" | "outside" | "not-empty";
+
 /** Extension → webview. */
 export type ToWebview =
   | {
@@ -15,6 +27,11 @@ export type ToWebview =
       version: number;
       /** The file name, for the outline and exports. */
       name: string;
+      /**
+       * The folder the app can reach through `fs` requests: the workspace folder that holds the
+       * document, or else the document's own folder. Absent for an unsaved (untitled) document.
+       */
+      folder?: { name: string; path: string };
       /** The id of the webview's edit this text already includes, if any. */
       applied?: number;
       /** VS Code refused an edit (e.g. a read-only file): replace the text, drop local edits. */
@@ -23,7 +40,14 @@ export type ToWebview =
   /** The webview's edit `id` was applied exactly; the document is now at `version`. */
   | { type: "ack"; id: number; version: number }
   /** The webview's edit `id` was not applied: the document changed first (a `document` came before). */
-  | { type: "reject"; id: number };
+  | { type: "reject"; id: number }
+  /** The answer to `fs` request `id`. */
+  | { type: "fs"; id: number; ok: true; value: unknown }
+  | { type: "fs"; id: number; ok: false; code?: FsErrorCode; message: string }
+  /** Files in the folder changed on disk. */
+  | { type: "files-changed" }
+  /** Show a heading (by id or text) or a line: the document was opened from a link. */
+  | { type: "reveal"; anchor?: string; line?: number };
 
 /** Webview → extension. */
 export type ToExtension =
@@ -32,7 +56,10 @@ export type ToExtension =
   | { type: "edit"; id: number; version: number; from: number; to: number; insert: string }
   /** VS Code's undo and redo, so both editors share one history. */
   | { type: "undo" }
-  | { type: "redo" };
+  | { type: "redo" }
+  | { type: "fs"; id: number; request: FsRequest }
+  /** Open a file of the folder in VS Code; for Markdown, at a heading or line (from 1). */
+  | { type: "open"; path: string; anchor?: string; line?: number };
 
 /** Text with `\n` line endings, as the webview sees it. */
 export function toLf(text: string): string {
