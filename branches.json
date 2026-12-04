@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-04T12:32:28Z",
+  "generatedAt": "2026-12-04T12:34:46Z",
   "branches": [
     {
-      "name": "chore/lean-shiki-ci-actions",
-      "sha": "8f93e5ad92bbda07af72ba532f7eb0127c3243e7",
-      "date": "2026-12-04T14:32:10+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "chore(release): bump version to 0.7.1",
-      "path": "branch/chore-lean-shiki-ci-actions/",
-      "build": {
-        "branch": "chore/lean-shiki-ci-actions",
-        "sha": "8f93e5ad92bbda07af72ba532f7eb0127c3243e7",
-        "run": "47335156250",
-        "builtAt": "2026-12-04T12:32:28Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "41d38bfd1120227b2fac52eaacde3a51985f445e",
-      "date": "2026-12-04T14:31:08+02:00",
+      "sha": "76fc46155196de26dc9c5ae5d2150580808ba2ac",
+      "date": "2026-12-04T14:34:31+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore: Node 24 GitHub actions and only the Shiki themes in use",
+      "subject": "chore(release): bump version to 0.7.1",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "41d38bfd1120227b2fac52eaacde3a51985f445e",
-        "run": "47334991578",
-        "builtAt": "2026-12-04T12:31:24Z"
+        "sha": "76fc46155196de26dc9c5ae5d2150580808ba2ac",
+        "run": "47335511878",
+        "builtAt": "2026-12-04T12:34:46Z"
       }
     },
     {
