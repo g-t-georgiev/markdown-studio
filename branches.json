@@ -1,13 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-09T21:14:58Z",
+  "generatedAt": "2026-12-09T21:25:30Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "3ffb81d99ad1a7cc4133f608a654cdcce5b6c2b3",
-      "date": "2026-12-09T23:14:33+02:00",
+      "sha": "979c471d369ee23199a98f2c5e8eb50b5e4b8a2f",
+      "date": "2026-12-09T23:25:11+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "ci(desktop): name the installer job so a skipped run reads cleanly",
+      "subject": "ci(desktop): name the installer job so a skipped run reads cleanly (no release)",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -32,16 +32,16 @@
     },
     {
       "name": "main",
-      "sha": "3789f6aa5b1165aeec3ca9dd85766aa5570c8669",
-      "date": "2026-12-09T23:12:55+02:00",
+      "sha": "979c471d369ee23199a98f2c5e8eb50b5e4b8a2f",
+      "date": "2026-12-09T23:25:11+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "ci: faster checks and the no-bump rule for non-product changes (no release)",
+      "subject": "ci(desktop): name the installer job so a skipped run reads cleanly (no release)",
       "path": "branch/main/",
       "build": {
         "branch": "main",
-        "sha": "3789f6aa5b1165aeec3ca9dd85766aa5570c8669",
-        "run": "48406539020",
-        "builtAt": "2026-12-09T21:13:21Z"
+        "sha": "979c471d369ee23199a98f2c5e8eb50b5e4b8a2f",
+        "run": "48408903998",
+        "builtAt": "2026-12-09T21:25:30Z"
       }
     }
   ]
