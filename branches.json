@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-09T20:52:12Z",
+  "generatedAt": "2026-12-09T20:55:53Z",
   "branches": [
     {
-      "name": "chore/faster-ci",
-      "sha": "ca27170bcbb5d3ec2b5925693b9cc52ef8c1412e",
-      "date": "2026-12-09T22:52:32+02:00",
-      "author": "Georgi Toni Georgiev",
-      "subject": "ci: run checks once per pr and build installers only on dev and main",
-      "path": "branch/chore-faster-ci/",
-      "build": {
-        "branch": "chore/faster-ci",
-        "sha": "ca27170bcbb5d3ec2b5925693b9cc52ef8c1412e",
-        "run": "48402531868",
-        "builtAt": "2026-12-09T20:52:12Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "9ee805767d3e98ba1b832bc40fa6ebf75c8ead23",
-      "date": "2026-12-09T22:46:40+02:00",
+      "sha": "248a062483be0c7fcb3029644468c93c2d462429",
+      "date": "2026-12-09T22:55:36+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: v0.8.0 desktop shell, Defender-safe highlighting, Windows link checks",
+      "subject": "ci: run checks once per PR and build installers only on dev and main",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "9ee805767d3e98ba1b832bc40fa6ebf75c8ead23",
-        "run": "48401584703",
-        "builtAt": "2026-12-09T20:47:12Z"
+        "sha": "248a062483be0c7fcb3029644468c93c2d462429",
+        "run": "48403241173",
+        "builtAt": "2026-12-09T20:55:53Z"
       }
     },
     {
