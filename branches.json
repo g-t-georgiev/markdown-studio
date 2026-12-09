@@ -1,7 +1,21 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-09T20:24:59Z",
+  "generatedAt": "2026-12-09T20:25:34Z",
   "branches": [
+    {
+      "name": "chore/document-dev-base-branch",
+      "sha": "79ffdaed8988ab6a740346bd85d403a54483848b",
+      "date": "2026-12-09T22:25:46+02:00",
+      "author": "Georgi Toni Georgiev",
+      "subject": "docs(skills): branch from dev and target dev in every work pr",
+      "path": "branch/chore-document-dev-base-branch/",
+      "build": {
+        "branch": "chore/document-dev-base-branch",
+        "sha": "79ffdaed8988ab6a740346bd85d403a54483848b",
+        "run": "48397462337",
+        "builtAt": "2026-12-09T20:25:34Z"
+      }
+    },
     {
       "name": "dev",
       "sha": "ed0aaa925887935d39f259ee8beaab18198bf6a3",
