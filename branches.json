@@ -1,13 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-09T20:38:20Z",
+  "generatedAt": "2026-12-09T20:46:59Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "f3484fd90ba2a5059b21f5d71292b7e6d7b1a629",
-      "date": "2026-12-09T22:37:53+02:00",
+      "sha": "9ee805767d3e98ba1b832bc40fa6ebf75c8ead23",
+      "date": "2026-12-09T22:46:40+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore(release): bump version to 0.8.0",
+      "subject": "release: v0.8.0 desktop shell, Defender-safe highlighting, Windows link checks",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -32,16 +32,16 @@
     },
     {
       "name": "main",
-      "sha": "6617fbc23d41e667cc849a7574b864ec4f02de7e",
-      "date": "2026-12-04T15:47:31+02:00",
+      "sha": "9ee805767d3e98ba1b832bc40fa6ebf75c8ead23",
+      "date": "2026-12-09T22:46:40+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: v0.7.2 Pages from GitHub Actions, VS Code tests, MIT license",
+      "subject": "release: v0.8.0 desktop shell, Defender-safe highlighting, Windows link checks",
       "path": "branch/main/",
       "build": {
         "branch": "main",
-        "sha": "6617fbc23d41e667cc849a7574b864ec4f02de7e",
-        "run": "47347250004",
-        "builtAt": "2026-12-04T13:47:49Z"
+        "sha": "9ee805767d3e98ba1b832bc40fa6ebf75c8ead23",
+        "run": "48401552372",
+        "builtAt": "2026-12-09T20:46:59Z"
       }
     }
   ]
