@@ -1,4 +1,5 @@
 import { cachedHighlight, highlight } from "./highlight.ts";
+import { mathNow, renderMath } from "./math.ts";
 import { cachedMermaid, renderMermaid } from "./mermaid.ts";
 
 const svg = (body: string) =>
@@ -44,6 +45,33 @@ function languageOf(code: Element): string | null {
 }
 
 /**
+ * Swap `$…$` / `$$…$$` (left as `code.math-inline` / `pre > code.math-display` by the pipeline)
+ * for KaTeX. Synchronous once KaTeX is loaded or the formula is cached; otherwise the source
+ * shows until KaTeX arrives. Async work is applied only if the node is still mounted.
+ */
+export function enhanceMath(root: HTMLElement): Promise<unknown>[] {
+  const pending: Promise<unknown>[] = [];
+  for (const code of root.querySelectorAll<HTMLElement>("code.math-inline, code.math-display")) {
+    const display = code.classList.contains("math-display");
+    // Display math replaces its <pre>, keeping the source line for scroll sync.
+    const target = display && code.parentElement?.tagName === "PRE" ? code.parentElement : code;
+    const tex = code.textContent ?? "";
+    const swap = (html: string) => {
+      const template = document.createElement("template");
+      template.innerHTML = html;
+      const math = template.content.firstElementChild as HTMLElement | null;
+      if (!math || !target.isConnected) return;
+      if (target.dataset.line) math.dataset.line = target.dataset.line;
+      target.replaceWith(math);
+    };
+    const now = mathNow(tex, display);
+    if (now !== undefined) swap(now);
+    else pending.push(renderMath(tex, display).then(swap));
+  }
+  return pending;
+}
+
+/**
  * Shiki-highlight fenced code and swap ```mermaid blocks for diagrams. Async work is applied only
  * if the node is still mounted; the returned promises settle when it is done.
  */
@@ -51,7 +79,8 @@ export function enhanceCode(root: HTMLElement): Promise<unknown>[] {
   const pending: Promise<unknown>[] = [];
   for (const code of root.querySelectorAll<HTMLElement>("pre > code")) {
     const lang = languageOf(code);
-    if (!lang) continue;
+    // Display math (`language-math`) is KaTeX's, in enhanceMath.
+    if (!lang || code.classList.contains("math-display")) continue;
     const pre = code.parentElement as HTMLPreElement;
     const source = code.textContent ?? "";
 
