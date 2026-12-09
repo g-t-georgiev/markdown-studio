@@ -1,13 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-09T20:16:24Z",
+  "generatedAt": "2026-12-09T20:24:59Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "273a59e4922f21adb022a0e327645c4bb3b2687b",
-      "date": "2026-12-04T17:29:53+02:00",
+      "sha": "ed0aaa925887935d39f259ee8beaab18198bf6a3",
+      "date": "2026-12-09T22:24:41+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(desktop): print, copy as html and open links through the system",
+      "subject": "fix: stop Defender quarantining the build, and fix folder link checks on Windows",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -28,20 +28,6 @@
         "sha": "caf9ec720a36b42a0fbae0be8d6572cf5487f803",
         "run": "47365806739",
         "builtAt": "2026-12-04T15:31:58Z"
-      }
-    },
-    {
-      "name": "fix/shiki-js-engine",
-      "sha": "40ee14187d0ce714a51ad7f902a0e1e818453b6d",
-      "date": "2026-12-09T22:16:11+02:00",
-      "author": "Georgi Toni Georgiev",
-      "subject": "fix(workspace): check links across files only once the folder is listed",
-      "path": "branch/fix-shiki-js-engine/",
-      "build": {
-        "branch": "fix/shiki-js-engine",
-        "sha": "40ee14187d0ce714a51ad7f902a0e1e818453b6d",
-        "run": "48395660144",
-        "builtAt": "2026-12-09T20:16:24Z"
       }
     },
     {
