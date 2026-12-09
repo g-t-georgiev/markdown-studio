@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-09T21:11:00Z",
+  "generatedAt": "2026-12-09T21:13:12Z",
   "branches": [
     {
       "name": "chore/desktop-job-name",
@@ -46,10 +46,10 @@
     },
     {
       "name": "main",
-      "sha": "9ee805767d3e98ba1b832bc40fa6ebf75c8ead23",
-      "date": "2026-12-09T22:46:40+02:00",
+      "sha": "3789f6aa5b1165aeec3ca9dd85766aa5570c8669",
+      "date": "2026-12-09T23:12:55+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "release: v0.8.0 desktop shell, Defender-safe highlighting, Windows link checks",
+      "subject": "ci: faster checks and the no-bump rule for non-product changes (no release)",
       "path": "branch/main/",
       "build": {
         "branch": "main",
