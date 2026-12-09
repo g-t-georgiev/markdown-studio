@@ -36,7 +36,7 @@ export function sortOpened(
 export async function onOpenedPaths(open: (paths: string[]) => void): Promise<void> {
   const [{ listen }, { invoke }] = await Promise.all([
     import("@tauri-apps/api/event"),
-    import("@tauri-apps/api/core"),
+    import("./ipc.ts"),
   ]);
   const take = async () => {
     const paths = await invoke<string[]>("take_opened_files");
