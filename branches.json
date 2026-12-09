@@ -1,27 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-09T20:30:39Z",
+  "generatedAt": "2026-12-09T20:38:14Z",
   "branches": [
     {
-      "name": "chore/release-0.8.0",
-      "sha": "c6dec6b8492f9b2fb87f2903f4be13584497ee2d",
-      "date": "2026-12-09T22:30:59+02:00",
+      "name": "dev",
+      "sha": "f3484fd90ba2a5059b21f5d71292b7e6d7b1a629",
+      "date": "2026-12-09T22:37:53+02:00",
       "author": "Georgi Toni Georgiev",
       "subject": "chore(release): bump version to 0.8.0",
-      "path": "branch/chore-release-0.8.0/",
-      "build": {
-        "branch": "chore/release-0.8.0",
-        "sha": "c6dec6b8492f9b2fb87f2903f4be13584497ee2d",
-        "run": "48398416664",
-        "builtAt": "2026-12-09T20:30:38Z"
-      }
-    },
-    {
-      "name": "dev",
-      "sha": "d04269cb43e4bed959983bf51ffab28626d0d394",
-      "date": "2026-12-09T22:28:58+02:00",
-      "author": "Georgi Toni Georgiev",
-      "subject": "docs(skills): branch from dev and target dev in every work PR",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
