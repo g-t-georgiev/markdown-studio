@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-09T21:50:16Z",
+  "generatedAt": "2026-12-09T21:52:58Z",
   "branches": [
     {
       "name": "chore/build-chunks",
@@ -32,16 +32,16 @@
     },
     {
       "name": "dev",
-      "sha": "b93ba6bfe1717e390fe7b1ade2ad035e0af5370e",
-      "date": "2026-12-09T23:49:40+02:00",
+      "sha": "e17600e11b925b37cdc65dd959a2827fc60c32e4",
+      "date": "2026-12-09T23:52:38+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "perf(preview): load katex and emoji lazily, budget up-front js (#63)",
+      "subject": "chore(release): bump version to 0.8.1 (#64)",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "b93ba6bfe1717e390fe7b1ade2ad035e0af5370e",
-        "run": "48413489627",
-        "builtAt": "2026-12-09T21:50:00Z"
+        "sha": "e17600e11b925b37cdc65dd959a2827fc60c32e4",
+        "run": "48414030396",
+        "builtAt": "2026-12-09T21:52:57Z"
       }
     },
     {
