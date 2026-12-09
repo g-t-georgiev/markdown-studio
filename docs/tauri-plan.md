@@ -10,7 +10,7 @@ The work PC cannot install Rust or the C++ build tools; the personal PC can. The
 | :------------------------------------------------------------------------ | :-------------------------------------------------------- | :------------------------------------------------- |
 | The app side: the desktop file handles, dialogs, file opening, updater UI | TypeScript and the `@tauri-apps/*` packages (Bun)         | Anywhere. Unit tests use an in-memory file system. |
 | The Tauri CLI (`tauri icon`, `tauri signer generate`, config checks)      | `@tauri-apps/cli`, an npm package with a prebuilt binary  | Anywhere                                           |
-| The Rust shell (`src-tauri/`): written anywhere, compiled by `cargo`      | Rust (rustup), and on Windows the Visual Studio C++ tools | CI on every push (Windows, macOS, Linux runners)   |
+| The Rust shell (`src-tauri/`): written anywhere, compiled by `cargo`      | Rust (rustup), and on Windows the Visual Studio C++ tools | CI (Windows, macOS, Linux runners)                 |
 | Running it (`bun run tauri dev`) and the checklist below                  | All of the above, or an installer built by CI             | The personal PC                                    |
 
 CI is the compiler for the work PC: the desktop workflow builds the installers on each push that touches the app or `src-tauri/` and uploads them as artifacts. The Windows NSIS installer installs per user (no admin rights); whether the work PC's policy runs an unsigned installer is checked once in step 1.
@@ -113,7 +113,7 @@ Done in step 5:
 ## Testing
 
 - **Unit tests (anywhere):** the desktop handles against an in-memory file system (`src/tauri/fsAccess.test.ts`), and the updater logic, in Vitest like the rest.
-- **CI:** the desktop workflow compiles the shell and builds the installers on all three systems on every push that touches them.
+- **CI:** a pull request that touches the shell or its build gets one quick Linux compile (debug, no installers); pushes to `dev` and `main` that touch the app, and manual runs, build the installers on all three systems.
 - **On the personal PC** (`bun run tauri dev`, then an installer from CI):
 
 ### To check on the desktop
