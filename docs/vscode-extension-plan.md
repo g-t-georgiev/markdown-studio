@@ -16,14 +16,14 @@ One feature per branch and pull request, each branched from the previous one:
 | 6   | `feature/vscode-export`    | the app in the webview from 2 |
 | 7   | `feature/vscode-updates`   | the release pipeline from 1   |
 
-Then a `dev` → `main` release (v0.7.0), the first one that ships a `.vsix`.
+Then a `dev` → `main` release (v0.7.0), the first one that ships a `.vsix`. Shipped 2026-12-04; v0.7.1 and v0.7.2 followed with a leaner build, the MIT license and tests in a real VS Code (see Testing).
 
 ## Versions and updates
 
 An update must replace the installed extension, never sit next to it or require uninstalling first. VS Code treats two builds as the same extension when their **identifier** (`publisher.name`) matches, and as an update when the **version** is higher. Settings, state and the user's "Reopen With" choices carry over.
 
 - **The identifier is fixed for good:** `g-t-georgiev.markdown-studio` (`publisher` and `name` in `vscode/package.json`). Changing either one later creates a different extension that cannot update the old one, so they are checked in CI and never edited.
-- **One product version.** The root `package.json` `version` is the version of Markdown Studio (web app and extension alike); it is set to the current release (0.6.1) now. The extension's manifest takes it at build time, so the two cannot drift.
+- **One product version.** The root `package.json` `version` is the version of Markdown Studio (web app, extension and, from step 8, the desktop app); it was set to the release of the time (0.6.1) when this plan started. The extension's manifest takes it at build time, so the two cannot drift.
 - **Every release bumps it.** A release PR (`dev` → `main`) sets the new version with `bun run release:version <x.y.z>` (a script that edits `package.json` and checks it is higher than the last tag). Semantic versioning: features raise the minor version, fixes the patch.
 - **CI enforces it.** The release workflow runs on a `v*` tag and fails unless the tag equals `package.json`'s version and that version is higher than the previous tag. It builds `markdown-studio-<version>.vsix` and attaches it to a GitHub Release.
 - **Installing a newer `.vsix` updates in place.** "Extensions: Install from VSIX…" (or `code --install-extension`) over an older version replaces it, with no uninstall step. Step 1 checks this with a separate extensions folder.
@@ -47,7 +47,8 @@ Nothing prevents a downgrade; only VS Code's command line asks for `--force` as 
 - `vscode/`: the extension. `vscode/package.json` is its manifest (contributes, activation, settings) and is not part of the Bun workspace; it has no runtime dependencies.
 - `vscode/src/extension.ts`: the extension host side (Node), bundled by `vp pack` into `vscode/out/dist/extension.cjs` with `vscode` as an external.
 - The webview runs the app itself, built from the same `src/` with a VS Code entry into `vscode/out/dist/webview/` (`src/vscode/` holds its entry and message types).
-- `scripts/vsix.ts` builds both, copies the version into the manifest and packs the `.vsix` with `@vscode/vsce` (a dev dependency).
+- `scripts/vsix.ts` (`bun run build:extension`) builds both, copies the version into the manifest, adds `LICENSE` and packs the `.vsix` with `@vscode/vsce` (a dev dependency). The extension host side is bundled through `vite-plus/pack`'s API, which keeps `vscode` external.
+- `vscode/test/`: host tests (`host/*.host.ts`, Mocha), the smoke test (`smoke/`) and the fixture folder they open. `.vscode/launch.json` (F5) runs the built extension on the fixtures.
 
 ### Custom editor
 
@@ -131,14 +132,14 @@ Done in step 7:
 - The notification offers **Update**, **Release Notes** and **Skip This Version**. **Update** downloads to the extension's storage, installs with `workbench.extensions.installExtension`, then offers **Reload Window**. Closing the notification offers the version again the next day.
 - The extension activates on `onStartupFinished`, so the check runs without a Markdown Studio tab.
 - The release workflow publishes to the Visual Studio Marketplace (`VSCE_PAT`) and Open VSX (`OVSX_PAT`, through `bunx ovsx`) once those repository secrets exist. Each token is given only to its own step.
-- Still open before publishing to a marketplace: the publisher name (permanent) and a license. A marketplace install updates itself, so the built-in check would duplicate it then: turn it off by default, or tell the two installs apart.
+- Decided since: the publisher is `g-t-georgiev` (the same as VectorForge SVG Studio) and the license is MIT, shipped in the `.vsix`. Still open, but only once the extension is published to a marketplace: there are then two ways to get updates. VS Code updates a Marketplace or Open VSX install by itself, and the built-in check would offer the same version again from GitHub (a second notification; Update would reinstall from GitHub what VS Code already installed). The plan for then: build two variants of the same release, the `.vsix` attached to GitHub Releases with the built-in check on, and the one published to the marketplaces with it off (a flag for `scripts/vsix.ts` that sets the default of `markdownStudio.updates.check`). Until something is published, only the built-in check exists and nothing needs to change.
 
 ## Testing
 
 - Unit tests for the pure parts: the message protocol, the version checks, the release version script, diagnostics mapping.
 - Each step is checked by hand in VS Code with `code --extensionDevelopmentPath`, and the packed `.vsix` is installed into a separate extensions folder (`code --extensions-dir`) to check installs and in-place updates without touching the real setup.
-- Automated VS Code integration tests (`@vscode/test-electron` downloads a VS Code build) are added in CI only, where downloads are allowed.
-- Steps 3–7 were checked in a browser harness: the built webview under the real CSP, with a fake extension answering its messages. The extension host side (`vscode/src/`) has unit tests only for its pure parts.
+- Steps 3–7 were first checked in a browser harness: the built webview under the real CSP, with a fake extension answering its messages.
+- Since v0.7.2, tests run in a real VS Code that `@vscode/test-electron` downloads into `.vscode-test/` (a portable copy, nothing installed; allowed on the work PC too). Host tests run locally and in CI (`xvfb-run` on Linux); the smoke test runs locally, since real input on a CI machine is prone to timing failures. The smoke test drives the webview over the DevTools protocol, a pattern taken from VectorForge SVG Studio.
 
 ### To check in real VS Code
 
@@ -149,13 +150,13 @@ Automated since v0.7.1 (run in a downloaded VS Code; `.vscode-test/`):
 
 The rest still needs a person. Install the `.vsix` and open a folder with a few linked notes, an image, and a CRLF file.
 
-- [ ] **Editing (step 3):** typing in Markdown Studio and in the text editor side by side, in both directions; Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z in Markdown Studio; Ctrl+S and the unsaved dot; a CRLF file (edits land in the right place, the file stays CRLF); a read-only file (warning, text restored); mode and scroll kept when the tab is hidden and shown.
+- [ ] **Editing (step 3):** typing in Markdown Studio and in the text editor side by side, in both directions at once; a read-only file (warning, text restored); mode and scroll kept when the tab is hidden and shown.
 - [ ] **Folder (step 4):** relative images; link completion and broken-link checks across files; Ctrl+click a link and a wiki link (opens the file at the heading, in the text editor or Markdown Studio, whichever is the default); backlinks (Links tab); renaming a heading with F2 updates links in other files (open ones become unsaved); creating, changing and deleting files outside the app refreshes links and images; a file outside any workspace folder; an untitled file.
-- [ ] **Problems (step 5):** problems appear for the target platforms and links, and update while typing; quick fixes apply; targets changed from the badge update the setting and the other way round; `markdownStudio.problems` off clears them; closing the tab clears them; `markdownStudio.defaultMode` for a new tab; light, dark and high-contrast themes, switched while open (preview, code, Mermaid).
+- [ ] **Problems (step 5):** problems update while typing in Markdown Studio; targets changed from the badge update the setting and the other way round; the theme switched while the tab is open (preview, code, Mermaid).
 - [ ] **Export (step 6):** Export HTML… (save dialog next to the file, Open in Browser); Copy as HTML (paste into a rich editor; or HTML source with the fallback message); Print or Save as PDF… (browser opens with the print dialog, light page).
-- [ ] **Updates (step 7):** Check for Updates with no release yet ("latest version"); after v0.7.0 is released, install a lower test build (for example 0.6.9 built with `bun run build:extension --version 0.6.9`) and check that Update installs 0.7.0 in place and Reload Window works; Skip This Version; a rollback (install 0.6.9 by hand after 0.7.0) is not offered 0.7.0 again; `markdownStudio.updates.check` off.
+- [ ] **Updates (step 7):** with the latest release installed, Check for Updates says it is the latest version; install a lower build (for example `bun run build:extension --version 0.7.0`) and check that Update installs the latest release in place and Reload Window works; Skip This Version; a rollback (install the lower build by hand after the release) is not offered the release again; `markdownStudio.updates.check` off.
 
 ## Limits
 
 - Webviews have no File System Access API and cannot print; both are covered above.
-- VS Code for the Web (vscode.dev) can run the extension only if the extension host bundle avoids Node APIs; that is a goal but not part of v0.7.0.
+- VS Code for the Web (vscode.dev) can run the extension only if the extension host bundle avoids Node APIs; that is a goal, not yet planned.

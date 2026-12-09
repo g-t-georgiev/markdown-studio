@@ -1,3 +1,5 @@
+// First: in the desktop app it provides the file pickers the modules below look for.
+import "./tauri/install.ts";
 import "github-markdown-css/github-markdown.css";
 import "./style.css";
 
@@ -36,7 +38,19 @@ import type { RenderedMarkdown } from "./preview/pipeline.ts";
 import type { Heading } from "./preview/rehypeHeadings.ts";
 import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import { slugify } from "./preview/remarkInline.ts";
-import { inVsCode, vscode } from "./platform.ts";
+import { inTauri, inVsCode, vscode } from "./platform.ts";
+import { handleAt } from "./tauri/fsAccess.ts";
+import { onDesktopDrop, onOpenedPaths, sortOpened } from "./tauri/open.ts";
+import {
+  absolutePath,
+  copyRichText,
+  onMac,
+  openExternal,
+  openWithSystem,
+  printInBrowser,
+} from "./tauri/system.ts";
+import { watchFolder } from "./tauri/watch.ts";
+import { guardWindowClose, setWindowTitle } from "./tauri/window.ts";
 import welcome from "./sample.md?raw";
 import type { ExportCommand, Settings, ToWebview } from "./vscode/protocol.ts";
 import { VsCodeHost } from "./vscode/host.ts";
@@ -462,6 +476,7 @@ function updateTitle(): void {
   fileNameEl.classList.toggle("dirty", dirty);
   const folder = workspace.host ? ` — ${workspace.host.name}` : "";
   document.title = `${dirty ? "● " : ""}${current.name}${folder} — Markdown Studio`;
+  if (inTauri) void setWindowTitle(document.title).catch(reportError);
   // Every change of document, text or saved state passes here.
   persistDraft();
 }
@@ -491,7 +506,8 @@ function scheduleAnalysis(doc: RenderedMarkdown, source: string): void {
     const reports = evaluate(analyzed.hits);
     compat.update(reports);
     const issues = validateLinks(source, doc, doc.headings);
-    if (workspace.host) {
+    // Only once the folder is listed: before that every link target would look missing.
+    if (workspace.host && workspace.listed) {
       const outLinks = linksOf(source, doc);
       if (current.path) index.setOpen(current.path, { headings: doc.headings, links: outLinks });
       issues.push(
@@ -674,6 +690,8 @@ workspace.subscribe(() => {
     index.clear();
   }
   if (workspace.host) void index.sync();
+  // The cross-file link checks wait for a listing (and change with it).
+  if (latest) scheduleAnalysis(latest, latestSource);
   tree.setWorkspace(workspace.host?.name ?? null, workspace.host ? workspace.listing : null);
   closeFolderItem.hidden = !workspace.host;
   updateTitle();
@@ -846,7 +864,13 @@ async function openPath(path: string, record = true): Promise<boolean> {
     return false;
   }
   if (!isMarkdown(path)) {
-    // Not something the editor shows: let the browser open it.
+    // Not something the editor shows: the desktop app hands it to the system's app for it.
+    const absolute = inTauri && host instanceof BrowserHost ? absolutePath(host.root, path) : null;
+    if (absolute) {
+      await openWithSystem(absolute);
+      return false;
+    }
+    // In the browser, a new tab shows it.
     const url = URL.createObjectURL(await host.readBlob(path));
     window.open(url, "_blank", "noopener");
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
@@ -1213,7 +1237,8 @@ async function offerCreate(path: string): Promise<boolean> {
  */
 async function followHref(href: string, wikiTarget?: string): Promise<void> {
   if (EXTERNAL.test(href)) {
-    window.open(href, "_blank", "noopener,noreferrer");
+    if (inTauri) await openExternal(href);
+    else window.open(href, "_blank", "noopener,noreferrer");
     return;
   }
   if (href.startsWith("#") && wikiTarget === undefined) {
@@ -1385,6 +1410,7 @@ async function openWorkspace(
 ): Promise<void> {
   if (!restoring && current.path && !(await guardUnsaved())) return;
   await workspace.open(host);
+  watchWorkspace(host);
   pendingFolder = null;
   tree.setPending(null);
   rememberFolderOpen(true);
@@ -1411,6 +1437,26 @@ async function openWorkspace(
   if (!restoring) side.open("files");
 }
 
+/** The desktop app watches the open folder (the browser looks again on focus instead). */
+let stopWatching: (() => void) | null = null;
+let watching = 0;
+function watchWorkspace(host: WorkspaceHost | null): void {
+  stopWatching?.();
+  stopWatching = null;
+  const started = ++watching;
+  const root = host instanceof BrowserHost ? (host.root as { path?: unknown }).path : undefined;
+  if (!inTauri || typeof root !== "string") return;
+  watchFolder(root, () => {
+    filesChanged();
+    void reloadIfChanged().catch(() => undefined);
+  })
+    .then((stop) => {
+      if (started === watching) stopWatching = stop;
+      else stop(); // another folder was opened (or this one closed) meanwhile
+    })
+    .catch((err) => console.warn("Not watching the folder for changes", err));
+}
+
 async function reopenFolder(): Promise<void> {
   const entry = pendingFolder;
   if (!entry) return;
@@ -1426,6 +1472,7 @@ async function closeWorkspace(): Promise<void> {
     savedContent = "";
   }
   workspace.close();
+  watchWorkspace(null);
   rememberFolderOpen(false);
   tree.setCurrent(null);
   updateTitle();
@@ -1548,12 +1595,16 @@ const commands = {
     );
   },
   async print() {
-    await printHtml(await exportHtml(await settledPreview(), documentTitle(), "light"));
+    const html = await exportHtml(await settledPreview(), documentTitle(), "light");
+    await (inTauri && onMac ? printInBrowser(html) : printHtml(html));
   },
   async copyHtml() {
     const root = await settledPreview();
     const copy = await staticCopy(root);
     const html = `<article class="markdown-body">${copy.innerHTML}</article>`;
+    // The desktop app writes through the system clipboard: WebKit may refuse a write that
+    // comes after the awaits above.
+    if (inTauri) return copyRichText(html, root.innerText);
     await navigator.clipboard.write([
       new ClipboardItem({
         "text/html": new Blob([html], { type: "text/html" }),
@@ -1702,8 +1753,11 @@ window.addEventListener(
 // mode it may be behind). Ctrl+P goes through commands.print instead.
 window.addEventListener("beforeprint", () => renderNow());
 
+// The desktop window asks with the app's own dialog (Save / Don't save / Cancel) instead.
+if (inTauri) void guardWindowClose(() => guardUnsaved()).catch(reportError);
+
 window.addEventListener("beforeunload", (e) => {
-  if (inVsCode) return;
+  if (inVsCode || inTauri) return;
   if ((current.handle || current.path) && isDirty()) e.preventDefault();
 });
 
@@ -1770,6 +1824,36 @@ window.addEventListener("drop", (e) => {
     loadFile(await adopt(dropped.file));
   })().catch(reportError);
 });
+
+/**
+ * Open what the desktop app was given by path: a folder as the workspace, then a document.
+ * Images are inserted into the document, only when dropped (`at`, in CSS pixels): at the drop
+ * point over the editor, else at the cursor.
+ */
+async function openDesktopPaths(paths: string[], at?: { x: number; y: number }): Promise<void> {
+  const { folder, file, images } = sortOpened(await Promise.all(paths.map(handleAt)));
+  if (at && images.length && !folder && !file) {
+    if (mode === "preview") setMode("edit");
+    const over = document.elementFromPoint(at.x, at.y);
+    const pos = over && view.dom.contains(over) ? (view.posAtCoords(at) ?? undefined) : undefined;
+    const files = await Promise.all(images.map((image) => image.getFile()));
+    await insertImages(view, files, imageHost, pos);
+    return;
+  }
+  if (folder) await openWorkspace(new BrowserHost(folder), folder);
+  if (file) await openFileHandle(file);
+}
+
+// On macOS and Linux, files dragged from outside come as the shell's drop events, with paths.
+if (inTauri)
+  void onDesktopDrop({
+    enter: () => (dropOverlay.hidden = false),
+    leave: () => (dropOverlay.hidden = true),
+    drop: (paths, x, y) => {
+      dropOverlay.hidden = true;
+      void openDesktopPaths(paths, { x, y }).catch(reportError);
+    },
+  }).catch(reportError);
 
 // ── Boot ─────────────────────────────────────────────────────
 
@@ -2004,7 +2088,13 @@ if (!inVsCode)
     void restoring.then(() => openFileHandle(handle)).catch(reportError);
   });
 
-if (import.meta.env.PROD && !inVsCode && "serviceWorker" in navigator) {
+/** Files the system asks the desktop app to open: at start-up, or from a later launch. */
+if (inTauri)
+  void onOpenedPaths((paths) => {
+    void restoring.then(() => openDesktopPaths(paths)).catch(reportError);
+  }).catch(reportError);
+
+if (import.meta.env.PROD && !inVsCode && !inTauri && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`)

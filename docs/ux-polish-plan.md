@@ -25,7 +25,7 @@ The preview already parses every change (and the compatibility analyzer reuses t
 - **Links, references, definitions and footnotes** come from the mdast (`tree`). Positions go through the analyzer's source map, since container fences are normalised before parsing.
 - Work that needs the model runs when the browser is idle after a render, like the analyzer.
 
-Browser limit: an opened file has no folder. The app cannot list sibling files, check that a relative link points at an existing file, or show relative images in the preview. Those wait for the desktop shell (step 6); everything below works within one document.
+Browser limit: an opened file has no folder. The app cannot list sibling files, check that a relative link points at an existing file, or show relative images in the preview. Everything below works within one document; folders came with step 6 (`docs/workspace-plan.md`), which added those checks and relative images in the browser.
 
 ## 1. Outline and TOC
 

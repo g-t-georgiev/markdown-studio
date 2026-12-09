@@ -1,6 +1,6 @@
 # Workspace: implementation plan
 
-Roadmap item 6 in `CLAUDE.md`: open a folder instead of a single file, and build what step 5 left out for lack of folder access. Everything runs in the browser (Chrome and Edge) and as an installable PWA, with no desktop runtime. The VS Code extension (step 7) and the Tauri shell (step 8) later plug in behind the same interface.
+Roadmap item 6 in `CLAUDE.md`: open a folder instead of a single file, and build what step 5 left out for lack of folder access. Everything runs in the browser (Chrome and Edge) and as an installable PWA, with no desktop runtime. The VS Code extension (step 7, `VsCodeHost`) and the Tauri shell (step 8, `docs/tauri-plan.md`) plug in behind the same interface.
 
 ## Delivery
 
@@ -35,7 +35,7 @@ interface WorkspaceHost {
 ```
 
 - **Browser implementation:** `showDirectoryPicker()` (File System Access API, Chromium only). The directory handle is kept in IndexedDB, so the folder reopens on the next visit after one permission prompt (Chrome can also remember "Allow on every visit").
-- **Later:** VS Code (`workspace.fs` over webview messages) and Tauri (`plugin-fs`) implement the same interface.
+- **Other hosts:** VS Code implements it with `workspace.fs` over webview messages (`src/vscode/host.ts`, step 7); the desktop app (step 8) reuses `BrowserHost`, over File System Access handles it implements with `plugin-fs` (`src/tauri/fsAccess.ts`), and watches the folder instead of checking on focus.
 - **Single-file mode stays.** Without a folder, or in Firefox and Safari, the app works exactly as today.
 - **Paths:** all paths are workspace-relative with `/`. Pure functions in `src/workspace/paths.ts` resolve a link from the current document (`../a/b.md#x`), refuse to leave the folder, and decode `%20` and `<…>` destinations. Unit tested.
 - **Skipped folders:** `.git`, `node_modules` and other dot-folders are not listed. Above 5,000 files the scan stops and says so.
@@ -90,7 +90,7 @@ External URLs are still not fetched. Without a folder the step 5 behaviour is un
 ## 4. Custom heading ids (`{#id}`)
 
 - `## Title {#custom}` sets the heading's id and removes the braces from the text, in the preview, the outline, completion and link checks.
-- Analyzer feature `heading-id-attr` (listed as future in `docs/compat-analyzer-plan.md`). Support has to be re-verified against each platform's docs before it goes into `rules.ts`; from memory, Pandoc and VitePress support it and GitHub shows the braces as text.
+- Analyzer feature `heading-id-attr` (now in `rules.ts` and the analyzer plan's matrix). Support has to be re-verified against each platform's docs before it goes into `rules.ts`; from memory, Pandoc and VitePress support it and GitHub shows the braces as text.
 - Fix for platforms without it: remove the attribute and put `<a id="custom"></a>` before the heading text, so existing links keep working.
 
 ## 5. Backlinks

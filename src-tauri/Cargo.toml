@@ -1,0 +1,39 @@
+[package]
+name = "markdown-studio"
+# The product version lives in the root package.json (tauri.conf.json reads it from there).
+version = "0.0.0"
+description = "Markdown Studio desktop app"
+authors = ["Georgi Toni Georgiev"]
+license = "MIT"
+repository = "https://github.com/g-t-georgiev/markdown-studio"
+edition = "2024"
+rust-version = "1.94"
+
+[lib]
+name = "markdown_studio_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0" }
+
+[dependencies]
+tauri = { version = "2.13.0" }
+tauri-plugin-dialog = "2"
+# Rich text (Copy as HTML) on the system clipboard.
+tauri-plugin-clipboard-manager = "2"
+# Links, non-Markdown files and pages to print open in the system's apps.
+tauri-plugin-opener = "2"
+# watch: the open folder follows changes made by other programs.
+tauri-plugin-fs = { version = "2", features = ["watch"] }
+# Keeps the files and folders picked in dialogs accessible after a restart.
+tauri-plugin-persisted-scope = "2"
+# A second launch (double-clicking another file) hands its files to the running window.
+tauri-plugin-single-instance = "2"
+
+[profile.release]
+# Smaller installers; the app's work happens in the webview.
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

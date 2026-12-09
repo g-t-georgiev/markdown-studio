@@ -1,0 +1,51 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Markdown Studio",
+  "version": "../package.json",
+  "identifier": "io.github.g-t-georgiev.markdown-studio",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "bun run dev",
+    "beforeBuildCommand": "bun run build:web"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "Georgi Toni Georgiev",
+    "copyright": "Copyright (c) 2026 Georgi Toni Georgiev",
+    "category": "Productivity",
+    "shortDescription": "Markdown editor and previewer",
+    "longDescription": "Preview and edit Markdown with GitHub alerts, Obsidian callouts, math, Mermaid and a platform compatibility analyzer.",
+    "homepage": "https://github.com/g-t-georgiev/markdown-studio",
+    "license": "MIT",
+    "licenseFile": "../LICENSE",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["md", "markdown"],
+        "name": "Markdown document",
+        "description": "Markdown document",
+        "mimeType": "text/markdown",
+        "role": "Editor"
+      }
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  }
+}

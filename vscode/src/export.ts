@@ -1,13 +1,8 @@
 import * as vscode from "vscode";
+import { withAutoPrint } from "../../src/export/autoPrint.ts";
 import type { ToExtension } from "../../src/vscode/protocol.ts";
 
 type Export = Extract<ToExtension, { type: "export" }>;
-
-/** Opens the print dialog as soon as the page has loaded in the browser. */
-export function withAutoPrint(html: string): string {
-  const script = `<script>addEventListener("load", () => setTimeout(() => print(), 300));</script>`;
-  return html.includes("</body>") ? html.replace("</body>", `${script}</body>`) : html + script;
-}
 
 /** Save, print or copy an exported page of `document`. */
 export async function handleExport(

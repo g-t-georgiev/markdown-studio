@@ -15,13 +15,23 @@ export function folderOf(document: vscode.TextDocument): Folder | null {
   if (uri.scheme === "untitled") return null;
   const workspaceFolder = vscode.workspace.getWorkspaceFolder(uri);
   const root = workspaceFolder?.uri ?? vscode.Uri.joinPath(uri, "..");
-  const base = root.path.endsWith("/") ? root.path : `${root.path}/`;
-  if (!uri.path.startsWith(base)) return null;
+  const rootPath = driveLower(root.path);
+  const base = rootPath.endsWith("/") ? rootPath : `${rootPath}/`;
+  const path = driveLower(uri.path);
+  if (!path.startsWith(base)) return null;
   return {
     root,
-    name: workspaceFolder?.name ?? root.path.slice(root.path.lastIndexOf("/") + 1),
-    path: uri.path.slice(base.length),
+    name: workspaceFolder?.name ?? rootPath.slice(rootPath.lastIndexOf("/") + 1),
+    path: path.slice(base.length),
   };
+}
+
+/**
+ * A Windows path with its drive letter in lower case. A document's URI and its workspace
+ * folder's can differ there (`/C:/…` and `/c:/…`), which would leave the document folderless.
+ */
+function driveLower(path: string): string {
+  return path.replace(/^\/([A-Za-z]):/, (_, drive: string) => `/${drive.toLowerCase()}:`);
 }
 
 export function uriOf(folder: Folder, path: string): vscode.Uri {
