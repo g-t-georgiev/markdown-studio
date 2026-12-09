@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-09T21:52:58Z",
+  "generatedAt": "2026-12-09T22:03:44Z",
   "branches": [
     {
       "name": "chore/build-chunks",
@@ -32,10 +32,10 @@
     },
     {
       "name": "dev",
-      "sha": "e17600e11b925b37cdc65dd959a2827fc60c32e4",
-      "date": "2026-12-09T23:52:38+02:00",
+      "sha": "a396ce12a40fa10d6173eceb6abfc5d72bbef07c",
+      "date": "2026-12-10T00:03:27+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore(release): bump version to 0.8.1 (#64)",
+      "subject": "chore(release): v0.8.1 lazy katex and emoji, katex styling fix (#65)",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -60,16 +60,16 @@
     },
     {
       "name": "main",
-      "sha": "979c471d369ee23199a98f2c5e8eb50b5e4b8a2f",
-      "date": "2026-12-09T23:25:11+02:00",
+      "sha": "a396ce12a40fa10d6173eceb6abfc5d72bbef07c",
+      "date": "2026-12-10T00:03:27+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "ci(desktop): name the installer job so a skipped run reads cleanly (no release)",
+      "subject": "chore(release): v0.8.1 lazy katex and emoji, katex styling fix (#65)",
       "path": "branch/main/",
       "build": {
         "branch": "main",
-        "sha": "979c471d369ee23199a98f2c5e8eb50b5e4b8a2f",
-        "run": "48408903998",
-        "builtAt": "2026-12-09T21:25:30Z"
+        "sha": "a396ce12a40fa10d6173eceb6abfc5d72bbef07c",
+        "run": "48416015047",
+        "builtAt": "2026-12-09T22:03:43Z"
       }
     }
   ]
