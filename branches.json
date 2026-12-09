@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-09T20:25:46Z",
+  "generatedAt": "2026-12-09T20:29:16Z",
   "branches": [
     {
-      "name": "chore/document-dev-base-branch",
-      "sha": "79ffdaed8988ab6a740346bd85d403a54483848b",
-      "date": "2026-12-09T22:25:46+02:00",
-      "author": "Georgi Toni Georgiev",
-      "subject": "docs(skills): branch from dev and target dev in every work pr",
-      "path": "branch/chore-document-dev-base-branch/",
-      "build": {
-        "branch": "chore/document-dev-base-branch",
-        "sha": "79ffdaed8988ab6a740346bd85d403a54483848b",
-        "run": "48397462337",
-        "builtAt": "2026-12-09T20:25:34Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "ed0aaa925887935d39f259ee8beaab18198bf6a3",
-      "date": "2026-12-09T22:24:41+02:00",
+      "sha": "d04269cb43e4bed959983bf51ffab28626d0d394",
+      "date": "2026-12-09T22:28:58+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "fix: stop Defender quarantining the build, and fix folder link checks on Windows",
+      "subject": "docs(skills): branch from dev and target dev in every work PR",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "ed0aaa925887935d39f259ee8beaab18198bf6a3",
-        "run": "48397342749",
-        "builtAt": "2026-12-09T20:25:46Z"
+        "sha": "d04269cb43e4bed959983bf51ffab28626d0d394",
+        "run": "48398161986",
+        "builtAt": "2026-12-09T20:29:15Z"
       }
     },
     {
