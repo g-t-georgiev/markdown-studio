@@ -1,7 +1,21 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-09T21:07:55Z",
+  "generatedAt": "2026-12-09T21:11:00Z",
   "branches": [
+    {
+      "name": "chore/desktop-job-name",
+      "sha": "4aa88674face196c60ad9ee515b96037d7172d46",
+      "date": "2026-12-09T23:11:19+02:00",
+      "author": "Georgi Toni Georgiev",
+      "subject": "ci(desktop): name the installer job so a skipped run reads cleanly",
+      "path": "branch/chore-desktop-job-name/",
+      "build": {
+        "branch": "chore/desktop-job-name",
+        "sha": "4aa88674face196c60ad9ee515b96037d7172d46",
+        "run": "48406100675",
+        "builtAt": "2026-12-09T21:10:59Z"
+      }
+    },
     {
       "name": "dev",
       "sha": "ff450055082c98e9b0d2470b3a65a4f977d5524f",
