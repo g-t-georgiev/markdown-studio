@@ -6,6 +6,7 @@ const EMPTY: WorkspaceListing = { files: [], folders: [], truncated: false };
 export class Workspace {
   private hostValue: WorkspaceHost | null = null;
   private listingValue: WorkspaceListing = EMPTY;
+  private listedValue = false;
   private fileSet = new Set<string>();
   private lowerSet = new Set<string>();
   private refreshing: Promise<void> | null = null;
@@ -17,6 +18,14 @@ export class Workspace {
 
   get listing(): WorkspaceListing {
     return this.listingValue;
+  }
+
+  /**
+   * Whether the open folder's listing has arrived. Until then `files` is empty, and checking
+   * links against it would report every target as missing.
+   */
+  get listed(): boolean {
+    return this.listedValue;
   }
 
   get files(): string[] {
@@ -51,13 +60,13 @@ export class Workspace {
 
   async open(host: WorkspaceHost): Promise<void> {
     this.hostValue = host;
-    this.set(EMPTY);
+    this.set(EMPTY, false);
     await this.refresh();
   }
 
   close(): void {
     this.hostValue = null;
-    this.set(EMPTY);
+    this.set(EMPTY, false);
   }
 
   /** List the folder again; concurrent calls share one scan. */
@@ -67,14 +76,15 @@ export class Workspace {
     this.refreshing ??= host
       .list()
       .then((listing) => {
-        if (this.hostValue === host) this.set(listing);
+        if (this.hostValue === host) this.set(listing, true);
       })
       .finally(() => (this.refreshing = null));
     return this.refreshing;
   }
 
-  private set(listing: WorkspaceListing): void {
+  private set(listing: WorkspaceListing, listed: boolean): void {
     this.listingValue = listing;
+    this.listedValue = listed;
     this.fileSet = new Set(listing.files);
     this.lowerSet = new Set(listing.files.map((f) => f.toLowerCase()));
     for (const fn of this.listeners) fn();
