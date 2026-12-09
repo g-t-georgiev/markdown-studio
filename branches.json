@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-09T21:50:00Z",
+  "generatedAt": "2026-12-09T21:50:16Z",
   "branches": [
     {
       "name": "chore/build-chunks",
@@ -23,7 +23,12 @@
       "author": "Georgi Toni Georgiev",
       "subject": "chore(release): bump version to 0.8.1",
       "path": "branch/chore-release-0.8.1/",
-      "build": null
+      "build": {
+        "branch": "chore/release-0.8.1",
+        "sha": "424d955ccf8a3b4cb9579987da3b90bf2cdc80b7",
+        "run": "48413538727",
+        "builtAt": "2026-12-09T21:50:15Z"
+      }
     },
     {
       "name": "dev",
