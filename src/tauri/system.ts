@@ -30,7 +30,7 @@ export async function openWithSystem(path: string): Promise<void> {
 
 /** Print an exported page from the default browser, which also offers "Save as PDF". */
 export async function printInBrowser(html: string): Promise<void> {
-  const { invoke } = await import("@tauri-apps/api/core");
+  const { invoke } = await import("./ipc.ts");
   await invoke("print_in_browser", { html: withAutoPrint(html) });
 }
 

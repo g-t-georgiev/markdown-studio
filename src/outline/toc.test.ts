@@ -1,6 +1,11 @@
+import * as gemoji from "gemoji";
 import { describe, expect, it } from "vite-plus/test";
 import { renderDocument } from "../preview/pipeline.ts";
 import { buildToc, findToc, sectionAt, tocHeadings, upsertToc } from "./toc.ts";
+import { provideEmoji } from "../preview/emoji.ts";
+
+// The app loads the emoji table on demand; these tests run with it loaded.
+provideEmoji(gemoji);
 
 const headings = (source: string) => renderDocument(source).headings;
 

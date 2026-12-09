@@ -1,6 +1,11 @@
+import * as gemoji from "gemoji";
 import { describe, expect, it } from "vite-plus/test";
 import sample from "../sample.md?raw";
 import { renderMarkdown } from "./pipeline.ts";
+import { provideEmoji } from "./emoji.ts";
+
+// The app loads the emoji table on demand; these tests run with it loaded.
+provideEmoji(gemoji);
 
 /** Render and collapse whitespace between tags so assertions stay readable. */
 function html(source: string): string {
@@ -89,10 +94,11 @@ describe("rich syntax", () => {
     expect(html("> [!BANANA]\n> x")).toContain("<blockquote");
   });
 
-  it("renders inline and display math with KaTeX", () => {
+  it("leaves inline and display math for the preview's lazy KaTeX", () => {
     const out = html("$a^2$\n\n$$\nb\n$$");
-    expect(out).toContain('class="katex"');
-    expect(out).toContain('class="katex-display"');
+    expect(out).toContain('<code class="language-math math-inline">a^2</code>');
+    expect(out).toMatch(/<pre[^>]*><code class="language-math math-display">b<\/code><\/pre>/);
+    expect(out).not.toContain("katex");
   });
 
   it("keeps mermaid blocks as language-tagged code for lazy rendering", () => {

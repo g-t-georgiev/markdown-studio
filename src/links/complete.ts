@@ -1,7 +1,8 @@
 import type { Completion, CompletionContext, CompletionResult } from "@codemirror/autocomplete";
 import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
-import { gemoji } from "gemoji";
+import { emojiList } from "../preview/emoji.ts";
+import { loadEmoji } from "../preview/emojiLoad.ts";
 import type { Heading } from "../preview/rehypeHeadings.ts";
 import {
   hrefFor,
@@ -49,14 +50,26 @@ export interface LineCompletions {
 
 const headingDetail = (depth: number, text: string) => `${"#".repeat(depth)} ${text}`;
 
-const EMOJI: Completion[] = gemoji.flatMap((g) =>
-  g.names.map((name) => ({
-    label: `:${name}:`,
-    displayLabel: `${g.emoji}  :${name}:`,
-    detail: g.description,
-    type: "text",
-  })),
-);
+let emojiOptions: Completion[] | null = null;
+
+/** Every `:shortcode:` as a completion; empty (and loading the table) until it is loaded. */
+function emojiCompletions(): Completion[] {
+  if (emojiOptions) return emojiOptions;
+  const list = emojiList();
+  if (!list) {
+    void loadEmoji();
+    return [];
+  }
+  emojiOptions = list.flatMap((g) =>
+    g.names.map((name) => ({
+      label: `:${name}:`,
+      displayLabel: `${g.emoji}  :${name}:`,
+      detail: g.description,
+      type: "text",
+    })),
+  );
+  return emojiOptions;
+}
 
 /**
  * What to suggest for `before` (the line up to the cursor), or null. Pure, so the
@@ -225,7 +238,7 @@ export function completeLine(
     return {
       start: before.length - m[1].length,
       validFor: /^:[a-z0-9_+-]*$/i,
-      options: EMOJI,
+      options: emojiCompletions(),
     };
   }
 

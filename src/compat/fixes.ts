@@ -1,4 +1,4 @@
-import { nameToEmoji } from "gemoji";
+import { emojiNames } from "../preview/emoji.ts";
 import { CALLOUT_ALIASES } from "../preview/remarkAlerts.ts";
 import { KIND_TO_ALERT } from "../preview/remarkContainers.ts";
 import { slugify } from "../preview/remarkInline.ts";
@@ -112,8 +112,11 @@ const FIXERS: Partial<Record<FeatureId, Fixer>> = {
     const height = dims[1] ? ` height="${dims[1]}"` : "";
     return `<img src="${escapeAttr(encodeURI(file))}" alt="${escapeAttr(file)}" width="${dims[0]}"${height}>`;
   },
-  "emoji-shortcode": (_t, hit) =>
-    hit.detail && Object.hasOwn(nameToEmoji, hit.detail) ? nameToEmoji[hit.detail] : null,
+  "emoji-shortcode": (_t, hit) => {
+    // A hit exists only once the table is loaded (remarkEmojiHits).
+    const names = emojiNames();
+    return hit.detail && names && Object.hasOwn(names, hit.detail) ? names[hit.detail] : null;
+  },
   "callout-obsidian": (t) => {
     const [first, ...rest] = t.split("\n");
     const m = /^((?:[ \t]*>)+)[ \t]?\[!([A-Za-z]+)\][+-]?[ \t]*(.*)$/.exec(first);
