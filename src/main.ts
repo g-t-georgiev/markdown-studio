@@ -506,7 +506,8 @@ function scheduleAnalysis(doc: RenderedMarkdown, source: string): void {
     const reports = evaluate(analyzed.hits);
     compat.update(reports);
     const issues = validateLinks(source, doc, doc.headings);
-    if (workspace.host) {
+    // Only once the folder is listed: before that every link target would look missing.
+    if (workspace.host && workspace.listed) {
       const outLinks = linksOf(source, doc);
       if (current.path) index.setOpen(current.path, { headings: doc.headings, links: outLinks });
       issues.push(
@@ -689,6 +690,8 @@ workspace.subscribe(() => {
     index.clear();
   }
   if (workspace.host) void index.sync();
+  // The cross-file link checks wait for a listing (and change with it).
+  if (latest) scheduleAnalysis(latest, latestSource);
   tree.setWorkspace(workspace.host?.name ?? null, workspace.host ? workspace.listing : null);
   closeFolderItem.hidden = !workspace.host;
   updateTitle();

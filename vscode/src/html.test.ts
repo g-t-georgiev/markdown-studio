@@ -22,9 +22,8 @@ describe("the webview page", () => {
 
   it("only runs scripts with the nonce", () => {
     expect(html).toContain('<script nonce="n0nce" type="module" crossorigin src=');
-    expect(html).toMatch(
-      /script-src 'nonce-n0nce' https:\/\/\*\.vscode-cdn\.net 'wasm-unsafe-eval'/,
-    );
+    expect(html).toMatch(/script-src 'nonce-n0nce' https:\/\/\*\.vscode-cdn\.net;/);
+    expect(html).not.toContain("wasm-unsafe-eval");
     expect(html).toContain("default-src 'none'");
   });
 
