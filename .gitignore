@@ -19,6 +19,8 @@ dist-ssr
 !.vscode/tasks.json
 !vscode/test/fixtures/.vscode/settings.json
 .idea
+# Claude Code's local preview servers
+.claude/launch.json
 .DS_Store
 *.suo
 *.ntvs*

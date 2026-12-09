@@ -1,5 +1,4 @@
 import type { Element, Root as HastRoot } from "hast";
-import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "rehype-sanitize";
@@ -122,8 +121,8 @@ const renderer = unified()
   // Records the ids rehype-slug just assigned (outline, link completion and validation).
   .use(rehypeHeadings)
   .use(rehypeSanitize, schema)
-  // KaTeX runs after sanitizing: its trusted output (MathML + spans) would not survive the allowlist.
-  .use(rehypeKatex, { strict: "ignore" })
+  // Math stays `code.math-inline` / `code.math-display` here: KaTeX renders it lazily in the
+  // preview (enhance.ts, math.ts), after sanitizing, so its trusted output skips the allowlist.
   .use(rehypeStringify);
 
 export interface RenderedMarkdown extends ParsedMarkdown {

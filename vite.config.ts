@@ -50,8 +50,47 @@ function serviceWorker(): Plugin {
   };
 }
 
+/** What the page loads before it runs: the entry chunk and its static imports (no lazy chunks). */
+const ENTRY_BUDGET_KB = 1250;
+
+/**
+ * Warns when the JavaScript the page loads up front grows past `ENTRY_BUDGET_KB`. Rolldown's own
+ * size warning can't tell that apart from lazy chunks that are one module and can't be split
+ * (Mermaid's ELK layout, the largest Shiki grammars), so its limit is set above those instead.
+ */
+function entryBudget(): Plugin {
+  return {
+    name: "markdown-studio:entry-budget",
+    apply: "build",
+    generateBundle(_options, bundle) {
+      const chunks = new Map<string, { imports: string[]; css: string[]; size: number }>();
+      let entry = "";
+      for (const file of Object.values(bundle)) {
+        if (file.type !== "chunk") continue;
+        chunks.set(file.fileName, { imports: file.imports, css: [], size: file.code.length });
+        if (file.isEntry) entry = file.fileName;
+      }
+      if (!entry) return;
+      const kb = Math.round(
+        shellFiles(entry, chunks).reduce((sum, f) => sum + (chunks.get(f)?.size ?? 0), 0) / 1024,
+      );
+      if (kb > ENTRY_BUDGET_KB) {
+        this.warn(
+          `The page loads ${kb} kB of JavaScript up front (budget ${ENTRY_BUDGET_KB} kB): ` +
+            "load the new code lazily (import()) or raise ENTRY_BUDGET_KB in vite.config.ts.",
+        );
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [serviceWorker()],
+  plugins: [entryBudget(), serviceWorker()],
+  build: {
+    // Above the largest lazy chunk that is a single module (ELK, ~1.5 MB); entryBudget()
+    // watches what the page loads up front.
+    chunkSizeWarningLimit: 1600,
+  },
   fmt: {},
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],

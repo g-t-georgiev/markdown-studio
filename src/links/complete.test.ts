@@ -1,9 +1,14 @@
+import * as gemoji from "gemoji";
 import { markdown } from "@codemirror/lang-markdown";
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vite-plus/test";
 import { renderDocument } from "../preview/pipeline.ts";
 import { completeLine, isQuietZone } from "./complete.ts";
 import { collectLinks, type LinkModel } from "./model.ts";
+import { provideEmoji } from "../preview/emoji.ts";
+
+// The app loads the emoji table on demand; these tests run with it loaded.
+provideEmoji(gemoji);
 
 const DOC = `# Guide
 
