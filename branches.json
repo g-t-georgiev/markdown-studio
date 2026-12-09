@@ -1,7 +1,21 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-09T20:47:12Z",
+  "generatedAt": "2026-12-09T20:52:12Z",
   "branches": [
+    {
+      "name": "chore/faster-ci",
+      "sha": "ca27170bcbb5d3ec2b5925693b9cc52ef8c1412e",
+      "date": "2026-12-09T22:52:32+02:00",
+      "author": "Georgi Toni Georgiev",
+      "subject": "ci: run checks once per pr and build installers only on dev and main",
+      "path": "branch/chore-faster-ci/",
+      "build": {
+        "branch": "chore/faster-ci",
+        "sha": "ca27170bcbb5d3ec2b5925693b9cc52ef8c1412e",
+        "run": "48402531868",
+        "builtAt": "2026-12-09T20:52:12Z"
+      }
+    },
     {
       "name": "dev",
       "sha": "9ee805767d3e98ba1b832bc40fa6ebf75c8ead23",
