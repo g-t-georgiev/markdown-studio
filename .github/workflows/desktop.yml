@@ -73,8 +73,10 @@ jobs:
       - name: Compile the desktop app
         run: bun run tauri build --debug --no-bundle
 
-  build:
-    name: Build (${{ matrix.os }})
+  # No `name:` built from the matrix: a skipped matrix job (every PR) is never expanded, so
+  # it would show as "Build (${{ matrix.os }})". Unnamed, runs show as "installers (<os>)"
+  # and a skipped one as "installers".
+  installers:
     if: github.event_name != 'pull_request'
     strategy:
       fail-fast: false
