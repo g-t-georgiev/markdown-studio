@@ -1,13 +1,17 @@
 name: Desktop
 
-# Compiles the desktop shell (src-tauri/) and builds its installers on Windows, macOS and
-# Linux, uploaded as artifacts. Only pushes that touch the app or the shell run it (a PR shows
-# the checks of its head commit). Rust is needed only here and on a machine that runs
+# Compiles the desktop shell (src-tauri/). Rust is needed only here and on a machine that runs
 # `bun run tauri dev`; see docs/tauri-plan.md.
+#
+# - Pull requests that touch the shell or its build: one quick Linux compile (debug, no
+#   installers), a few minutes cheaper than a release build.
+# - Pushes to dev and main that touch the app, and manual runs: release builds with installers
+#   on Windows, macOS and Linux, uploaded as artifacts.
+# Work branches don't run it on push: their pull request does.
 
 on:
   push:
-    branches-ignore: [gh-pages]
+    branches: [main, dev]
     paths:
       - "src/**"
       - "src-tauri/**"
@@ -18,18 +22,60 @@ on:
       - "tsconfig.json"
       - "vite.config.ts"
       - ".github/workflows/desktop.yml"
+  pull_request:
+    paths:
+      - "src-tauri/**"
+      - "src/tauri/**"
+      - "package.json"
+      - "bun.lock"
+      - "vite.config.ts"
+      - ".github/workflows/desktop.yml"
   workflow_dispatch:
 
 concurrency:
-  group: desktop-${{ github.ref }}
+  group: desktop-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  check:
+    name: Compile (Linux, debug)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install the Linux libraries Tauri builds against
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential file libxdo-dev \
+            libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      # Its own cache: debug artifacts share nothing with the release builds'.
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: debug
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Builds the web app first (beforeBuildCommand), then the shell; no installers.
+      - name: Compile the desktop app
+        run: bun run tauri build --debug --no-bundle
+
   build:
     name: Build (${{ matrix.os }})
+    if: github.event_name != 'pull_request'
     strategy:
       fail-fast: false
       matrix:
