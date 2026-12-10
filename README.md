@@ -33,7 +33,7 @@ bun run dev              # vp dev   → http://localhost:5173
 bun run check            # vp check → format + lint + type-check
 bun run test             # vp test   → Vitest in watch mode (bunx vp test run for a single run)
 bun run build:web        # tsc && vp build
-bun run build:extension  # VS Code extension → vscode/markdown-studio-<version>.vsix
+bun run build:extension  # VS Code extension → vscode/markdown-studio-<version>.vsix (--marketplace: the Marketplace/Open VSX build)
 bun run test:vscode      # extension host tests in a downloaded VS Code
 bun run test:smoke       # real-input smoke test in VS Code (screenshots in test-results/)
 ```

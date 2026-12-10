@@ -8,6 +8,7 @@ import {
   latestTag,
   nextVersionProblem,
   releaseTagProblem,
+  vsixName,
 } from "./versions.ts";
 
 describe("versions", () => {
@@ -55,6 +56,40 @@ describe("the extension manifest", () => {
     const manifest = extensionManifest(template, "0.7.0");
     expect(manifest.version).toBe("0.7.0");
     expect(manifest).not.toHaveProperty("//");
+  });
+
+  type Manifest = {
+    markdownStudio: { distribution: string };
+    contributes: {
+      configuration: { properties: Record<string, { default: unknown }> };
+      menus: Record<string, { command: string }[] | undefined>;
+    };
+  };
+  const versionMenu = (m: Manifest) =>
+    (m.contributes.menus["extension/context"] ?? []).some(
+      (item) => item.command === "markdownStudio.installVersion",
+    );
+
+  it("builds a GitHub variant that updates itself and lists its releases", () => {
+    const manifest = extensionManifest(template, "0.9.0") as Manifest;
+    expect(manifest.markdownStudio.distribution).toBe("github");
+    expect(
+      manifest.contributes.configuration.properties["markdownStudio.updates.check"]?.default,
+    ).toBe(true);
+    expect(versionMenu(manifest)).toBe(true);
+    expect(vsixName("0.9.0")).toBe("markdown-studio-0.9.0.vsix");
+  });
+
+  it("builds a marketplace variant that leaves updates and versions to VS Code", () => {
+    const manifest = extensionManifest(template, "0.9.0", "marketplace") as Manifest;
+    expect(manifest.markdownStudio.distribution).toBe("marketplace");
+    expect(
+      manifest.contributes.configuration.properties["markdownStudio.updates.check"]?.default,
+    ).toBe(false);
+    expect(versionMenu(manifest)).toBe(false);
+    expect(vsixName("0.9.0", "marketplace")).toBe("markdown-studio-0.9.0-marketplace.vsix");
+    // The template itself is untouched.
+    expect(versionMenu(template as unknown as Manifest)).toBe(true);
   });
 });
 

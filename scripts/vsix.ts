@@ -4,6 +4,13 @@
  *   bun run build:extension                     the version in package.json
  *   bun run build:extension --version 0.7.1     another version (to test updates locally)
  *   bun run build:extension --tests             also bundle the VS Code host tests into vscode/out-test
+ *   bun run build:extension --marketplace       the build for the Marketplace and Open VSX
+ *                                               (markdown-studio-<version>-marketplace.vsix)
+ *
+ * The default build is the one on GitHub Releases: it checks GitHub for updates and lists
+ * its releases itself. The marketplace build leaves both to VS Code's gallery (its update
+ * check is off by default and its gear menu has no version list of ours; see
+ * `extensionManifest`).
  *
  * The extension folder is assembled in `vscode/out`, which is also what
  * `code --extensionDevelopmentPath=vscode/out` runs.
@@ -12,7 +19,7 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build as pack } from "vite-plus/pack";
-import { extensionManifest } from "./versions.ts";
+import { extensionManifest, vsixName, type Distribution } from "./versions.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const at = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
@@ -27,7 +34,10 @@ const template = JSON.parse(readFileSync(at("vscode/package.json"), "utf8")) as 
   string,
   unknown
 >;
-const manifest = extensionManifest(template, version);
+const distribution: Distribution = process.argv.includes("--marketplace")
+  ? "marketplace"
+  : "github";
+const manifest = extensionManifest(template, version, distribution);
 
 rmSync(at("vscode/out"), { recursive: true, force: true });
 mkdirSync(at("vscode/out/dist"), { recursive: true });
@@ -54,7 +64,7 @@ copyFileSync(at("public/icon-192.png"), at("vscode/out/icon.png"));
 writeFileSync(at("vscode/out/.vscodeignore"), "**/*.map\n");
 
 // The project's own vsce (bunx would fetch another copy, since vscode/out has no node_modules).
-const file = `markdown-studio-${version}.vsix`;
+const file = vsixName(version, distribution);
 execFileSync(
   process.execPath,
   [at("node_modules/@vscode/vsce/vsce"), "package", "--no-dependencies", "--out", `../${file}`],
