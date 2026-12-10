@@ -22,19 +22,22 @@ const cache = new Map<string, string>();
 
 /**
  * The core highlighter with only the two themes it uses: importing `shiki` itself would ship
- * a chunk for each of its ~65 themes.
+ * a chunk for each of its ~65 themes. It uses Shiki's JavaScript regex engine rather than the
+ * Oniguruma WebAssembly one: that one ships as a large base64 chunk that Windows Defender's
+ * heuristic flags as `Trojan:Script/ObfusScript.A!ml`. `forgiving` skips the rare grammar
+ * patterns JavaScript regexes can't express instead of failing the whole block.
  */
 function getHighlighter(): Promise<HighlighterCore> {
   highlighterPromise ??= Promise.all([
     import("shiki/core"),
-    import("shiki/engine/oniguruma"),
+    import("shiki/engine/javascript"),
     import("shiki/langs"),
-  ]).then(([core, oniguruma, langs]) => {
+  ]).then(([core, javascript, langs]) => {
     bundledLanguages = langs.bundledLanguages;
     return core.createHighlighterCore({
       themes: [import("shiki/themes/github-light.mjs"), import("shiki/themes/github-dark.mjs")],
       langs: [],
-      engine: oniguruma.createOnigurumaEngine(import("shiki/wasm")),
+      engine: javascript.createJavaScriptRegexEngine({ forgiving: true }),
     });
   });
   return highlighterPromise;

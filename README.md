@@ -4,13 +4,13 @@ A standalone Markdown editor and previewer with VS Code-grade editing, the riche
 
 ## Stack
 
-| Layer                     | Choice                                                                                                                                                                 |
-| :------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Toolchain                 | [Vite+](https://viteplus.dev) (`vp`: dev server, Rolldown build, Oxlint, Oxfmt, Vitest)                                                                                |
-| Runtime / package manager | [Bun](https://bun.sh)                                                                                                                                                  |
-| Language                  | TypeScript (strict, erasable syntax only)                                                                                                                              |
-| Editor                    | CodeMirror 6 (`@codemirror/lang-markdown` + nested code-block languages)                                                                                               |
-| Rendering                 | unified: remark-parse → frontmatter → gfm → math → gemoji → alerts → remark-rehype → rehype-raw → slug → sanitize → KaTeX; Shiki and Mermaid run lazily in the preview |
+| Layer                     | Choice                                                                                                                                                                |
+| :------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Toolchain                 | [Vite+](https://viteplus.dev) (`vp`: dev server, Rolldown build, Oxlint, Oxfmt, Vitest)                                                                               |
+| Runtime / package manager | [Bun](https://bun.sh)                                                                                                                                                 |
+| Language                  | TypeScript (strict, erasable syntax only)                                                                                                                             |
+| Editor                    | CodeMirror 6 (`@codemirror/lang-markdown` + nested code-block languages)                                                                                              |
+| Rendering                 | unified: remark-parse → frontmatter → gfm → math → gemoji → alerts → remark-rehype → rehype-raw → slug → sanitize; KaTeX, Shiki and Mermaid run lazily in the preview |
 
 ## Branching and conventions
 

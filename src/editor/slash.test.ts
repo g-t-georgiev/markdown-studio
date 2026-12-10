@@ -48,12 +48,12 @@ describe("snippets", () => {
     ["Code block", "<pre"],
     ["Table", "<table"],
     ["Details", "<details"],
-    ["Math block", "katex-display"],
+    ["Math block", "math-display"],
     ["Mermaid diagram", "language-mermaid"],
     ["Divider", "<hr"],
     ["Warning", "markdown-alert-warning"],
     ["Link", '<a href="url">text</a>'],
-    ["Inline math", 'class="katex"'],
+    ["Inline math", "math-inline"],
   ])("%s renders as %s", (name, expected) => {
     expect(html(name)).toContain(expected);
   });

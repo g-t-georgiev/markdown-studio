@@ -1,5 +1,13 @@
 import "katex/dist/katex.min.css";
-import { enhanceAlerts, enhanceCode, installDiagramGestures, zoomDiagram } from "./enhance.ts";
+import {
+  enhanceAlerts,
+  enhanceCode,
+  enhanceMath,
+  installDiagramGestures,
+  zoomDiagram,
+} from "./enhance.ts";
+import { emojiNames, hasShortcode } from "./emoji.ts";
+import { loadEmoji } from "./emojiLoad.ts";
 import { onThemeChange } from "./mermaid.ts";
 import { renderDocument, type RenderedMarkdown } from "./pipeline.ts";
 
@@ -51,6 +59,8 @@ export class Preview {
   render(source: string): void {
     if (source === this.lastSource) return;
     this.lastSource = source;
+    // Shortcodes stay text until the emoji table arrives; then render again.
+    if (!emojiNames() && hasShortcode(source)) void loadEmoji().then(() => this.refresh());
     const doc = renderDocument(source);
     this.root.innerHTML = doc.html;
     this.enhance();
@@ -67,7 +77,7 @@ export class Preview {
   /** Post-process rendered HTML: interactive tasks, copy buttons, safe external links. */
   private enhance(): void {
     enhanceAlerts(this.root);
-    this.pending = enhanceCode(this.root);
+    this.pending = [...enhanceMath(this.root), ...enhanceCode(this.root)];
 
     if (this.opts.resolveImage) {
       for (const img of this.root.querySelectorAll<HTMLImageElement>("img[src]")) {
@@ -92,6 +102,8 @@ export class Preview {
     }
 
     for (const pre of this.root.querySelectorAll<HTMLPreElement>("pre")) {
+      // Display math still waiting for KaTeX: it becomes a formula, not a code block.
+      if (pre.querySelector(":scope > code.math-display")) continue;
       const button = document.createElement("button");
       button.className = "copy-code";
       button.type = "button";
@@ -188,8 +200,8 @@ export class Preview {
   };
 
   /**
-   * Resolves once the last render has finished its async work: highlighting, diagrams and
-   * images (loaded or failed). Export and printing wait for this.
+   * Resolves once the last render has finished its async work: math, highlighting, diagrams
+   * and images (loaded or failed). Export and printing wait for this.
    */
   async settled(): Promise<void> {
     await Promise.allSettled(this.pending);

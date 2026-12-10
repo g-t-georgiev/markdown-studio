@@ -11,8 +11,7 @@ export interface WebviewPage {
 /**
  * The built `index.html` made loadable in a webview: a `<base>` so its relative asset paths
  * resolve to the extension's files, a strict Content Security Policy, and the nonce on every
- * script tag. `wasm-unsafe-eval` is for Shiki's WebAssembly regex engine; inline styles are for
- * Mermaid's SVGs and KaTeX.
+ * script tag. Inline styles are for Mermaid's SVGs and KaTeX.
  */
 export function webviewHtml(template: string, page: WebviewPage): string {
   const csp = [
@@ -21,7 +20,7 @@ export function webviewHtml(template: string, page: WebviewPage): string {
     `media-src ${page.cspSource} https: data: blob:`,
     `font-src ${page.cspSource} data:`,
     `style-src ${page.cspSource} 'unsafe-inline'`,
-    `script-src 'nonce-${page.nonce}' ${page.cspSource} 'wasm-unsafe-eval'`,
+    `script-src 'nonce-${page.nonce}' ${page.cspSource}`,
     `worker-src ${page.cspSource} blob:`,
     `connect-src ${page.cspSource}`,
   ].join("; ");

@@ -1,9 +1,14 @@
+import * as gemoji from "gemoji";
 import { describe, expect, it } from "vite-plus/test";
 import sample from "../sample.md?raw";
 import { renderMarkdown } from "../preview/pipeline.ts";
 import { detectFeatures } from "./detect.ts";
 import type { FeatureId } from "./features.ts";
 import { applyChanges, canFix, fixSource, minimalChange } from "./fixes.ts";
+import { provideEmoji } from "../preview/emoji.ts";
+
+// The app loads the emoji table on demand; these tests run with it loaded.
+provideEmoji(gemoji);
 
 /** Fix every hit of `feature` in `source`. */
 function fix(source: string, feature: FeatureId): string {
