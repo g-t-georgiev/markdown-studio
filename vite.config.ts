@@ -43,6 +43,9 @@ function serviceWorker(): Plugin {
       const page = bundle["index.html"];
       if (page?.type === "asset") hash.update(page.source);
       for (const f of publicFiles) hash.update(readFileSync(join(publicDir, f)));
+      // And the worker's own code: a change to it alone must still be a new version, or the new
+      // worker would install into the cache the running one serves from.
+      hash.update(serviceWorkerSource("", precache, lazy));
       this.emitFile({
         type: "asset",
         fileName: "sw.js",

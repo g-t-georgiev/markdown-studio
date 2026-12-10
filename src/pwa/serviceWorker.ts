@@ -10,7 +10,7 @@ import { SKIP_WAITING } from "./updates.ts";
  *   offline without having been used online first. They are best-effort: one that fails is
  *   left out (and cached when it first loads online), never failing the install. A file an
  *   older version already cached is copied, not downloaded again: names carry content
- *   hashes, so an update downloads only what changed.
+ *   hashes, so an update downloads only what changed. With Data Saver on, only copies.
  * - Anything else under the scope is cached the first time it loads. Hashed names never go
  *   stale.
  * - Pages load network first, so a new deploy shows up on the next visit online.
@@ -70,11 +70,16 @@ self.addEventListener("message", (event) => {
   );
 });
 
-/** Cache one lazy file: from an older version's cache if it has it, else from the network. */
+/**
+ * Cache one lazy file: from an older version's cache if it has it, else from the network,
+ * unless the user asked to save data (Data Saver; Chromium only): then it waits until a
+ * feature first needs it, as the shell's fetch handler caches it.
+ */
 async function warm(cache, path) {
   const url = new URL(path, scope);
   const old = await caches.match(url, MATCH);
   if (old) return cache.put(url, old);
+  if (self.navigator.connection?.saveData) return;
   const response = await fetch(url);
   if (response.ok) await cache.put(url, response);
 }

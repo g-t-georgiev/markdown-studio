@@ -84,24 +84,39 @@ describe("service worker", () => {
   });
 });
 
-/** Runs the generated worker in `scope` against `caches`, as far as activation goes. */
-function runWorker(caches: FakeCaches, scope: string, version: string) {
+/** Runs the generated worker in `scope` against `caches`, as far as install and activation go. */
+function runWorker(
+  caches: FakeCaches,
+  scope: string,
+  version: string,
+  { lazy = [] as string[], saveData = false, fetched = [] as string[] } = {},
+) {
   const listeners = new Map<string, (event: unknown) => void>();
   const self = {
     registration: { scope },
+    navigator: { connection: { saveData } },
     skipWaiting() {},
     addEventListener: (type: string, listener: (event: unknown) => void) =>
       listeners.set(type, listener),
   };
+  const fetch = async (url: URL) => {
+    fetched.push(String(url));
+    return { ok: true };
+  };
   // The point is to run the generated script itself.
   // oxlint-disable-next-line typescript/no-implied-eval
-  new Function("self", "caches", serviceWorkerSource(version, ["./"]))(self, caches);
+  new Function("self", "caches", "fetch", serviceWorkerSource(version, ["./"], lazy))(
+    self,
+    caches,
+    fetch,
+  );
   const dispatch = async (type: string, event: object) => {
     let done: Promise<unknown> = Promise.resolve();
     listeners.get(type)!({ ...event, waitUntil: (p: Promise<unknown>) => (done = p) });
     await done;
   };
   return {
+    install: () => dispatch("install", {}),
     message: (data: unknown) => dispatch("message", { data }),
     activate: () => dispatch("activate", {}),
   };
@@ -116,12 +131,17 @@ class FakeCaches {
   async keys() {
     return [...this.stores.keys()];
   }
+  async match(url: URL) {
+    for (const urls of this.stores.values()) if (urls.includes(String(url))) return {};
+    return undefined;
+  }
   async open(name: string) {
     if (!this.stores.has(name)) this.stores.set(name, []);
     const urls = this.stores.get(name)!;
     return {
       keys: async () => urls.map((url) => ({ url })),
       put: async (url: URL) => void urls.push(String(url)),
+      addAll: async (list: URL[]) => void urls.push(...list.map(String)),
       delete: async (url: URL) => {
         const at = urls.indexOf(String(url));
         if (at >= 0) urls.splice(at, 1);
@@ -192,5 +212,28 @@ describe("service worker cache cleanup", () => {
     caches.add(name(DEV, "d1"));
     await runWorker(caches, DEV, "d1").activate();
     expect(caches.stores.size).toBe(3);
+  });
+
+  it("downloads the lazy parts at install, copying what an older version has", async () => {
+    const caches = new FakeCaches();
+    caches.add(name(DEV, "d1"), [DEV, `${DEV}assets/a.js`]);
+    const fetched: string[] = [];
+    await runWorker(caches, DEV, "d2", { lazy: ["assets/a.js", "assets/b.js"], fetched }).install();
+    expect(fetched).toEqual([`${DEV}assets/b.js`]);
+    expect(caches.stores.get(name(DEV, "d2"))).toEqual([
+      DEV,
+      `${DEV}assets/a.js`,
+      `${DEV}assets/b.js`,
+    ]);
+  });
+
+  it("only copies them with Data Saver on, leaving the rest to the first use", async () => {
+    const caches = new FakeCaches();
+    caches.add(name(DEV, "d1"), [DEV, `${DEV}assets/a.js`]);
+    const fetched: string[] = [];
+    const lazy = ["assets/a.js", "assets/b.js"];
+    await runWorker(caches, DEV, "d2", { lazy, saveData: true, fetched }).install();
+    expect(fetched).toEqual([]);
+    expect(caches.stores.get(name(DEV, "d2"))).toEqual([DEV, `${DEV}assets/a.js`]);
   });
 });
