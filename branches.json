@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-10T17:59:27Z",
+  "generatedAt": "2026-12-10T18:04:24Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "7fa7a3300895290cd09d968eb14917df095bec41",
-      "date": "2026-12-10T18:52:35+02:00",
+      "sha": "96b563736ed80368817b7668b210e873d6ee692e",
+      "date": "2026-12-10T20:04:08+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore(release): v0.10.0 offline app and update notice",
+      "subject": "fix(pwa): keep branch caches apart and bound old caches on reload",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "7fa7a3300895290cd09d968eb14917df095bec41",
-        "run": "48598268265",
-        "builtAt": "2026-12-10T16:53:04Z"
-      }
-    },
-    {
-      "name": "fix/sw-cache-cleanup",
-      "sha": "fd6b9b5c37afa973ff80b6b56713550da7458f1a",
-      "date": "2026-12-10T19:59:52+02:00",
-      "author": "Georgi Toni Georgiev",
-      "subject": "fix(pwa): keep branch caches apart and bound old caches on reload",
-      "path": "branch/fix-sw-cache-cleanup/",
-      "build": {
-        "branch": "fix/sw-cache-cleanup",
-        "sha": "fd6b9b5c37afa973ff80b6b56713550da7458f1a",
-        "run": "48610741721",
-        "builtAt": "2026-12-10T17:59:27Z"
+        "sha": "96b563736ed80368817b7668b210e873d6ee692e",
+        "run": "48611768168",
+        "builtAt": "2026-12-10T18:04:24Z"
       }
     },
     {
