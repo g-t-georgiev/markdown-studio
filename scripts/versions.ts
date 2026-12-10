@@ -68,10 +68,21 @@ export function releaseTagProblem(
   return null;
 }
 
+/**
+ * Where a build of the extension goes. `github`: the `.vsix` on GitHub Releases, which checks
+ * GitHub for updates and lists its releases itself. `marketplace`: the Visual Studio
+ * Marketplace and Open VSX, where VS Code's gallery does both.
+ */
+export type Distribution = "github" | "marketplace";
+
+/** The command that lists GitHub releases from the extension's gear menu (GitHub builds only). */
+const VERSION_COMMAND = "markdownStudio.installVersion";
+
 /** The manifest to package: the template with the product version, identity checked. */
 export function extensionManifest(
   template: Record<string, unknown>,
   version: string,
+  distribution: Distribution = "github",
 ): Record<string, unknown> {
   if (template.publisher !== EXTENSION_ID.publisher || template.name !== EXTENSION_ID.name)
     throw new Error(
@@ -79,7 +90,25 @@ export function extensionManifest(
         `found ${String(template.publisher)}.${String(template.name)}`,
     );
   if (!parseVersion(version)) throw new Error(`Not a version: ${version}`);
-  const manifest: Record<string, unknown> = { ...template, version };
+  const manifest = structuredClone({ ...template, version }) as Record<string, any>;
   delete manifest["//"];
+  manifest.markdownStudio = { distribution };
+  if (distribution === "marketplace") {
+    // VS Code updates a gallery install itself, and its gear menu has Install Specific Version.
+    const check = manifest.contributes?.configuration?.properties?.["markdownStudio.updates.check"];
+    if (check) check.default = false;
+    const menus = manifest.contributes?.menus;
+    if (Array.isArray(menus?.["extension/context"])) {
+      menus["extension/context"] = menus["extension/context"].filter(
+        (item: { command?: string }) => item.command !== VERSION_COMMAND,
+      );
+      if (!menus["extension/context"].length) delete menus["extension/context"];
+    }
+  }
   return manifest;
+}
+
+/** The packed file's name: the marketplace build is told apart, so a release never offers it. */
+export function vsixName(version: string, distribution: Distribution = "github"): string {
+  return `markdown-studio-${version}${distribution === "marketplace" ? "-marketplace" : ""}.vsix`;
 }
