@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-10T08:41:28Z",
+  "generatedAt": "2026-12-10T08:55:46Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "a6f5dbf942b36ec88ab53b35f04db8b964281733",
         "run": "48506934782",
         "builtAt": "2026-12-10T08:41:17Z"
+      }
+    },
+    {
+      "name": "feature/vscode-version-picker",
+      "sha": "b442055fdff06d5f5d4009ebe544af40080068aa",
+      "date": "2026-12-10T10:55:26+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(vscode): install another version from github releases",
+      "path": "branch/feature-vscode-version-picker/",
+      "build": {
+        "branch": "feature/vscode-version-picker",
+        "sha": "b442055fdff06d5f5d4009ebe544af40080068aa",
+        "run": "48509295655",
+        "builtAt": "2026-12-10T08:55:46Z"
       }
     },
     {
