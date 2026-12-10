@@ -1,0 +1,1 @@
+import{N as e}from"./index-CHGQGYTP.js";import"./image-CEPJ50yV.js";async function t(t,n){await e(`plugin:clipboard-manager|write_html`,{html:t,altText:n})}export{t as writeHtml};
