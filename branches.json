@@ -1,13 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-10T09:12:57Z",
+  "generatedAt": "2026-12-10T11:10:23Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "8080f25b1b5bfc06be4d6d3385d06639fd746b63",
-      "date": "2026-12-10T11:12:41+02:00",
+      "sha": "878721b2ed1eab6ff9cffa4a0b2341f4e5d7c80e",
+      "date": "2026-12-10T13:09:54+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore(release): bump version to 0.9.0",
+      "subject": "chore(release): v0.9.0 version picker and update install errors",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -18,16 +18,16 @@
     },
     {
       "name": "main",
-      "sha": "a396ce12a40fa10d6173eceb6abfc5d72bbef07c",
-      "date": "2026-12-10T00:03:27+02:00",
+      "sha": "878721b2ed1eab6ff9cffa4a0b2341f4e5d7c80e",
+      "date": "2026-12-10T13:09:54+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore(release): v0.8.1 lazy katex and emoji, katex styling fix (#65)",
+      "subject": "chore(release): v0.9.0 version picker and update install errors",
       "path": "branch/main/",
       "build": {
         "branch": "main",
-        "sha": "a396ce12a40fa10d6173eceb6abfc5d72bbef07c",
-        "run": "48416015047",
-        "builtAt": "2026-12-09T22:03:43Z"
+        "sha": "878721b2ed1eab6ff9cffa4a0b2341f4e5d7c80e",
+        "run": "48532582694",
+        "builtAt": "2026-12-10T11:10:23Z"
       }
     }
   ]
