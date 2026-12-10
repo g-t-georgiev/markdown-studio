@@ -1,19 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-10T08:06:50Z",
+  "generatedAt": "2026-12-10T08:09:17Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "a396ce12a40fa10d6173eceb6abfc5d72bbef07c",
-      "date": "2026-12-10T00:03:27+02:00",
+      "sha": "d520b4ee107713b817fb7489d6c2cb16344d187e",
+      "date": "2026-12-10T10:09:00+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore(release): v0.8.1 lazy katex and emoji, katex styling fix (#65)",
+      "subject": "docs(desktop): plan the update step and the first personal-pc session",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "a396ce12a40fa10d6173eceb6abfc5d72bbef07c",
-        "run": "48416041663",
-        "builtAt": "2026-12-09T22:03:55Z"
+        "sha": "d520b4ee107713b817fb7489d6c2cb16344d187e",
+        "run": "48501908772",
+        "builtAt": "2026-12-10T08:09:17Z"
       }
     },
     {
