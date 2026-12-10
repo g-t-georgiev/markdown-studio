@@ -128,7 +128,7 @@ Done in step 6:
 
 Done in step 7:
 
-- `vscode/src/updateCheck.ts` (pure, tested) reads GitHub's latest release and picks its `.vsix`. It offers the release when it is newer than the installed version and than the highest version ever installed (a rollback), and not skipped. `vscode/src/updates.ts` runs it 15 seconds after start-up, then hourly, at most once a day (`markdownStudio.updates.check`). **Markdown Studio: Check for Updates** checks now and offers any newer release.
+- `vscode/src/updateCheck.ts` (pure, tested) reads GitHub's latest release and picks its `.vsix`. It offers the release when it is newer than the installed version and than the highest version ever installed (a rollback), and not skipped. `vscode/src/updates.ts` runs it 15 seconds after start-up, then hourly, at most once a day (`markdownStudio.updates.check`). **Markdown Studio: Check for Updates** checks now and offers any newer release. Every step is logged to the "Markdown Studio Updates" output channel. A failed automatic check stays quiet (only logged), but a failed install after **Update** always shows an error, with links to download the `.vsix` and to the log.
 - The notification offers **Update**, **Release Notes** and **Skip This Version**. **Update** downloads to the extension's storage, installs with `workbench.extensions.installExtension`, then offers **Reload Window**. Closing the notification offers the version again the next day.
 - The extension activates on `onStartupFinished`, so the check runs without a Markdown Studio tab.
 - The release workflow publishes to the Visual Studio Marketplace (`VSCE_PAT`) and Open VSX (`OVSX_PAT`, through `bunx ovsx`) once those repository secrets exist. Each token is given only to its own step.

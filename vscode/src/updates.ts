@@ -12,21 +12,27 @@ import {
 
 const STATE_KEY = "updates";
 
+/** Update checks write here, so a failure the user is not shown still leaves a trace. */
+let log: vscode.LogOutputChannel | undefined;
+
 /**
  * The built-in update check (no marketplace needed): once a day, ask GitHub for the latest
  * release and offer to install its .vsix over this one. Setting `markdownStudio.updates.check`.
  */
 export function startUpdateChecks(context: vscode.ExtensionContext): void {
   const installed = String(context.extension.packageJSON.version);
+  log = vscode.window.createOutputChannel("Markdown Studio Updates", { log: true });
+  context.subscriptions.push(log);
   const read = () => context.globalState.get<UpdateState>(STATE_KEY) ?? {};
   const write = (state: UpdateState) => context.globalState.update(STATE_KEY, state);
   void write(noteInstalled(read(), installed));
 
   const run = (manual: boolean) =>
     check(context, installed, read, write, manual).catch((err: unknown) => {
+      log?.warn(`Update check failed: ${describe(err)}`);
       if (manual)
         void vscode.window.showErrorMessage(
-          `Markdown Studio could not check for updates: ${err instanceof Error ? err.message : String(err)}`,
+          `Markdown Studio could not check for updates: ${describe(err)}`,
         );
     });
 
@@ -90,7 +96,29 @@ async function check(
   else if (choice === "Skip This Version") {
     const state = read();
     await write({ ...state, skipped: [...(state.skipped ?? []), release.version] });
-  } else if (choice === "Update") await install(context, release);
+  } else if (choice === "Update") {
+    // The user asked for this, so a failure is always shown, even after an automatic check.
+    try {
+      await install(context, release);
+    } catch (err) {
+      log?.error(`Installing ${release.version} from ${release.vsixUrl} failed: ${describe(err)}`);
+      const next = await vscode.window.showErrorMessage(
+        `Markdown Studio could not install ${release.version}: ${describe(err)}`,
+        "Download .vsix",
+        "Show Log",
+      );
+      if (next === "Download .vsix")
+        await vscode.env.openExternal(vscode.Uri.parse(release.vsixUrl));
+      else if (next === "Show Log") log?.show();
+    }
+  }
+}
+
+function describe(err: unknown): string {
+  if (!(err instanceof Error)) return String(err);
+  // fetch() reports network failures as "fetch failed" with the reason in `cause`.
+  const cause = err.cause instanceof Error ? ` (${err.cause.message})` : "";
+  return err.message + cause;
 }
 
 /** Download the release's .vsix and install it over this version, then offer to reload. */
@@ -101,6 +129,7 @@ async function install(context: vscode.ExtensionContext, release: Release): Prom
       title: `Updating Markdown Studio to ${release.version}…`,
     },
     async () => {
+      log?.info(`Downloading ${release.vsixUrl}`);
       const response = await fetch(release.vsixUrl, {
         headers: { "User-Agent": "markdown-studio-vscode" },
       });
@@ -109,7 +138,9 @@ async function install(context: vscode.ExtensionContext, release: Release): Prom
       await vscode.workspace.fs.createDirectory(folder);
       const target = vscode.Uri.joinPath(folder, `markdown-studio-${release.version}.vsix`);
       await vscode.workspace.fs.writeFile(target, new Uint8Array(await response.arrayBuffer()));
+      log?.info(`Installing ${target.fsPath}`);
       await vscode.commands.executeCommand("workbench.extensions.installExtension", target);
+      log?.info(`Installed ${release.version}`);
       return target;
     },
   );
