@@ -2,7 +2,7 @@
 const scope = self.registration.scope;
 // One origin serves every branch preview (each its own scope), and they all share its caches.
 const PREFIX = "markdown-studio " + scope + " ";
-const CACHE = PREFIX + "c885d8894bd4";
+const CACHE = PREFIX + "8e0c25acfd54";
 // Before caches were named after their scope (until v0.10.0).
 const LEGACY = /^markdown-studio-[0-9a-f]{12}$/;
 const PRECACHE = ["./","assets/index-CHGQGYTP.js","assets/index-DDhSKePY.css","apple-touch-icon.png","favicon.svg","icon-192.png","icon-512.png","icon-maskable-512.png","manifest.webmanifest"];
@@ -42,11 +42,16 @@ self.addEventListener("message", (event) => {
   );
 });
 
-/** Cache one lazy file: from an older version's cache if it has it, else from the network. */
+/**
+ * Cache one lazy file: from an older version's cache if it has it, else from the network,
+ * unless the user asked to save data (Data Saver; Chromium only): then it waits until a
+ * feature first needs it, as the shell's fetch handler caches it.
+ */
 async function warm(cache, path) {
   const url = new URL(path, scope);
   const old = await caches.match(url, MATCH);
   if (old) return cache.put(url, old);
+  if (self.navigator.connection?.saveData) return;
   const response = await fetch(url);
   if (response.ok) await cache.put(url, response);
 }

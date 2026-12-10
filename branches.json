@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-10T18:10:53Z",
+  "generatedAt": "2026-12-10T18:26:16Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "96b563736ed80368817b7668b210e873d6ee692e",
-      "date": "2026-12-10T20:04:08+02:00",
+      "sha": "097cd0e2ebe843092b483924143eb5620e579e5e",
+      "date": "2026-12-10T20:25:59+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "fix(pwa): keep branch caches apart and bound old caches on reload",
+      "subject": "fix(pwa): version the worker's own code and respect data saver",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "96b563736ed80368817b7668b210e873d6ee692e",
-        "run": "48611768168",
-        "builtAt": "2026-12-10T18:04:24Z"
-      }
-    },
-    {
-      "name": "fix/sw-version-and-data-saver",
-      "sha": "caeee0fe5acf23557b27fd5ff4a71effed37fa00",
-      "date": "2026-12-10T20:11:19+02:00",
-      "author": "Georgi Toni Georgiev",
-      "subject": "fix(pwa): version the worker's own code and respect data saver",
-      "path": "branch/fix-sw-version-and-data-saver/",
-      "build": {
-        "branch": "fix/sw-version-and-data-saver",
-        "sha": "caeee0fe5acf23557b27fd5ff4a71effed37fa00",
-        "run": "48613072994",
-        "builtAt": "2026-12-10T18:10:53Z"
+        "sha": "097cd0e2ebe843092b483924143eb5620e579e5e",
+        "run": "48616135816",
+        "builtAt": "2026-12-10T18:26:16Z"
       }
     },
     {
