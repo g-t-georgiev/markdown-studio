@@ -26,4 +26,6 @@ From the editor title's **…** menu or the Command Palette: **Export HTML…** 
 
 New versions install over the old one; there is never a need to uninstall first. Once a day Markdown Studio checks for a new release and offers **Update**, **Release Notes** or **Skip This Version**. **Markdown Studio: Check for Updates** checks right away.
 
-To go back to an earlier version, install its `.vsix`. Markdown Studio then offers only versions newer than the one you went back from.
+To install any other version, run **Markdown Studio: Install Another Version…** (also in the extension's gear menu in the Extensions view, and behind **Other Versions…** when you are up to date). It lists every release, newest first, with links to its release notes. After going back to an earlier version, Markdown Studio offers only versions newer than the one you went back from.
+
+Installed from the Marketplace or Open VSX, VS Code updates Markdown Studio itself, and the same command opens VS Code's own **Install Specific Version…** list.

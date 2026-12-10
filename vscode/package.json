@@ -119,6 +119,11 @@
         "command": "markdownStudio.checkForUpdates",
         "title": "Check for Updates",
         "category": "Markdown Studio"
+      },
+      {
+        "command": "markdownStudio.installVersion",
+        "title": "Install Another Version…",
+        "category": "Markdown Studio"
       }
     ],
     "menus": {
@@ -142,6 +147,13 @@
           "command": "markdownStudio.print",
           "when": "activeCustomEditorId == markdownStudio.editor",
           "group": "markdownStudio@3"
+        }
+      ],
+      "extension/context": [
+        {
+          "command": "markdownStudio.installVersion",
+          "when": "extension == g-t-georgiev.markdown-studio && extensionStatus == installed",
+          "group": "0_install"
         }
       ],
       "explorer/context": [

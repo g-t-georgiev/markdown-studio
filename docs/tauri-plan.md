@@ -13,7 +13,7 @@ The work PC cannot install Rust or the C++ build tools; the personal PC can. The
 | The Rust shell (`src-tauri/`): written anywhere, compiled by `cargo`      | Rust (rustup), and on Windows the Visual Studio C++ tools | CI (Windows, macOS, Linux runners)                 |
 | Running it (`bun run tauri dev`) and the checklist below                  | All of the above, or an installer built by CI             | The personal PC                                    |
 
-CI is the compiler for the work PC: the desktop workflow builds the installers on each push that touches the app or `src-tauri/` and uploads them as artifacts. The Windows NSIS installer installs per user (no admin rights); whether the work PC's policy runs an unsigned installer is checked once in step 1.
+CI is the compiler for the work PC: a PR that touches the app or `src-tauri/` gets a Linux compile, and each push to `dev` and `main` builds the installers on all three systems and uploads them as artifacts. The Windows NSIS installer installs per user (no admin rights); whether the work PC's policy runs an unsigned installer is checked once in step 1.
 
 ## Delivery
 
@@ -28,7 +28,7 @@ One feature per branch and pull request, each branched from the previous one:
 | 5   | `feature/tauri-export`    | the platform seam from 2    |
 | 6   | `feature/tauri-updates`   | the release pipeline from 1 |
 
-Then a `dev` → `main` release (v0.8.0), the first one that ships installers.
+Then the first `dev` → `main` release that ships installers (v0.8.0 and v0.8.1 shipped before step 6, with the `.vsix` only).
 
 ### 1. Scaffold
 
@@ -103,6 +103,17 @@ Done in step 5:
 - Update packages are signed with a Tauri key pair (`tauri signer generate`, no Rust needed): the public key is in `tauri.conf.json`, the private key and its password are repository secrets (`TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`). The updater refuses unsigned or wrongly signed packages.
 - The release workflow builds the installers on the `vX.Y.Z` tag and attaches them and `latest.json` to the GitHub Release next to the `.vsix`.
 
+Design (written before the work; branch `feature/tauri-updates`):
+
+1. **The key pair (by hand, once, on the personal PC).** `bun run tauri signer generate -w ~/.tauri/markdown-studio.key` asks for a password and writes the private key and `markdown-studio.key.pub`. Keep both out of the repository and back the private key up: a lost key means installed apps can never update again (users would reinstall by hand). Add two repository secrets (Settings → Secrets and variables → Actions): `TAURI_SIGNING_PRIVATE_KEY` (the private key file's contents) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. The public key (the `.pub` file's contents) is not secret: it goes into `tauri.conf.json`.
+2. **Shell.** `tauri-plugin-updater` and `tauri-plugin-process` (relaunch) in `Cargo.toml` and `lib.rs`; `@tauri-apps/plugin-updater` and `@tauri-apps/plugin-process` in `package.json`; permissions `updater:default` and `process:allow-restart`. In `tauri.conf.json`: `plugins.updater.pubkey` (the public key) and `endpoints: ["https://github.com/g-t-georgiev/markdown-studio/releases/latest/download/latest.json"]`; on Windows `plugins.updater.windows.installMode: "passive"` (a progress bar, no questions).
+3. **Updater artifacts only in releases.** `bundle.createUpdaterArtifacts: true` makes `tauri build` sign, and fails without the private key. So it stays off in `tauri.conf.json`, and the release build turns it on (`--config '{"bundle":{"createUpdaterArtifacts":true}}'`); the desktop workflow keeps building unsigned on `dev` and `main`.
+4. **Release workflow.** A `desktop` job in `release.yml`, `needs: release` (which creates the GitHub Release), a matrix over the three systems like `desktop.yml`, using `tauri-apps/tauri-action` with `tagName: ${{ github.ref_name }}`, `includeUpdaterJson: true` and the two secrets in `env`. It uploads the installers and merges each system's entry into one `latest.json` on the release. Skip the job (with a notice) when the secrets are missing, as the marketplace steps do.
+5. **The check in the app (`src/tauri/updates.ts`).** Reuse the extension's policy: move `UpdateState`, `noteInstalled`, `shouldOffer` and `checkDue` from `vscode/src/updateCheck.ts` to a shared module (`src/updatePolicy.ts`; `updateCheck.ts` re-exports them, so its tests stay). Once a day at most (15 s after start-up, then hourly checks of whether one is due), `check()` from the plugin; offer it only if `shouldOffer` agrees (skipped versions, deliberate rollbacks). State in `localStorage`. The offer is the app's own dialog (`showDialog`): Install and Restart / Skip This Version / Later. Install first asks to save unsaved changes (`guardUnsaved`), then `downloadAndInstall()` and `relaunch()`.
+6. **Menu.** Desktop only, in the file menu: "Check for Updates…" (a manual check also reports "up to date" and errors) and "Check Automatically" (on by default, shown with a check mark): the setting that turns the check off.
+7. **Tests.** The policy keeps its tests; new pure tests for when the desktop check runs and what it offers, with the plugin faked.
+8. **Verify** on the personal PC: install the first release with installers, then release a patch after it and check that the app offers it, installs it and restarts (checklist below).
+
 ## Versions and identity
 
 - **The identifier is fixed for good:** `io.github.g-t-georgiev.markdown-studio` (`identifier` in `tauri.conf.json`). The installers, file associations, app data folder and updater all key on it; a new identifier installs a second app beside the first. `scripts/versions.test.ts` guards it like the extension's identity.
@@ -115,6 +126,20 @@ Done in step 5:
 - **Unit tests (anywhere):** the desktop handles against an in-memory file system (`src/tauri/fsAccess.test.ts`), and the updater logic, in Vitest like the rest.
 - **CI:** a pull request that touches the shell or its build gets one quick Linux compile (debug, no installers); pushes to `dev` and `main` that touch the app, and manual runs, build the installers on all three systems.
 - **On the personal PC** (`bun run tauri dev`, then an installer from CI):
+
+### First session on the personal PC
+
+Steps 1 to 5 are merged into `dev` (and shipped in v0.8.0 and v0.8.1, as code only: no installers yet) and compiled by CI, but the app has never run. In order:
+
+1. **Tools:** Rust (`rustup`, stable, at least 1.94), on Windows the "Desktop development with C++" workload of the Visual Studio Build Tools (WebView2 ships with Windows 11), and Bun. Then `git switch dev`, `git pull`, `bun install`.
+2. **First run:** `bun run tauri dev` (the first compile takes several minutes). It creates `src-tauri/Cargo.lock`: commit it (`build(desktop): commit cargo.lock`), so builds stay reproducible.
+3. **The checklist below**, steps 1 to 5, in the dev build. Then install the NSIS installer from the latest desktop workflow run on `dev` (the `markdown-studio-desktop-Windows` artifact) and repeat what differs in an installed app: double-clicking a `.md` file (associations exist only in installed builds), a second file opening in the same window, restarting.
+4. **Content Security Policy** (deferred since step 1): with the app running, set `app.security.csp` in `tauri.conf.json` and check that nothing breaks (the devtools console reports violations): the index worker (a module worker from the app's own origin), `blob:` and `data:` images, KaTeX fonts, Mermaid's inline styles, Shiki.
+5. **Fix** what the checklist finds, one `fix/…` branch each.
+6. **Step 6 (updates)**: generate the key pair and add the two secrets (design item 1), then the rest of the design on `feature/tauri-updates`.
+7. **Release** (`dev` → `main`, a minor bump with `bun run release:version`, then the tag): the first release with installers. Then a patch release to try the update in place.
+
+Claude Code on the personal PC can pick this up from here: the plan, CLAUDE.md and the commit history hold everything.
 
 ### To check on the desktop
 

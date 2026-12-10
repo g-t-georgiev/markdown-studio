@@ -43,14 +43,20 @@ jobs:
       - name: Test
         run: bunx vp test run
 
+      # Two builds of the same version: the GitHub one updates itself from GitHub Releases; the
+      # marketplace one leaves updates and other versions to VS Code's gallery.
       - name: Package the VS Code extension
-        run: bun run build:extension
+        run: |
+          bun run build:extension
+          if [ "$HAS_VSCE_PAT" = true ] || [ "$HAS_OVSX_PAT" = true ]; then
+            bun run build:extension --marketplace
+          fi
 
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" vscode/markdown-studio-*.vsix \
+          gh release create "$GITHUB_REF_NAME" "vscode/markdown-studio-${GITHUB_REF_NAME#v}.vsix" \
             --title "Markdown Studio $GITHUB_REF_NAME" --generate-notes --verify-tag
 
       # Publishing to the marketplaces starts once their tokens are added as repository secrets
@@ -60,10 +66,12 @@ jobs:
         if: env.HAS_VSCE_PAT == 'true'
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: node node_modules/@vscode/vsce/vsce publish --packagePath vscode/markdown-studio-*.vsix
+        run: |
+          node node_modules/@vscode/vsce/vsce publish \
+            --packagePath "vscode/markdown-studio-${GITHUB_REF_NAME#v}-marketplace.vsix"
 
       - name: Publish to Open VSX
         if: env.HAS_OVSX_PAT == 'true'
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: bunx ovsx publish vscode/markdown-studio-*.vsix
+        run: bunx ovsx publish "vscode/markdown-studio-${GITHUB_REF_NAME#v}-marketplace.vsix"
