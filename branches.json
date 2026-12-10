@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-10T11:10:44Z",
+  "generatedAt": "2026-12-10T14:40:40Z",
   "branches": [
     {
       "name": "dev",
@@ -14,6 +14,20 @@
         "sha": "878721b2ed1eab6ff9cffa4a0b2341f4e5d7c80e",
         "run": "48532632922",
         "builtAt": "2026-12-10T11:10:43Z"
+      }
+    },
+    {
+      "name": "feature/pwa-offline-cache",
+      "sha": "bf4517196e9f4afce8fbb6e5ad0285cc9dae26a6",
+      "date": "2026-12-10T16:40:24+02:00",
+      "author": "Georgi Georgiev",
+      "subject": "feat(pwa): cache every lazy part at install so the app works offline",
+      "path": "branch/feature-pwa-offline-cache/",
+      "build": {
+        "branch": "feature/pwa-offline-cache",
+        "sha": "bf4517196e9f4afce8fbb6e5ad0285cc9dae26a6",
+        "run": "48570665743",
+        "builtAt": "2026-12-10T14:40:40Z"
       }
     },
     {
