@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-10T18:27:17Z",
+  "generatedAt": "2026-12-10T18:30:48Z",
   "branches": [
     {
       "name": "chore/release-0.10.1",
@@ -18,16 +18,16 @@
     },
     {
       "name": "dev",
-      "sha": "097cd0e2ebe843092b483924143eb5620e579e5e",
-      "date": "2026-12-10T20:25:59+02:00",
+      "sha": "102367dec52b1f72dbf831b032061458110d1321",
+      "date": "2026-12-10T20:30:29+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "fix(pwa): version the worker's own code and respect data saver",
+      "subject": "chore(release): bump version to 0.10.1 (#77)",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "097cd0e2ebe843092b483924143eb5620e579e5e",
-        "run": "48616135816",
-        "builtAt": "2026-12-10T18:26:16Z"
+        "sha": "102367dec52b1f72dbf831b032061458110d1321",
+        "run": "48617013757",
+        "builtAt": "2026-12-10T18:30:48Z"
       }
     },
     {
