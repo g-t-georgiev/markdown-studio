@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-10T08:36:52Z",
+  "generatedAt": "2026-12-10T08:41:18Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "d520b4ee107713b817fb7489d6c2cb16344d187e",
-      "date": "2026-12-10T10:09:00+02:00",
+      "sha": "a6f5dbf942b36ec88ab53b35f04db8b964281733",
+      "date": "2026-12-10T10:41:00+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "docs(desktop): plan the update step and the first personal-pc session",
+      "subject": "fix(vscode): show update install failures instead of dropping them",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "d520b4ee107713b817fb7489d6c2cb16344d187e",
-        "run": "48501908772",
-        "builtAt": "2026-12-10T08:09:17Z"
-      }
-    },
-    {
-      "name": "fix/vscode-update-errors",
-      "sha": "a5fd12a4961abbdbc29961b62a7d5d4f02942536",
-      "date": "2026-12-10T10:36:29+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "fix(vscode): show update install failures instead of dropping them",
-      "path": "branch/fix-vscode-update-errors/",
-      "build": {
-        "branch": "fix/vscode-update-errors",
-        "sha": "a5fd12a4961abbdbc29961b62a7d5d4f02942536",
-        "run": "48506216872",
-        "builtAt": "2026-12-10T08:36:52Z"
+        "sha": "a6f5dbf942b36ec88ab53b35f04db8b964281733",
+        "run": "48506934782",
+        "builtAt": "2026-12-10T08:41:17Z"
       }
     },
     {
