@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-10T18:30:48Z",
+  "generatedAt": "2026-12-10T18:56:47Z",
   "branches": [
     {
       "name": "chore/release-0.10.1",
@@ -18,10 +18,10 @@
     },
     {
       "name": "dev",
-      "sha": "102367dec52b1f72dbf831b032061458110d1321",
-      "date": "2026-12-10T20:30:29+02:00",
+      "sha": "e048ddedc0d041e9c3ce4e5e2bf2f0cdf8461b27",
+      "date": "2026-12-10T20:56:30+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore(release): bump version to 0.10.1 (#77)",
+      "subject": "chore(release): v0.10.1 service worker cache fixes",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
@@ -32,16 +32,16 @@
     },
     {
       "name": "main",
-      "sha": "7fa7a3300895290cd09d968eb14917df095bec41",
-      "date": "2026-12-10T18:52:35+02:00",
+      "sha": "e048ddedc0d041e9c3ce4e5e2bf2f0cdf8461b27",
+      "date": "2026-12-10T20:56:30+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore(release): v0.10.0 offline app and update notice",
+      "subject": "chore(release): v0.10.1 service worker cache fixes",
       "path": "branch/main/",
       "build": {
         "branch": "main",
-        "sha": "7fa7a3300895290cd09d968eb14917df095bec41",
-        "run": "48598226905",
-        "builtAt": "2026-12-10T16:52:50Z"
+        "sha": "e048ddedc0d041e9c3ce4e5e2bf2f0cdf8461b27",
+        "run": "48622195540",
+        "builtAt": "2026-12-10T18:56:46Z"
       }
     }
   ]
