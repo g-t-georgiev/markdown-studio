@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-10T14:58:21Z",
+  "generatedAt": "2026-12-10T15:05:06Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "345ca7a3ad58d7752033aec97ddd35d18300faab",
-      "date": "2026-12-10T16:51:20+02:00",
+      "sha": "f431ec10fb0e7d8cfaa3611f1e0039f05bb46e01",
+      "date": "2026-12-10T17:04:44+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(pwa): cache every lazy part at install so the app works offline",
+      "subject": "feat(pwa): show a notice when a new version is ready",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
         "sha": "345ca7a3ad58d7752033aec97ddd35d18300faab",
         "run": "48572921487",
         "builtAt": "2026-12-10T14:51:40Z"
-      }
-    },
-    {
-      "name": "feature/pwa-update-notice",
-      "sha": "f7491e3396da90567fdc80b536673408b2b81aef",
-      "date": "2026-12-10T16:57:59+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(pwa): show a notice when a new version is ready",
-      "path": "branch/feature-pwa-update-notice/",
-      "build": {
-        "branch": "feature/pwa-update-notice",
-        "sha": "f7491e3396da90567fdc80b536673408b2b81aef",
-        "run": "48574285151",
-        "builtAt": "2026-12-10T14:58:20Z"
       }
     },
     {
