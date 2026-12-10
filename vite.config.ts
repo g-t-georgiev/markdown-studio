@@ -3,13 +3,14 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineConfig, type ViteUserConfig } from "vite-plus";
-import { serviceWorkerSource, shellFiles } from "./src/pwa/serviceWorker.ts";
+import { lazyFiles, serviceWorkerSource, shellFiles } from "./src/pwa/serviceWorker.ts";
 
 type Plugin = NonNullable<ViteUserConfig["plugins"]>[number];
 
 /**
  * Emits `sw.js` next to index.html: it precaches the app shell (the page, the entry chunk and
- * its static imports, CSS, the public files) and caches lazy chunks when they first load.
+ * its static imports, CSS, the public files), then the lazy parts in the background, so the
+ * installed app works fully offline (see src/pwa/serviceWorker.ts).
  */
 function serviceWorker(): Plugin {
   let publicDir = "";
@@ -36,15 +37,16 @@ function serviceWorker(): Plugin {
       const precache = ["./", ...shellFiles(entry, chunks), ...publicFiles].filter(
         (f, i, all) => all.indexOf(f) === i,
       );
+      const lazy = lazyFiles(Object.keys(bundle), precache);
       // Hashed names change with their content; the page and public files are hashed here.
-      const hash = createHash("sha256").update(precache.join("\n"));
+      const hash = createHash("sha256").update([...precache, ...lazy].join("\n"));
       const page = bundle["index.html"];
       if (page?.type === "asset") hash.update(page.source);
       for (const f of publicFiles) hash.update(readFileSync(join(publicDir, f)));
       this.emitFile({
         type: "asset",
         fileName: "sw.js",
-        source: serviceWorkerSource(hash.digest("hex").slice(0, 12), precache),
+        source: serviceWorkerSource(hash.digest("hex").slice(0, 12), precache, lazy),
       });
     },
   };
