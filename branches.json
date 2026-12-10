@@ -1,27 +1,13 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-10T09:05:55Z",
+  "generatedAt": "2026-12-10T09:12:55Z",
   "branches": [
     {
-      "name": "chore/release-0.9.0",
-      "sha": "b3df4e8977e460349f1e95e0dca034fa9417447d",
-      "date": "2026-12-10T11:05:35+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "chore(release): bump version to 0.9.0",
-      "path": "branch/chore-release-0.9.0/",
-      "build": {
-        "branch": "chore/release-0.9.0",
-        "sha": "b3df4e8977e460349f1e95e0dca034fa9417447d",
-        "run": "48510990051",
-        "builtAt": "2026-12-10T09:05:55Z"
-      }
-    },
-    {
       "name": "dev",
-      "sha": "a7e0137b4e3d63675b974a9a49149b4d0868250b",
-      "date": "2026-12-10T10:59:48+02:00",
+      "sha": "8080f25b1b5bfc06be4d6d3385d06639fd746b63",
+      "date": "2026-12-10T11:12:41+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "feat(vscode): install another version from github releases",
+      "subject": "chore(release): bump version to 0.9.0",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
