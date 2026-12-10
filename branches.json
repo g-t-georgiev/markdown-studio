@@ -1,33 +1,19 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-10T08:55:46Z",
+  "generatedAt": "2026-12-10T09:00:02Z",
   "branches": [
     {
       "name": "dev",
-      "sha": "a6f5dbf942b36ec88ab53b35f04db8b964281733",
-      "date": "2026-12-10T10:41:00+02:00",
+      "sha": "a7e0137b4e3d63675b974a9a49149b4d0868250b",
+      "date": "2026-12-10T10:59:48+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "fix(vscode): show update install failures instead of dropping them",
+      "subject": "feat(vscode): install another version from github releases",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
         "sha": "a6f5dbf942b36ec88ab53b35f04db8b964281733",
         "run": "48506934782",
         "builtAt": "2026-12-10T08:41:17Z"
-      }
-    },
-    {
-      "name": "feature/vscode-version-picker",
-      "sha": "b442055fdff06d5f5d4009ebe544af40080068aa",
-      "date": "2026-12-10T10:55:26+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "feat(vscode): install another version from github releases",
-      "path": "branch/feature-vscode-version-picker/",
-      "build": {
-        "branch": "feature/vscode-version-picker",
-        "sha": "b442055fdff06d5f5d4009ebe544af40080068aa",
-        "run": "48509295655",
-        "builtAt": "2026-12-10T08:55:46Z"
       }
     },
     {
