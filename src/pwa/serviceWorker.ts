@@ -1,3 +1,5 @@
+import { SKIP_WAITING } from "./updates.ts";
+
 /**
  * The service worker's source, generated at build time (see the plugin in vite.config.ts).
  *
@@ -12,8 +14,10 @@
  * - Anything else under the scope is cached the first time it loads. Hashed names never go
  *   stale.
  * - Pages load network first, so a new deploy shows up on the next visit online.
- * - A new worker waits until every tab of the old version is closed (no skipWaiting), so an
- *   open tab never loses the chunks it still needs.
+ * - A new worker waits until every tab of the old version is closed, so an open tab never
+ *   loses the chunks it still needs. **Reload** in the update notice (`SKIP_WAITING`, see
+ *   updates.ts) makes it take over at once; then the old cache stays until the next update,
+ *   for the other windows still running the old version.
  */
 export function serviceWorkerSource(
   version: string,
@@ -30,6 +34,27 @@ const scope = self.registration.scope;
 // module scripts are requested with an Origin header the cached request lacked, so offline the
 // page loaded without its scripts.
 const MATCH = { ignoreVary: true };
+
+/**
+ * This version's copy first: an older version's cache may still be kept for windows that run
+ * it (see activate), and caches.match alone would search the oldest cache first, serving its
+ * page and unhashed files (icons, manifest).
+ */
+function lookup(request) {
+  return caches
+    .open(CACHE)
+    .then((cache) => cache.match(request, MATCH))
+    .then((hit) => hit || caches.match(request, MATCH));
+}
+
+// Reload in the update notice (src/pwa/updates.ts): take over now instead of waiting until
+// every window of the old version has closed.
+let takingOver = false;
+self.addEventListener("message", (event) => {
+  if (event.data !== ${JSON.stringify(SKIP_WAITING)}) return;
+  takingOver = true;
+  self.skipWaiting();
+});
 
 /** Cache one lazy file: from an older version's cache if it has it, else from the network. */
 async function warm(cache, path) {
@@ -55,6 +80,9 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
+  // Taking over early, other windows may still run the old version and load its lazy files:
+  // keep its cache until the next update.
+  if (takingOver) return;
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
@@ -70,13 +98,13 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).catch(() =>
-        caches.match(new URL("./", scope), MATCH).then((page) => page || Response.error()),
+        lookup(new URL("./", scope)).then((page) => page || Response.error()),
       ),
     );
     return;
   }
   event.respondWith(
-    caches.match(request, MATCH).then(
+    lookup(request).then(
       (hit) =>
         hit ||
         fetch(request).then((response) => {

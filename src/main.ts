@@ -39,6 +39,8 @@ import type { Heading } from "./preview/rehypeHeadings.ts";
 import { Preview, toggleTaskMarker } from "./preview/preview.ts";
 import { slugify } from "./preview/remarkInline.ts";
 import { inTauri, inVsCode, vscode } from "./platform.ts";
+import { updateNotice } from "./pwa/updateNotice.ts";
+import { UPDATE_CHECK_MS, watchForUpdates } from "./pwa/updates.ts";
 import { handleAt } from "./tauri/fsAccess.ts";
 import { onDesktopDrop, onOpenedPaths, sortOpened } from "./tauri/open.ts";
 import {
@@ -2098,6 +2100,12 @@ if (import.meta.env.PROD && !inVsCode && !inTauri && "serviceWorker" in navigato
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`)
+      .then((registration) => {
+        watchForUpdates(navigator.serviceWorker, registration, updateNotice(), () =>
+          location.reload(),
+        );
+        setInterval(() => void registration.update().catch(() => undefined), UPDATE_CHECK_MS);
+      })
       .catch((err) => console.warn("No offline support", err));
   });
 }
