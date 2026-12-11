@@ -9,7 +9,8 @@
 #
 # Runs of this workflow are not queued (GitHub keeps only one waiting run per concurrency
 # group and cancels the rest), so two may publish at once. The push is never forced: if
-# another run pushed first, start again from the new gh-pages, up to five times.
+# another run pushed first, or pages-squash.sh rewrote gh-pages to one commit, start again
+# from the new gh-pages, up to five times.
 #
 # In GitHub Actions, the commit pushed is written as the step output `sha` (none if there was
 # nothing to publish), so the workflow can tell whether a later run has pushed since.
@@ -23,7 +24,9 @@ REPO="${GITHUB_REPOSITORY:-}"
 # holds here because publish is not called from a condition).
 PUBLISHED=0
 publish() {
-  git fetch --prune --quiet origin
+  # Forced refspec: gh-pages may have been rewritten by pages-squash.sh since the last fetch,
+  # and the remote-tracking ref must follow it rather than refuse a non-fast-forward.
+  git fetch --prune --quiet origin '+refs/heads/*:refs/remotes/origin/*'
   rm -rf site
   git worktree prune
   if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
