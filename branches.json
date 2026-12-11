@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-11T19:28:45Z",
+  "generatedAt": "2026-12-11T19:29:57Z",
   "branches": [
     {
       "name": "chore/pages-squash",
@@ -56,6 +56,20 @@
         "sha": "863f12fa6666d29760ce06e1daa743e723f2962c",
         "run": "48857381321",
         "builtAt": "2026-12-11T19:22:04Z"
+      }
+    },
+    {
+      "name": "chore/squash-merge-policy",
+      "sha": "03ad3dc00b460349daff092611a9470376caa546",
+      "date": "2026-12-11T21:30:22+02:00",
+      "author": "Georgi Toni Georgiev",
+      "subject": "docs(skills): squash-merge work prs into dev",
+      "path": "branch/chore-squash-merge-policy/",
+      "build": {
+        "branch": "chore/squash-merge-policy",
+        "sha": "03ad3dc00b460349daff092611a9470376caa546",
+        "run": "48858770422",
+        "builtAt": "2026-12-11T19:29:56Z"
       }
     },
     {

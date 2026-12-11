@@ -1,0 +1,1 @@
+function e(){return new Worker(new URL(new URL(`indexWorker-CpcUkD52.js`,import.meta.url).href,``+import.meta.url),{type:`module`})}export{e as startWorker};
