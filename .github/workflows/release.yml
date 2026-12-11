@@ -1,8 +1,12 @@
 name: Release
 
-# Runs when a release tag (vX.Y.Z) is pushed after a dev → main release PR. The tag must equal
-# package.json's version and be higher than the previous release, so every published build
-# installs as an update of the one before.
+# release-please keeps one "chore(release): vX.Y.Z" PR open against main with the next version
+# (package.json) and the changelog (vscode/CHANGELOG.md, the store pages' Changelog tab),
+# computed from the Conventional Commits that reached main since the last release. Merging
+# that PR makes release-please tag vX.Y.Z and create the GitHub Release; the jobs below then
+# check that the tag equals package.json's version and goes up, attach the GitHub .vsix to
+# the release and publish the marketplace build. (A tag pushed with GITHUB_TOKEN starts no
+# workflow, so the release is packaged in the same run that created it.)
 #
 # One job packages both builds of the extension and hands them on as artifacts; the jobs
 # after it attach the GitHub build to a GitHub Release and publish the marketplace build.
@@ -26,8 +30,7 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
-    branches: [dev]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions: {}
@@ -37,13 +40,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # What this run publishes: a release (a tag), a pre-release (dev) or nothing.
+  release-please:
+    name: Release PR and tag
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          # The default branch is main, but say so: releases are only ever cut from main.
+          target-branch: main
+
+  # What this run publishes: a release (release-please tagged one on main), a pre-release
+  # (dev) or nothing.
   prepare:
     name: Decide
+    needs: release-please
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     outputs:
       kind: ${{ steps.kind.outputs.kind }}
+      tag: ${{ needs.release-please.outputs.tag }}
     steps:
       - name: Release, pre-release or nothing
         id: kind
@@ -52,9 +79,15 @@ jobs:
           # A squash merge into dev carries the PR title as its first line.
           MESSAGE: ${{ github.event.head_commit.message }}
           PRERELEASE: ${{ vars.PUBLISH_PRERELEASE }}
+          CREATED: ${{ needs.release-please.outputs.created }}
         run: |
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            kind=release
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            if [ "$CREATED" = true ]; then
+              kind=release
+            else
+              kind=none
+              echo "::notice::No release this time; release-please updated its release PR."
+            fi
           elif [ "$GITHUB_REF_NAME" != dev ]; then
             kind=none
             echo "::notice::Pre-releases are published from dev only."
@@ -73,7 +106,7 @@ jobs:
   package:
     name: Package
     needs: prepare
-    if: needs.prepare.outputs.kind != 'none'
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.kind != 'none' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -82,9 +115,12 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     env:
       KIND: ${{ needs.prepare.outputs.kind }}
+      TAG: ${{ needs.prepare.outputs.tag }}
     steps:
+      # A release builds exactly what was tagged.
       - uses: actions/checkout@v6
         with:
+          ref: ${{ needs.prepare.outputs.tag || github.sha }}
           fetch-depth: 0
 
       - uses: oven-sh/setup-bun@v2
@@ -94,15 +130,15 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # A release: the tag equals package.json's version and goes up. A pre-release: the
+      # A release: the tag release-please created equals package.json's version and goes up. A pre-release: the
       # version from the last release tag and the run number. The extension's identity is
       # checked when packaging (`extensionManifest`).
       - name: Check the version
         id: version
         run: |
           if [ "$KIND" = release ]; then
-            bun scripts/release.ts check "$GITHUB_REF_NAME"
-            version="${GITHUB_REF_NAME#v}"
+            bun scripts/release.ts check "$TAG"
+            version="${TAG#v}"
           else
             version="$(bun scripts/release.ts prerelease "$GITHUB_RUN_NUMBER")"
             echo "::notice::Pre-release $version"
@@ -144,9 +180,9 @@ jobs:
           if-no-files-found: error
 
   github-release:
-    name: GitHub Release
+    name: Attach to the GitHub Release
     needs: [prepare, package]
-    if: needs.prepare.outputs.kind == 'release'
+    if: ${{ !cancelled() && needs.package.result == 'success' && needs.prepare.outputs.kind == 'release' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -156,14 +192,16 @@ jobs:
         with:
           name: vsix-github
 
-      - name: Create the GitHub Release
+      # release-please created the release with the changelog as its notes.
+      - name: Attach the .vsix
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
           VERSION: ${{ needs.package.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "markdown-studio-$VERSION.vsix" \
-            --title "Markdown Studio $GITHUB_REF_NAME" --generate-notes --verify-tag
+          gh release upload "$TAG" "markdown-studio-$VERSION.vsix" --clobber
+          gh release edit "$TAG" --title "Markdown Studio $TAG"
 
   marketplace:
     name: Publish to the Visual Studio Marketplace

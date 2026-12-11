@@ -38,20 +38,6 @@ export function latestTag(tags: string[]): string | null {
   return best;
 }
 
-/** Why `next` cannot be the next release after `current` and the last tag, or null if it can. */
-export function nextVersionProblem(
-  next: string,
-  current: string,
-  lastTag: string | null,
-): string | null {
-  if (!parseVersion(next)) return `"${next}" is not a version like 1.2.3`;
-  if (compareVersions(next, current) <= 0)
-    return `${next} is not higher than the current version ${current}`;
-  if (lastTag && compareVersions(next, lastTag) <= 0)
-    return `${next} is not higher than the last release v${lastTag}`;
-  return null;
-}
-
 /**
  * Why tag `tag` cannot be released from a package at `version`, given the tags before it, or
  * null if it can. Each release must carry the package version and be higher than the last.

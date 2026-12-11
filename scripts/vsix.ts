@@ -61,6 +61,8 @@ await pack({
 
 writeFileSync(at("vscode/out/package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 copyFileSync(at("vscode/README.md"), at("vscode/out/README.md"));
+// The store pages' Changelog tab, written by release-please.
+copyFileSync(at("vscode/CHANGELOG.md"), at("vscode/out/CHANGELOG.md"));
 copyFileSync(at("LICENSE"), at("vscode/out/LICENSE"));
 copyFileSync(at("public/icon-192.png"), at("vscode/out/icon.png"));
 writeFileSync(at("vscode/out/.vscodeignore"), "**/*.map\n");
