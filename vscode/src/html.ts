@@ -11,7 +11,8 @@ export interface WebviewPage {
 /**
  * The built `index.html` made loadable in a webview: a `<base>` so its relative asset paths
  * resolve to the extension's files, a strict Content Security Policy, and the nonce on every
- * script tag. Inline styles are for Mermaid's SVGs and KaTeX.
+ * script tag. Inline styles are for Mermaid's SVGs and KaTeX. `connect-src blob:` lets export
+ * read the folder's images (object URLs) back to embed them.
  */
 export function webviewHtml(template: string, page: WebviewPage): string {
   const csp = [
@@ -22,7 +23,7 @@ export function webviewHtml(template: string, page: WebviewPage): string {
     `style-src ${page.cspSource} 'unsafe-inline'`,
     `script-src 'nonce-${page.nonce}' ${page.cspSource}`,
     `worker-src ${page.cspSource} blob:`,
-    `connect-src ${page.cspSource}`,
+    `connect-src ${page.cspSource} blob:`,
   ].join("; ");
   const head =
     `<base href="${page.base.replace(/\/?$/, "/")}">` +

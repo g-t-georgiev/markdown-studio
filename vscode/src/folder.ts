@@ -87,7 +87,9 @@ async function perform(folder: Folder, request: FsRequest): Promise<unknown> {
       return new TextDecoder().decode(await fs.readFile(uri));
     }
     case "readBlob":
-      return fs.readFile(uriOf(folder, request.path));
+      // A plain Uint8Array: `readFile` gives a Node Buffer, whose toJSON turns it into
+      // `{type: "Buffer", data}` before VS Code can pass it to the webview as bytes.
+      return new Uint8Array(await fs.readFile(uriOf(folder, request.path)));
     case "write": {
       const uri = uriOf(folder, request.path);
       const document = openDocument(uri);
