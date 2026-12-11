@@ -15,5 +15,5 @@
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "test", "*.ts"]
+  "include": ["src", "test", "store", "*.ts"]
 }
