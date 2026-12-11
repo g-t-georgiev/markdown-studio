@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-11T19:26:21Z",
+  "generatedAt": "2026-12-11T19:28:45Z",
   "branches": [
     {
       "name": "chore/pages-squash",
@@ -14,6 +14,20 @@
         "sha": "71c4ac90743fb5c9eca5453a6a892e49c91af13f",
         "run": "48857733849",
         "builtAt": "2026-12-11T19:24:05Z"
+      }
+    },
+    {
+      "name": "chore/release-please",
+      "sha": "0540692f02c0d2cd0f1397a51bc6d4960e005164",
+      "date": "2026-12-11T21:29:09+02:00",
+      "author": "Georgi Toni Georgiev",
+      "subject": "ci(vscode): version and release with release-please",
+      "path": "branch/chore-release-please/",
+      "build": {
+        "branch": "chore/release-please",
+        "sha": "0540692f02c0d2cd0f1397a51bc6d4960e005164",
+        "run": "48858560004",
+        "builtAt": "2026-12-11T19:28:44Z"
       }
     },
     {
