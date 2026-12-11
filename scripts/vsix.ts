@@ -6,6 +6,8 @@
  *   bun run build:extension --tests             also bundle the VS Code host tests into vscode/out-test
  *   bun run build:extension --marketplace       the build for the Marketplace and Open VSX
  *                                               (markdown-studio-<version>-marketplace.vsix)
+ *   bun run build:extension --pre-release       mark the package as a pre-release (the stores
+ *                                               read the flag from the package, not at publish)
  *
  * The default build is the one on GitHub Releases: it checks GitHub for updates and lists
  * its releases itself. The marketplace build leaves both to VS Code's gallery (its update
@@ -67,7 +69,14 @@ writeFileSync(at("vscode/out/.vscodeignore"), "**/*.map\n");
 const file = vsixName(version, distribution);
 execFileSync(
   process.execPath,
-  [at("node_modules/@vscode/vsce/vsce"), "package", "--no-dependencies", "--out", `../${file}`],
+  [
+    at("node_modules/@vscode/vsce/vsce"),
+    "package",
+    "--no-dependencies",
+    ...(process.argv.includes("--pre-release") ? ["--pre-release"] : []),
+    "--out",
+    `../${file}`,
+  ],
   { cwd: at("vscode/out"), stdio: "inherit" },
 );
 console.log(`\nvscode/${file}`);
