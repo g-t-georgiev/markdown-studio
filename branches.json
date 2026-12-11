@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-11T19:33:22Z",
+  "generatedAt": "2026-12-11T19:38:04Z",
   "branches": [
     {
       "name": "chore/pages-squash",
@@ -112,6 +112,20 @@
         "sha": "f574d6518ccad5f1e8af918355a3545062677073",
         "run": "48859379354",
         "builtAt": "2026-12-11T19:33:21Z"
+      }
+    },
+    {
+      "name": "fix/smoke-csp-violations",
+      "sha": "7bf43eb61945562cf128bf7297e08f8fb9a4773c",
+      "date": "2026-12-11T21:38:32+02:00",
+      "author": "Georgi Toni Georgiev",
+      "subject": "fix(vscode): fail the smoke run on csp violations and fix two found",
+      "path": "branch/fix-smoke-csp-violations/",
+      "build": {
+        "branch": "fix/smoke-csp-violations",
+        "sha": "7bf43eb61945562cf128bf7297e08f8fb9a4773c",
+        "run": "48860230247",
+        "builtAt": "2026-12-11T19:38:04Z"
       }
     },
     {
