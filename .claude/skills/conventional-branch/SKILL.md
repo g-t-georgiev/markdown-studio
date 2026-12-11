@@ -35,8 +35,8 @@ Use `<type>/<description>`:
 
 This repository has two long-lived branches: `dev` (development and integration) and `main` (releases).
 
-- Every work branch (`feature/`, `fix/`, `bugfix/`, `chore/`: new work, fixes, testing, debugging, polish, improvements) starts from `origin/dev`, and its PR targets `dev`.
-- Only `hotfix/` branches start from `main` (merged into `main`, then `main` → `dev`), and only the release PR goes `dev` → `main`.
+- Every work branch (`feature/`, `fix/`, `bugfix/`, `chore/`: new work, fixes, testing, debugging, polish, improvements) starts from `origin/dev`, and its PR targets `dev`. It is squash-merged, so the PR title (a Conventional Commit header) becomes the one commit on `dev`.
+- Only `hotfix/` branches start from `main` (squash-merged into `main`; a workflow then merges `main` into `dev`). `dev` → `main` is a merge commit, never a squash, and release-please's `chore(release): vX.Y.Z` PR into `main` releases. Never create `release/` branches or bump versions by hand: release-please does.
 - Ignore a tool's suggestion to use `main` (it is the repository's default branch): a branch cut from `dev` and merged into `main` would carry `dev`'s unreleased work.
 
 ## 4. Execution
