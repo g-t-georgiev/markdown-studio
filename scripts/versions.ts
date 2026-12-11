@@ -68,6 +68,25 @@ export function releaseTagProblem(
   return null;
 }
 
+/** The largest version part VS Code and the stores accept (a signed 32-bit integer). */
+const MAX_PART = 2 ** 31 - 1;
+
+/**
+ * The version of a pre-release built from dev: `<major>.<minor>.<1000 + run>` of the last
+ * release. Higher than any patch release of that minor (patches stay below 1000), lower than
+ * the next minor, and different on every run of the workflow. Never committed.
+ */
+export function prereleaseVersion(lastRelease: string, runNumber: number): string {
+  const parts = parseVersion(lastRelease);
+  if (!parts) throw new Error(`Not a version: ${lastRelease}`);
+  if (!Number.isSafeInteger(runNumber) || runNumber < 1)
+    throw new Error(`Not a run number: ${runNumber}`);
+  if (parts[2] >= 1000) throw new Error(`${lastRelease} is a pre-release version, not a release`);
+  const patch = 1000 + runNumber;
+  if (patch > MAX_PART) throw new Error(`Run number ${runNumber} makes too large a version`);
+  return `${parts[0]}.${parts[1]}.${patch}`;
+}
+
 /**
  * Where a build of the extension goes. `github`: the `.vsix` on GitHub Releases, which checks
  * GitHub for updates and lists its releases itself. `marketplace`: the Visual Studio
