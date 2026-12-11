@@ -1,7 +1,30 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-11T08:45:39Z",
+  "generatedAt": "2026-12-11T19:21:53Z",
   "branches": [
+    {
+      "name": "chore/release-trusted-publishing",
+      "sha": "863f12fa6666d29760ce06e1daa743e723f2962c",
+      "date": "2026-12-11T21:22:28+02:00",
+      "author": "Georgi Toni Georgiev",
+      "subject": "ci(vscode): publish the extension through trusted publishing",
+      "path": "branch/chore-release-trusted-publishing/",
+      "build": null
+    },
+    {
+      "name": "chore/vscode-insiders-tests",
+      "sha": "c714f70e0c19156b5a50419743771c2611667550",
+      "date": "2026-12-11T21:22:08+02:00",
+      "author": "Georgi Toni Georgiev",
+      "subject": "ci(vscode): run the host tests on vs code insiders too",
+      "path": "branch/chore-vscode-insiders-tests/",
+      "build": {
+        "branch": "chore/vscode-insiders-tests",
+        "sha": "c714f70e0c19156b5a50419743771c2611667550",
+        "run": "48857343666",
+        "builtAt": "2026-12-11T19:21:52Z"
+      }
+    },
     {
       "name": "dev",
       "sha": "6a29e799c4a31e52f92f077cff46bcdae69b320f",
