@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-11T07:05:34Z",
+  "generatedAt": "2026-12-11T07:09:40Z",
   "branches": [
     {
       "name": "chore/release-0.10.1",
@@ -18,30 +18,16 @@
     },
     {
       "name": "dev",
-      "sha": "e048ddedc0d041e9c3ce4e5e2bf2f0cdf8461b27",
-      "date": "2026-12-10T20:56:30+02:00",
+      "sha": "70e7ab10fc3f01d0196da7142528c1e5e150b6c1",
+      "date": "2026-12-11T09:09:17+02:00",
       "author": "Georgi Toni Georgiev",
-      "subject": "chore(release): v0.10.1 service worker cache fixes",
+      "subject": "fix(vscode): install updates from a file path vs code accepts",
       "path": "branch/dev/",
       "build": {
         "branch": "dev",
-        "sha": "e048ddedc0d041e9c3ce4e5e2bf2f0cdf8461b27",
-        "run": "48622230571",
-        "builtAt": "2026-12-10T18:56:57Z"
-      }
-    },
-    {
-      "name": "fix/vscode-install-from-vsix",
-      "sha": "ecb6e91c798e74a5c177983f9bb440bc506d2c6f",
-      "date": "2026-12-11T09:05:09+02:00",
-      "author": "Georgi Georgiev",
-      "subject": "fix(vscode): install updates from a file path vs code accepts",
-      "path": "branch/fix-vscode-install-from-vsix/",
-      "build": {
-        "branch": "fix/vscode-install-from-vsix",
-        "sha": "ecb6e91c798e74a5c177983f9bb440bc506d2c6f",
-        "run": "48733432894",
-        "builtAt": "2026-12-11T07:05:34Z"
+        "sha": "70e7ab10fc3f01d0196da7142528c1e5e150b6c1",
+        "run": "48733995865",
+        "builtAt": "2026-12-11T07:09:40Z"
       }
     },
     {
