@@ -1,0 +1,38 @@
+name: Squash gh-pages history
+
+# gh-pages gets a commit with a full build for every push to any branch (pages.yml), so its
+# history grows without bound and bloats clones. Once a week (and on demand) this replaces it
+# with a single commit of the same tree (scripts/pages-squash.sh).
+#
+# Safe alongside pages.yml, whose runs are deliberately not queued in a concurrency group:
+#   - The force push is leased against the commit the script read, so a preview published in
+#     between makes it start again instead of being overwritten.
+#   - A publish built on the old history is no longer a fast-forward; its (never forced) push
+#     is rejected and pages-publish.sh retries from the squashed commit.
+#   - The tree is unchanged, so nothing is deployed. A publish run whose commit was squashed
+#     away before its deploy check compares trees, so it still deploys its build.
+#
+# Scheduled workflows run from the default branch (main) only. Run it by hand with
+# `gh workflow run pages-squash.yml`.
+
+on:
+  schedule:
+    - cron: "17 3 * * 1" # Mondays 03:17 UTC
+  workflow_dispatch:
+
+# Two squashes at once would only race each other's lease; queue them instead.
+concurrency:
+  group: pages-squash
+  cancel-in-progress: false
+
+jobs:
+  squash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Squash gh-pages to one commit
+        run: bash scripts/pages-squash.sh
