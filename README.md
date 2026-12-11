@@ -42,7 +42,7 @@ To try the extension: **Extensions: Install from VSIX…** in VS Code, or run it
 
 ## Versions and releases
 
-`package.json`'s `version` is the product version, shared by the web app and the VS Code extension. A release PR (`dev` → `main`) raises it with `bun run release:version <x.y.z>` (minor for features, patch for fixes; it refuses a version that does not go up). After merging, the `vX.Y.Z` tag starts `.github/workflows/release.yml`, which checks that the tag matches the version, packs the extension and attaches it to a GitHub Release.
+`package.json`'s `version` is the product version, shared by the web app and the VS Code extension. Nobody sets it by hand: once `dev` is merged into `main`, [release-please](https://github.com/googleapis/release-please) (in `.github/workflows/release.yml`) keeps a `chore(release): vX.Y.Z` PR open against `main` that raises it from the Conventional Commits since the last release (minor for features, patch for fixes) and adds them to `vscode/CHANGELOG.md`, the extension's changelog. Merging that PR tags `vX.Y.Z` and creates the GitHub Release; the same workflow then checks that the tag matches the version, packs the extension, attaches it to the release and publishes it to the Visual Studio Marketplace and Open VSX.
 
 The extension's identity (`g-t-georgiev.markdown-studio`) never changes, so each new `.vsix` installs as an update of the previous one, with no uninstall step.
 

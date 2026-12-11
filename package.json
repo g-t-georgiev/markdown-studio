@@ -14,8 +14,7 @@
     "build:desktop": "tauri build",
     "tauri": "tauri",
     "test:vscode": "bun run build:extension --tests && vscode-test --config vscode/.vscode-test.mjs",
-    "test:smoke": "bun run build:extension && bun vscode/test/smoke/smoke.ts",
-    "release:version": "bun scripts/release.ts set"
+    "test:smoke": "bun run build:extension && bun vscode/test/smoke/smoke.ts"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

@@ -1,10 +1,13 @@
 name: Sync dev with main
 
-# Merging dev into main leaves main one merge commit ahead, so GitHub reports dev as
-# "behind main". After every push to main, fast-forward dev to it.
+# After every push to main (a dev → main merge, release-please's release commit or a
+# hotfix), bring dev up to date with it, so GitHub never reports dev as "behind main" and
+# dev's package.json and changelog carry the released version.
 #
-# A fast-forward never rewrites dev. If dev cannot be fast-forwarded (a hotfix went into
-# main while dev moved on), the job fails and asks for a main → dev pull request instead.
+# A fast-forward when dev has nothing new (the usual case right after a dev → main merge).
+# Otherwise, typically when the release PR is merged after dev moved on, a merge commit
+# ("chore: merge main into dev", which starts no pre-release). A conflict fails the job and
+# asks for a main → dev pull request instead. Nothing is ever force-pushed.
 #
 # Pushes made with GITHUB_TOKEN do not trigger other workflows, so this one starts the
 # branch preview build for dev itself.
@@ -29,9 +32,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: dev
           fetch-depth: 0
 
-      - name: Fast-forward dev to main
+      - name: Bring dev up to date with main
         id: sync
         run: |
           git fetch origin main dev
@@ -40,12 +44,19 @@ jobs:
             echo "pushed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if ! git merge-base --is-ancestor origin/dev origin/main; then
-            echo "::error title=dev has diverged from main::dev has commits that are not on main, so it cannot be fast-forwarded. Open a pull request from main into dev."
-            exit 1
+          git checkout -q -B dev origin/dev
+          if git merge-base --is-ancestor origin/dev origin/main; then
+            git merge --ff-only origin/main
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            if ! git merge --no-edit -m 'chore: merge main into dev' origin/main; then
+              echo "::error title=main does not merge cleanly into dev::Open a pull request from main into dev and resolve the conflicts there."
+              exit 1
+            fi
           fi
           # Not forced: the server rejects it if dev moved in the meantime.
-          git push origin "$(git rev-parse origin/main):refs/heads/dev"
+          git push origin HEAD:refs/heads/dev
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
       - name: Build the dev preview
