@@ -170,8 +170,8 @@ jobs:
     # After the GitHub Release for a release; a pre-release has none (skipped).
     needs: [package, github-release]
     if: >-
-      !cancelled() && needs.package.result == 'success' &&
-      needs.github-release.result != 'failure' && vars.PUBLISH_MARKETPLACE == 'true'
+      ${{ !cancelled() && needs.package.result == 'success' &&
+      needs.github-release.result != 'failure' && vars.PUBLISH_MARKETPLACE == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -196,8 +196,8 @@ jobs:
     # After the GitHub Release for a release; a pre-release has none (skipped).
     needs: [package, github-release]
     if: >-
-      !cancelled() && needs.package.result == 'success' &&
-      needs.github-release.result != 'failure' && vars.PUBLISH_OPENVSX == 'true'
+      ${{ !cancelled() && needs.package.result == 'success' &&
+      needs.github-release.result != 'failure' && vars.PUBLISH_OPENVSX == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
