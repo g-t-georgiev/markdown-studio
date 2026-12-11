@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import * as vscode from "vscode";
 import { compareVersions, EXTENSION_ID } from "../../scripts/versions.ts";
 import {
@@ -41,7 +43,7 @@ export function startUpdateChecks(context: vscode.ExtensionContext): void {
   void write(noteInstalled(read(), installed));
 
   const run = (manual: boolean) =>
-    check(context, installed, read, write, manual).catch((err: unknown) => {
+    check(installed, read, write, manual).catch((err: unknown) => {
       log?.warn(`Update check failed: ${describe(err)}`);
       if (manual)
         void vscode.window.showErrorMessage(
@@ -71,7 +73,7 @@ export function startUpdateChecks(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("markdownStudio.installVersion", () =>
       marketplace
         ? vscode.commands.executeCommand("workbench.extensions.action.install.anotherVersion", ID)
-        : pickVersion(context, installed).catch((err: unknown) => {
+        : pickVersion(installed).catch((err: unknown) => {
             log?.warn(`Listing releases failed: ${describe(err)}`);
             void vscode.window.showErrorMessage(
               `Markdown Studio could not list its releases: ${describe(err)}`,
@@ -93,7 +95,6 @@ async function latestRelease(): Promise<Release | null> {
 }
 
 async function check(
-  context: vscode.ExtensionContext,
   installed: string,
   read: () => UpdateState,
   write: (state: UpdateState) => Thenable<void>,
@@ -129,7 +130,7 @@ async function check(
   else if (choice === "Skip This Version") {
     const state = read();
     await write({ ...state, skipped: [...(state.skipped ?? []), release.version] });
-  } else if (choice === "Update") await install(context, release, installed);
+  } else if (choice === "Update") await install(release, installed);
 }
 
 const NOTES_BUTTON: vscode.QuickInputButton = {
@@ -140,7 +141,7 @@ const NOTES_BUTTON: vscode.QuickInputButton = {
 type VersionItem = vscode.QuickPickItem & { release: Release; installed: boolean };
 
 /** List GitHub's releases (newest first) and install the one picked over this one. */
-async function pickVersion(context: vscode.ExtensionContext, installed: string): Promise<void> {
+async function pickVersion(installed: string): Promise<void> {
   const pick = vscode.window.createQuickPick<VersionItem>();
   pick.title = "Install Another Version of Markdown Studio";
   pick.placeholder = `Markdown Studio ${installed} is installed. Pick a version to install.`;
@@ -183,18 +184,27 @@ async function pickVersion(context: vscode.ExtensionContext, installed: string):
   } finally {
     pick.dispose(); // also hides it
   }
-  if (release) await install(context, release, installed);
+  if (release) await install(release, installed);
+}
+
+/**
+ * Where a release's .vsix is downloaded to be installed: a `file:` URI in the temp folder of
+ * the machine the extension runs on. `workbench.extensions.installExtension` reads a .vsix
+ * only from `file:` (or `vscode-remote:`, which VS Code makes of a remote host's `file:`);
+ * anything else fails with "No Servers". `context.globalStorageUri` is a `vscode-userdata:`
+ * URI on the desktop, which is why installing updates failed up to 0.10.1.
+ */
+export function vsixDownloadUri(version: string): vscode.Uri {
+  return vscode.Uri.file(
+    join(tmpdir(), "markdown-studio-updates", `markdown-studio-${version}.vsix`),
+  );
 }
 
 /**
  * Download the release's .vsix and install it over this version, then offer to reload. The
  * user asked for it, so a failure is always shown, with the .vsix to install by hand.
  */
-async function install(
-  context: vscode.ExtensionContext,
-  release: Release,
-  installed: string,
-): Promise<void> {
+async function install(release: Release, installed: string): Promise<void> {
   const verb = compareVersions(release.version, installed) > 0 ? "Updating" : "Installing";
   let file: vscode.Uri | undefined;
   try {
@@ -209,11 +219,10 @@ async function install(
           headers: { "User-Agent": GITHUB_HEADERS["User-Agent"] },
         });
         if (!response.ok) throw new Error(`Download failed (${response.status})`);
-        const folder = vscode.Uri.joinPath(context.globalStorageUri, "updates");
-        await vscode.workspace.fs.createDirectory(folder);
-        file = vscode.Uri.joinPath(folder, `markdown-studio-${release.version}.vsix`);
+        file = vsixDownloadUri(release.version);
+        await vscode.workspace.fs.createDirectory(vscode.Uri.joinPath(file, ".."));
         await vscode.workspace.fs.writeFile(file, new Uint8Array(await response.arrayBuffer()));
-        log?.info(`Installing ${file.fsPath}`);
+        log?.info(`Installing ${file.toString()}`);
         await vscode.commands.executeCommand("workbench.extensions.installExtension", file);
         log?.info(`Installed ${release.version}`);
       },
