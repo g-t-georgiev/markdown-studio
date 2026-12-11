@@ -130,7 +130,7 @@ Done in step 6:
 Done in step 7:
 
 - `vscode/src/updateCheck.ts` (pure, tested) reads GitHub's latest release and picks its `.vsix`. It offers the release when it is newer than the installed version and than the highest version ever installed (a rollback), and not skipped. `vscode/src/updates.ts` runs it 15 seconds after start-up, then hourly, at most once a day (`markdownStudio.updates.check`). **Markdown Studio: Check for Updates** checks now and offers any newer release. Every step is logged to the "Markdown Studio Updates" output channel. A failed automatic check stays quiet (only logged), but a failed install after **Update** always shows an error, with links to download the `.vsix` and to the log.
-- The notification offers **Update**, **Release Notes** and **Skip This Version**. **Update** downloads to the extension's storage, installs with `workbench.extensions.installExtension`, then offers **Reload Window**. Closing the notification offers the version again the next day.
+- The notification offers **Update**, **Release Notes** and **Skip This Version**. **Update** downloads to a `file:` path in the temp folder (`vsixDownloadUri`) and installs with `workbench.extensions.installExtension`. That command reads a .vsix only from `file:` or `vscode-remote:` and fails with "No Servers" otherwise; up to v0.10.1 the download went to `context.globalStorageUri`, a `vscode-userdata:` URI on the desktop, so every in-app update failed (the 0.8.1 one silently). `vscode/test/host/updates.host.ts` installs the packed .vsix from that path in real VS Code and checks that the old URI still fails. After installing, it offers **Reload Window**. Closing the notification offers the version again the next day.
 - The extension activates on `onStartupFinished`, so the check runs without a Markdown Studio tab.
 - The release workflow publishes to the Visual Studio Marketplace (`VSCE_PAT`) and Open VSX (`OVSX_PAT`, through `bunx ovsx`) once those repository secrets exist. Each token is given only to its own step.
 - Decided since: the publisher is `g-t-georgiev` (the same as VectorForge SVG Studio) and the license is MIT, shipped in the `.vsix`.
@@ -149,7 +149,7 @@ Done in step 7:
 
 Automated since v0.7.1 (run in a downloaded VS Code; `.vscode-test/`):
 
-- `bun run test:vscode` (`vscode/test/host/`, also in CI): every contributed command is registered; Open in Markdown Studio; compatibility and link problems from the webview, at the right place, following edits made in VS Code; quick fixes apply; a CRLF file outside the workspace; the `markdownStudio.problems` setting; closing the tab clears its problems.
+- `bun run test:vscode` (`vscode/test/host/`, also in CI): every contributed command is registered; a release .vsix installs from where updates download it (and not from a `vscode-userdata:` URI); Open in Markdown Studio; compatibility and link problems from the webview, at the right place, following edits made in VS Code; quick fixes apply; a CRLF file outside the workspace; the `markdownStudio.problems` setting; closing the tab clears its problems.
 - `bun run test:smoke` (`vscode/test/smoke/`, real keyboard and mouse input, local only): `markdownStudio.defaultMode`; typing, Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z, Ctrl+S and the unsaved marker; a CRLF file edited in place stays CRLF; dark, light and high-contrast themes; no CSP violations or console errors.
 
 The rest still needs a person. Install the `.vsix` and open a folder with a few linked notes, an image, and a CRLF file.
