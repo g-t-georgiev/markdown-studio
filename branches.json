@@ -1,6 +1,6 @@
 {
   "repo": "g-t-georgiev/markdown-studio",
-  "generatedAt": "2026-12-11T19:29:57Z",
+  "generatedAt": "2026-12-11T19:33:22Z",
   "branches": [
     {
       "name": "chore/pages-squash",
@@ -98,6 +98,20 @@
         "sha": "6a29e799c4a31e52f92f077cff46bcdae69b320f",
         "run": "48747688696",
         "builtAt": "2026-12-11T08:45:39Z"
+      }
+    },
+    {
+      "name": "feature/vscode-store-listing",
+      "sha": "f574d6518ccad5f1e8af918355a3545062677073",
+      "date": "2026-12-11T21:33:43+02:00",
+      "author": "Georgi Toni Georgiev",
+      "subject": "feat(vscode): store listing for the marketplace and open vsx",
+      "path": "branch/feature-vscode-store-listing/",
+      "build": {
+        "branch": "feature/vscode-store-listing",
+        "sha": "f574d6518ccad5f1e8af918355a3545062677073",
+        "run": "48859379354",
+        "builtAt": "2026-12-11T19:33:21Z"
       }
     },
     {
