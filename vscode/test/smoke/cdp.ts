@@ -40,6 +40,7 @@ export class CdpSession {
   static async connect(url: string): Promise<CdpSession> {
     const socket = new WebSocket(url);
     await new Promise<void>((resolve, reject) => {
+      setTimeout(() => reject(new Error(`no connection to ${url}`)), 10_000);
       socket.addEventListener("open", () => resolve(), { once: true });
       socket.addEventListener("error", () => reject(new Error(`cannot connect to ${url}`)), {
         once: true,
@@ -48,10 +49,26 @@ export class CdpSession {
     return new CdpSession(socket);
   }
 
-  send(method: string, params: Record<string, unknown> = {}): Promise<Json> {
+  /** Sends a command; a target that goes away mid-call never answers, so give up after `ms`. */
+  send(method: string, params: Record<string, unknown> = {}, ms = 15_000): Promise<Json> {
     const id = this.nextId++;
     this.socket.send(JSON.stringify({ id, method, params }));
-    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error(`${method} got no answer in ${ms} ms`));
+      }, ms);
+      this.pending.set(id, {
+        resolve: (value) => {
+          clearTimeout(timer);
+          resolve(value);
+        },
+        reject: (error) => {
+          clearTimeout(timer);
+          reject(error);
+        },
+      });
+    });
   }
 
   on(method: string, listener: (params: Json) => void): void {
@@ -111,6 +128,7 @@ const KEYS = {
   Z: { code: "KeyZ", key: "Z", keyCode: 90 },
   y: { code: "KeyY", key: "y", keyCode: 89 },
   p: { code: "KeyP", key: "p", keyCode: 80 },
+  P: { code: "KeyP", key: "P", keyCode: 80 },
   s: { code: "KeyS", key: "s", keyCode: 83 },
   Enter: { code: "Enter", key: "Enter", keyCode: 13 },
   End: { code: "End", key: "End", keyCode: 35 },
