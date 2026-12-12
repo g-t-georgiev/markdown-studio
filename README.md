@@ -186,6 +186,7 @@ In progress: a thin Tauri 2 shell (`src-tauri/`, `src/tauri/`) over the same app
   - **VS Code host tests**: `test:vscode` under `xvfb-run`.
   - **VS Code host tests (Insiders, may fail)**: the same tests on Insiders, as an early warning. It never fails the run and leaves a warning instead.
 - **`pages.yml`** publishes branch previews (above).
+- **`pages-squash.yml`** runs weekly (from the default branch, `dev`) or on demand with `gh workflow run pages-squash.yml`. It replaces the `gh-pages` history with one commit of the same tree, so clones stay small. Its force push only lands if `gh-pages` has not moved since it was read, so it never drops a preview, and nothing is redeployed.
 - **`desktop.yml`**: a pull request that touches the shell or its build gets one Linux debug compile without installers. Pushes to `dev` and `main` (and manual runs) build the installers on Windows, macOS and Linux and upload them as artifacts.
 - **`release.yml`**: release-please, packaging, GitHub Releases, store publishing and pre-releases (above).
 - **`sync-dev.yml`**: after every push to `main`, brings `dev` up to date. It fast-forwards when `dev` has nothing new, otherwise it makes a `chore: merge main into dev` merge commit, and then it starts the `dev` preview build. A conflict fails the job; then open a `main` → `dev` pull request.

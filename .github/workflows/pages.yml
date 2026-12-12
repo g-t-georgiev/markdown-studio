@@ -60,6 +60,8 @@ jobs:
       # A release or a merge starts several runs at once. Each deploy publishes all of gh-pages,
       # so only the run whose commit is still the newest deploys; the others skip (instead of
       # being cancelled by a concurrency group, which marks their commits as not successful).
+      # Trees are compared, not commits: pages-squash.yml may have replaced the pushed commit
+      # with one of the same tree, and it deploys nothing itself.
       - name: Deploy only if no later run has published
         id: latest
         env:
@@ -67,8 +69,9 @@ jobs:
         run: |
           if [ -z "$PUSHED" ]; then echo "Nothing new to deploy"; echo "deploy=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           sleep 30
-          head="$(git ls-remote origin refs/heads/gh-pages | cut -f1)"
-          if [ "$head" = "$PUSHED" ]; then
+          git fetch --quiet origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
+          head="$(git rev-parse refs/remotes/origin/gh-pages)"
+          if [ "$(git rev-parse "$head^{tree}")" = "$(git rev-parse "$PUSHED^{tree}")" ]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           else
             echo "gh-pages moved on to $head; that run deploys this build too"
