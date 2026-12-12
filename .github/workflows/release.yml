@@ -2,26 +2,36 @@ name: Release
 
 # Runs when a release tag (vX.Y.Z) is pushed after a dev → main release PR. The tag must equal
 # package.json's version and be higher than the previous release, so every published build
-# installs as an update of the one before. The packaged extension is attached to a GitHub
-# Release.
+# installs as an update of the one before.
+#
+# One job packages both builds of the extension and hands them on as artifacts; the jobs
+# after it attach the GitHub build to a GitHub Release and publish the marketplace build.
+# Only the publish jobs may request an OIDC token (`id-token: write`), and they run no
+# project code: they download the .vsix and run a pinned publisher CLI.
+#
+# Publishing uses trusted publishing: no stored tokens. Each store trusts this repository's
+# release.yml (so everything that publishes must live in this file). Switch each on with a
+# repository variable once its trusted publisher is registered:
+#   PUBLISH_MARKETPLACE=true   Visual Studio Marketplace (`vsce publish --oidc`)
+#   PUBLISH_OPENVSX=true       Open VSX (`ovsx publish --trusted-publishing`)
+# Open VSX only trusts a publisher for an extension that already exists, so its very first
+# publish uses the OVSX_PAT secret if present; delete the secret after that release.
 
 on:
   push:
     tags: ["v*"]
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
-  release:
-    name: Package and publish
+  package:
+    name: Package
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Only whether the tokens exist, so the publish steps can test for them; each token goes
-    # to its own step alone, out of reach of the install and build steps.
-    env:
-      HAS_VSCE_PAT: ${{ secrets.VSCE_PAT != '' }}
-      HAS_OVSX_PAT: ${{ secrets.OVSX_PAT != '' }}
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -34,8 +44,13 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # The tag equals package.json's version and goes up; the extension's identity is
+      # checked when packaging (`extensionManifest`).
       - name: Check the version
-        run: bun scripts/release.ts check "$GITHUB_REF_NAME"
+        id: version
+        run: |
+          bun scripts/release.ts check "$GITHUB_REF_NAME"
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
       - name: Format, lint and type-check
         run: bun run check
@@ -48,30 +63,92 @@ jobs:
       - name: Package the VS Code extension
         run: |
           bun run build:extension
-          if [ "$HAS_VSCE_PAT" = true ] || [ "$HAS_OVSX_PAT" = true ]; then
-            bun run build:extension --marketplace
-          fi
+          bun run build:extension --marketplace
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: vsix-github
+          path: vscode/markdown-studio-${{ steps.version.outputs.version }}.vsix
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: vsix-marketplace
+          path: vscode/markdown-studio-${{ steps.version.outputs.version }}-marketplace.vsix
+          if-no-files-found: error
+
+  github-release:
+    name: GitHub Release
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: vsix-github
 
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.package.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "vscode/markdown-studio-${GITHUB_REF_NAME#v}.vsix" \
+          gh release create "$GITHUB_REF_NAME" "markdown-studio-$VERSION.vsix" \
             --title "Markdown Studio $GITHUB_REF_NAME" --generate-notes --verify-tag
 
-      # Publishing to the marketplaces starts once their tokens are added as repository secrets
-      # (VSCE_PAT for the Visual Studio Marketplace, OVSX_PAT for Open VSX); until then the
-      # GitHub Release and the extension's own update check carry updates.
-      - name: Publish to the Visual Studio Marketplace
-        if: env.HAS_VSCE_PAT == 'true'
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: |
-          node node_modules/@vscode/vsce/vsce publish \
-            --packagePath "vscode/markdown-studio-${GITHUB_REF_NAME#v}-marketplace.vsix"
+  marketplace:
+    name: Publish to the Visual Studio Marketplace
+    needs: [package, github-release]
+    if: vars.PUBLISH_MARKETPLACE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VSIX: markdown-studio-${{ needs.package.outputs.version }}-marketplace.vsix
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: vsix-marketplace
 
-      - name: Publish to Open VSX
-        if: env.HAS_OVSX_PAT == 'true'
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: bunx ovsx publish "vscode/markdown-studio-${GITHUB_REF_NAME#v}-marketplace.vsix"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      # Trusted publishing: the Marketplace accepts this repository's release.yml.
+      - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "$VSIX"
+
+  openvsx:
+    name: Publish to Open VSX
+    needs: [package, github-release]
+    if: vars.PUBLISH_OPENVSX == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VSIX: markdown-studio-${{ needs.package.outputs.version }}-marketplace.vsix
+      # Only for the extension's first Open VSX publish: trusted publishing needs an existing
+      # extension. Delete the secret afterwards; later releases use trusted publishing.
+      FIRST_PUBLISH_TOKEN: ${{ secrets.OVSX_PAT }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: vsix-marketplace
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      # ovsx reads the token from OVSX_PAT, so it never appears on the command line.
+      - name: Publish
+        run: |
+          if [ -n "$FIRST_PUBLISH_TOKEN" ]; then
+            OVSX_PAT="$FIRST_PUBLISH_TOKEN" npx --yes ovsx@1.4.0 publish "$VSIX"
+          else
+            npx --yes ovsx@1.4.0 publish "$VSIX" --trusted-publishing
+          fi
