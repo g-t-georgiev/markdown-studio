@@ -6,6 +6,7 @@ Standalone Markdown editor and previewer: VS Code-grade editing, the richest pra
 
 - **Vite+** (`vp`): dev server, Rolldown build, Oxlint, Oxfmt, Vitest. **Bun** is the package manager and runtime. TypeScript is strict with `erasableSyntaxOnly`, so no parameter properties and no enums.
 - `bun install`, `bun run dev`, `bun run check` (format + lint + type-check; must pass before committing), `bunx vp test run` (Vitest, once; `bun run test` watches), `bun run build:web`, `bun run build:extension` (packs the VS Code extension into `vscode/`), `bun run test:vscode` (Mocha host tests in `vscode/test/host/*.host.ts`, run in a downloaded VS Code in `.vscode-test/`), `bun run test:smoke` (`vscode/test/smoke/`: real input over the DevTools protocol, three themes, screenshots in `test-results/vscode-smoke/`).
+- Git hooks (`.vite-hooks/`, run by Vite+; enable once per clone with `bun run hooks:install`, inspect with `bun run hooks:status`): pre-commit runs `vp staged` (`vp check --fix` on the staged files, `staged` in `vite.config.ts`), pre-push runs `bun run check` and `bunx vp test run`. Skip in an emergency with `VP_GIT_HOOKS=0` or `--no-verify`.
 - Imports must come from `vite-plus` (enforced by lint), e.g. `import { defineConfig } from "vite-plus"`. Tests use `vite-plus/test`.
 
 ## Branching, commits and reviews

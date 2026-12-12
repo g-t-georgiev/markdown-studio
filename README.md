@@ -70,6 +70,12 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`): 
 bun install
 ```
 
+Enable the Vite+ Git hooks (`pre-commit` and `pre-push`) in your local clone, once (see [Git hooks](#git-hooks)):
+
+```sh
+bun run hooks:install
+```
+
 ---
 
 ## Development (web app)
@@ -176,8 +182,19 @@ In progress: a thin Tauri 2 shell (`src-tauri/`, `src/tauri/`) over the same app
 | `bun run build:web`       | `tsc` + Vite+ (Rolldown)                     | Production build of the web app into `dist/`                                                   |
 | `bun run build:extension` | `vite-plus/pack` + `@vscode/vsce`            | Packs the extension (`--marketplace`, `--pre-release`, `--version`, `--tests`)                 |
 | `bun run build:desktop`   | Tauri CLI                                    | Desktop installers (needs Rust)                                                                |
+| `bun run hooks:install`   | Vite+ (`vp hooks enable`)                    | Enables the Git hooks below in this clone (sets `core.hooksPath`)                              |
+| `bun run hooks:status`    | Vite+ (`vp hooks status`)                    | Shows whether the Git hooks are enabled and where they run from                                |
 
 `test:vscode` downloads VS Code into `.vscode-test/` on first run (git-ignored) and briefly opens a window. Set `VSCODE_TEST_VERSION=insiders` to run the same tests on VS Code Insiders. `test:smoke` writes its screenshots to `test-results/vscode-smoke/`.
+
+### Git hooks
+
+The hooks live in `.vite-hooks/` and run through Vite+:
+
+- **pre-commit**: `vp staged` formats and lints the staged files (`vp check --fix`, set under `staged` in `vite.config.ts`) and adds the fixes to the commit.
+- **pre-push**: `bun run check` (format, lint and type-check), then the unit tests (`bunx vp test run`). The VS Code host and smoke tests are left to CI and to you.
+
+Run `bun run hooks:install` once per clone; it sets `core.hooksPath` in the clone's local Git config, which its worktrees share. `bun run hooks:status` shows the current state. To skip the hooks in an emergency, set `VP_GIT_HOOKS=0` for the command (`VP_GIT_HOOKS=0 git commit …`) or pass `--no-verify` (`git push --no-verify`); CI still runs the same checks.
 
 ### Continuous Integration
 

@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+set -eu
+
+echo "[pre-push] Checking format, lint and types (Vite+ Oxfmt, Oxlint, tsc)..."
+bun run check
+
+echo "[pre-push] Running unit tests (Vite+ Vitest)..."
+bunx vp test run

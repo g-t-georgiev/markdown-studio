@@ -102,4 +102,8 @@ export default defineConfig({
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
   },
+  // `vp staged` (the pre-commit hook) formats and lints the staged files.
+  staged: {
+    "*.{ts,tsx,js,mjs,json,css,md,html,yml,yaml}": "vp check --fix",
+  },
 });
