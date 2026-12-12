@@ -3,6 +3,7 @@
   "release-type": "node",
   "include-component-in-tag": false,
   "pull-request-title-pattern": "chore(release): v${version}",
+  "bootstrap-sha": "6a29e799c4a31e52f92f077cff46bcdae69b320f",
   "packages": {
     ".": {
       "package-name": "markdown-studio",
