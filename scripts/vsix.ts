@@ -64,7 +64,7 @@ copyFileSync(at("vscode/README.md"), at("vscode/out/README.md"));
 // The store pages' Changelog tab, written by release-please.
 copyFileSync(at("vscode/CHANGELOG.md"), at("vscode/out/CHANGELOG.md"));
 copyFileSync(at("LICENSE"), at("vscode/out/LICENSE"));
-copyFileSync(at("public/icon-192.png"), at("vscode/out/icon.png"));
+copyFileSync(at("vscode/store/icon.png"), at("vscode/out/icon.png"));
 writeFileSync(at("vscode/out/.vscodeignore"), "**/*.map\n");
 
 // The project's own vsce (bunx would fetch another copy, since vscode/out has no node_modules).
