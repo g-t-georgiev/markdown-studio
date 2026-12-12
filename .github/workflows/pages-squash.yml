@@ -12,7 +12,7 @@ name: Squash gh-pages history
 #   - The tree is unchanged, so nothing is deployed. A publish run whose commit was squashed
 #     away before its deploy check compares trees, so it still deploys its build.
 #
-# Scheduled workflows run from the default branch (main) only. Run it by hand with
+# The weekly run starts from the default branch (dev). Run it on demand with
 # `gh workflow run pages-squash.yml`.
 
 on:
