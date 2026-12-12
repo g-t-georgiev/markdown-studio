@@ -31,7 +31,14 @@ Follow `<type>[optional (scope)][optional !]: <description>`:
 - **Breaking changes:** Add `!` before `:` (e.g., `feat(api)!: remove v1 endpoint`) and include a `BREAKING CHANGE: <reason>` footer.
 - **Body (optional):** Blank line after header; explain _what_ changed and _why_.
 
-## 4. Safety & Execution
+## 4. Pull Request Titles (this repository)
+
+- Work PRs are squash-merged into `dev`: the PR title becomes the commit header and the body stays **blank** (repository setting: title = PR title, message = blank). Give the PR a title in exactly the commit format above. Never paste the PR description or a list of commits into the squash body: release-please parses bodies too, and `feat:`/`fix:` lines there become duplicate changelog entries.
+- The `dev` → `main` PR is titled `chore: merge dev into main` and merged with a merge commit and a blank body, never with a `feat`/`fix` title (every change would count twice). Rebase merging is off; GitHub remembers the last method used, so check the button before merging.
+- The title's type is what release-please reads from `main`: `feat` raises the minor version, `fix`/`perf`/`revert` the patch, and they make up the changelog in `vscode/CHANGELOG.md`; other types release nothing. A `feat`/`fix`/`perf`/`revert` landing on `dev` also publishes a pre-release. Pick the type for what users get, not for the largest file in the diff.
+- Commits inside a branch can be granular; only the title lands.
+
+## 5. Safety & Execution
 
 - Present the proposed commit message(s) and file list for confirmation before running `git commit` unless the user explicitly asked to commit immediately.
 - Use a HEREDOC (`git commit -m "$(cat <<'EOF' ... EOF)"`) for multi-line messages.
