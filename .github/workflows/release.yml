@@ -26,7 +26,15 @@ name: Release
 # <major>.<minor>.<1000 + run number> of the last release (never committed), marketplace
 # build only, in every store that is switched on. Run the workflow on dev by hand to publish
 # one for any other change. The GitHub build's update check ignores them: they are never on
-# GitHub Releases.
+# GitHub Releases. A pre-release is published only once CI's "CI result" check has passed on
+# that commit (`prepare` runs .github/scripts/wait-for-ci.sh): a failure fails the run, a
+# cancelled CI or a newer commit on dev skips it.
+#
+# CI on the release PR: release-please pushes its branch with GITHUB_TOKEN, and such pushes
+# start no workflows, so the "CI result" check that main's ruleset requires would never
+# appear. Whenever release-please opens the PR or pushes to it, `release-pr-ci` dispatches CI
+# (ci.yml, workflow_dispatch, which GITHUB_TOKEN may start) on the PR's branch; its checks
+# land on the PR's head commit. Fallback: close and reopen the PR by hand.
 
 on:
   push:
@@ -35,8 +43,9 @@ on:
 
 permissions: {}
 
+# One queue per branch: a dev run waiting for CI never holds up a release from main.
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -50,6 +59,8 @@ jobs:
       pull-requests: write
     outputs:
       created: ${{ steps.release.outputs.release_created }}
+      prs-created: ${{ steps.release.outputs.prs_created }}
+      prs: ${{ steps.release.outputs.prs }}
       tag: ${{ steps.release.outputs.tag_name }}
     steps:
       - uses: googleapis/release-please-action@v5
@@ -57,19 +68,47 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-          # The default branch is main, but say so: releases are only ever cut from main.
+          # The default branch is dev; releases are only ever cut from main.
           target-branch: main
 
+  # prs_created is true only when release-please opened a release PR or pushed new commits
+  # to one (it leaves an unchanged PR alone), so CI runs once per release PR commit.
+  release-pr-ci:
+    name: Run CI on the release PR
+    needs: release-please
+    if: needs.release-please.outputs.prs-created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch CI on each release PR branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PRS: ${{ needs.release-please.outputs.prs }}
+        run: |
+          set -euo pipefail
+          jq -r '.[] | "\(.number) \(.headBranchName)"' <<<"$PRS" | while read -r number branch; do
+            echo "Dispatching CI on $branch (PR #$number)"
+            gh workflow run ci.yml --ref "$branch"
+          done
+
   # What this run publishes: a release (release-please tagged one on main), a pre-release
-  # (dev) or nothing.
+  # (dev, once CI passed on the commit) or nothing.
   prepare:
     name: Decide
     needs: release-please
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    # Up to 40 minutes of waiting for CI before a pre-release.
+    timeout-minutes: 60
+    permissions:
+      actions: read
+      checks: read
+      contents: read
     outputs:
-      kind: ${{ steps.kind.outputs.kind }}
+      kind: ${{ steps.result.outputs.kind }}
       tag: ${{ needs.release-please.outputs.tag }}
     steps:
       - name: Release, pre-release or nothing
@@ -102,6 +141,34 @@ jobs:
             echo "::notice::No feat/fix/perf/revert commit; no pre-release published."
           fi
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
+
+      - if: steps.kind.outputs.kind == 'prerelease'
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/scripts
+
+      # Never publish a commit CI has not passed. Sets publish=true only on a pass; a failure
+      # fails this job (and so the run), a cancelled CI or a newer commit on dev skips.
+      - name: Wait for CI to pass on this commit
+        id: ci
+        if: steps.kind.outputs.kind == 'prerelease'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+        run: bash .github/scripts/wait-for-ci.sh
+
+      - name: Result
+        id: result
+        env:
+          KIND: ${{ steps.kind.outputs.kind }}
+          CI_PASSED: ${{ steps.ci.outputs.publish }}
+        run: |
+          if [ "$KIND" = prerelease ] && [ "$CI_PASSED" != true ]; then
+            KIND=none
+          fi
+          echo "Publishing: $KIND"
+          echo "kind=$KIND" >> "$GITHUB_OUTPUT"
 
   package:
     name: Package

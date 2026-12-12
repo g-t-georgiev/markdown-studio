@@ -2,22 +2,30 @@ name: CI
 
 # A work branch is checked by its pull request; a push runs only on dev and main (what the
 # PRs merged into). Pushing a branch with an open PR used to run everything twice, once for
-# the push and once for the PR. Changes to docs and agent notes alone need no checks.
+# the push and once for the PR.
+#
+# One required check: `changes` decides whether a pull request or push touches anything
+# besides documentation; the heavy jobs run only when it does, the light `docs` job only
+# when it does not. `ci-ok` ("CI result") always runs and fails only when a job it needs
+# failed or was cancelled (a skipped job is fine), so it is the one check a ruleset
+# requires; the other jobs may be skipped and must not be required. The Insiders job is
+# an early warning and stays out of it.
+#
+# workflow_dispatch runs everything on the chosen branch. The Release workflow uses it for
+# release-please's "chore(release): vX.Y.Z" PR: that branch is pushed with GITHUB_TOKEN,
+# which starts no pull_request or push runs, so release.yml dispatches this workflow on the
+# PR's branch instead, and its checks land on the PR's head commit. `gh workflow run` needs
+# workflow_dispatch in this file on the default branch (dev). Closing and reopening the PR
+# by hand is the fallback.
 on:
   push:
     branches: [main, dev]
-    paths-ignore: &docs
-      - "docs/**"
-      - "README.md"
-      - "CLAUDE.md"
-      - "LICENSE"
-      - ".claude/**"
   pull_request:
-    paths-ignore: *docs
   workflow_dispatch:
 
 concurrency:
-  # A PR's new commits cancel its older run; pushes to dev and main queue per branch.
+  # A PR's new commits cancel its older run; pushes to dev and main and dispatched runs
+  # group by branch.
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
@@ -25,8 +33,85 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect code changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      # Docs-only: Markdown files, docs/, LICENSE, .claude/ and .agent/. Markdown under src/
+      # (the sample document) and vscode/ (README.md and CHANGELOG.md ship in the .vsix, test
+      # fixtures, the store sample) is code. Anything else, workflow edits included, counts
+      # as code. A dispatched run (no diff range), a push without a usable `before` commit (a
+      # new branch, or a force push that dropped it) and an empty diff count as code too.
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          range=""
+          if [ "$EVENT" = workflow_dispatch ]; then
+            : # Run everything.
+          elif [ "$EVENT" = pull_request ]; then
+            range="$PR_BASE...$PR_HEAD"
+          elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != 0000000000000000000000000000000000000000 ] \
+            && git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+            range="$PUSH_BEFORE..$GITHUB_SHA"
+          fi
+          files=""
+          if [ -n "$range" ]; then
+            files=$(git diff --name-only --no-renames "$range")
+          fi
+          code=false
+          if [ -z "$files" ]; then
+            code=true
+          fi
+          while IFS= read -r file; do
+            case "$file" in
+              "") ;;
+              src/* | vscode/*) code=true ;;
+              *.md | docs/* | LICENSE | .claude/* | .agent/*) ;;
+              *) code=true ;;
+            esac
+          done <<< "$files"
+          echo "Range: ${range:-none}"
+          printf 'Changed files:\n%s\n' "${files:-(none)}"
+          echo "code=$code"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+  # Docs-only changes still get the formatter, which covers Markdown and JSON; code changes
+  # run it in `verify` (`bun run check`).
+  docs:
+    name: Docs format
+    needs: changes
+    if: needs.changes.outputs.code == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Format
+        run: bunx vp fmt --check
+
   verify:
     name: Check, test and build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -61,6 +146,8 @@ jobs:
 
   vscode:
     name: VS Code host tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -79,9 +166,12 @@ jobs:
         run: xvfb-run -a bun run test:vscode
 
   # The same tests against tomorrow's VS Code: an early warning, never a red PR. The test step
-  # may fail; the job then stays green and leaves a warning on the run and its summary.
+  # may fail; the job then stays green and leaves a warning on the run and its summary. Not
+  # needed by `ci-ok`, so it never gates a merge.
   vscode-insiders:
     name: VS Code host tests (Insiders, may fail)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -128,3 +218,20 @@ jobs:
             echo "::warning title=VS Code Insiders::Host tests $OUTCOME on VS Code Insiders $version. Stable is unaffected; see the 'Run the host tests on Insiders' step."
             echo "⚠️ Host tests $OUTCOME on VS Code Insiders $version (not blocking)." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  # The one check to require. Skipped jobs (docs-only or code-only paths) count as passed.
+  ci-ok:
+    name: CI result
+    needs: [changes, docs, verify, vscode]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail if a needed job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          exit 1
+      - run: echo "All needed jobs succeeded or were skipped."
