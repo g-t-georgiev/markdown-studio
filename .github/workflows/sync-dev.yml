@@ -9,8 +9,9 @@ name: Sync dev with main
 # ("chore: merge main into dev", which starts no pre-release). A conflict fails the job and
 # asks for a main → dev pull request instead. Nothing is ever force-pushed.
 #
-# Pushes made with GITHUB_TOKEN do not trigger other workflows, so this one starts the
-# branch preview build for dev itself.
+# Pushes made with GITHUB_TOKEN do not trigger other workflows, so this one requests the
+# Pages site rebuild (pages.yml, which always builds on main) that brings dev's preview up
+# to date.
 
 on:
   push:
@@ -23,7 +24,7 @@ concurrency:
 
 permissions:
   contents: write # push dev
-  actions: write # start the Pages build
+  actions: write # request the Pages site build
 
 jobs:
   sync:
@@ -59,8 +60,8 @@ jobs:
           git push origin HEAD:refs/heads/dev
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Build the dev preview
+      - name: Rebuild the previews for the new dev
         if: steps.sync.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --ref dev --repo "$GITHUB_REPOSITORY"
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
