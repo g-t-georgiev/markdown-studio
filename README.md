@@ -159,7 +159,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 4. With the repository variables `PUBLISH_MARKETPLACE=true` and `PUBLISH_OPENVSX=true`, it publishes the marketplace `.vsix` to the [Visual Studio Marketplace](https://marketplace.visualstudio.com/manage) and to [Open VSX](https://open-vsx.org) through trusted publishing (GitHub OIDC), with no stored token. Open VSX's very first publish uses a one-time `OVSX_PAT` secret; delete it afterwards.
 5. `sync-dev.yml` then brings `dev` up to date with `main`.
 
-**Pre-releases:** with `PUBLISH_PRERELEASE=true`, every `feat`, `fix`, `perf` or `revert` that reaches `dev` is published to VS Code's pre-release channel as `<major>.<minor>.<1000 + run number>` of the last release (marketplace build only, never committed). Run the Release workflow on `dev` by hand to publish one for any other change. The GitHub build's update check ignores pre-releases.
+**Pre-releases:** with `PUBLISH_PRERELEASE=true`, every `feat`, `fix`, `perf` or `revert` that reaches `dev` is published, once CI has passed on it, to VS Code's pre-release channel as `<major>.<minor>.<1000 + run number>` of the last release (marketplace build only, never committed). Run the Release workflow on `dev` by hand to publish one for any other change. The GitHub build's update check ignores pre-releases.
 
 **Official documentation:**
 
@@ -206,13 +206,16 @@ Run `bun run hooks:install` once per clone; it sets `core.hooksPath` in the clon
 
 ### Continuous Integration
 
-- **`ci.yml`** runs on every pull request and on pushes to `dev` and `main`. Changes only to `docs/`, `README.md`, `CLAUDE.md`, `LICENSE` or `.claude/` skip it.
+- **`ci.yml`** runs on every pull request, on pushes to `dev` and `main`, and by hand (`workflow_dispatch`).
+  - **Detect code changes**: decides whether anything besides docs changed. Docs are Markdown files, `docs/`, `LICENSE`, `.claude/` and `.agent/`; Markdown under `src/` and `vscode/` (the shipped `README.md` and `CHANGELOG.md`, test fixtures) counts as code, and so do workflow edits, an empty diff and a manual run. The jobs below run only for code changes.
+  - **Docs format**: `vp fmt --check`, only for docs-only changes.
   - **Check, test and build**: `check`, the unit tests and `build:web`, then it packs the extension and uploads the `.vsix` as an artifact.
   - **VS Code host tests**: `test:vscode` under `xvfb-run`.
   - **VS Code host tests (Insiders, may fail)**: the same tests on Insiders, as an early warning. It never fails the run and leaves a warning instead.
+  - **CI result**: always runs and fails only when a job above (Insiders aside) failed or was cancelled; skipped jobs pass. It is the one check to require (the "Require CI" ruleset on `main`).
 - **`pages.yml`** publishes branch previews (above): on `main` it builds and deploys the whole site; on any other branch, and on a branch deletion, it only asks `main` to.
 - **`desktop.yml`**: a pull request that touches the shell or its build gets one Linux debug compile without installers. Pushes to `dev` and `main` (and manual runs) build the installers on Windows, macOS and Linux and upload them as artifacts.
-- **`release.yml`**: release-please, packaging, GitHub Releases, store publishing and pre-releases (above).
+- **`release.yml`**: release-please, packaging, GitHub Releases, store publishing and pre-releases (above). A pre-release waits for **CI result** to pass on its commit (`.github/scripts/wait-for-ci.sh`). Release-please's PR branch is pushed with `GITHUB_TOKEN`, which starts no workflows, so **Run CI on the release PR** dispatches `ci.yml` on it.
 - **`sync-dev.yml`**: after every push to `main`, brings `dev` up to date. It fast-forwards when `dev` has nothing new, otherwise it makes a `chore: merge main into dev` merge commit, and then it requests a Pages site build on `main`, which updates the `dev` preview. A conflict fails the job; then open a `main` → `dev` pull request.
 
 Line endings are LF everywhere (`.gitattributes`: `* text=auto eol=lf`), whatever `core.autocrlf` is set to.
