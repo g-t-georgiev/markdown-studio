@@ -102,4 +102,9 @@ export default defineConfig({
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
   },
+  // `vp staged` (the pre-commit hook) formats and lints the staged files. Files with nothing to
+  // lint (Markdown, YAML, ...) only get formatted, so no matched pattern is not an error.
+  staged: {
+    "*.{ts,tsx,js,mjs,json,css,md,html,yml,yaml}": "vp check --fix --no-error-on-unmatched-pattern",
+  },
 });
