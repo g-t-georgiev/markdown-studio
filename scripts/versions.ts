@@ -38,20 +38,6 @@ export function latestTag(tags: string[]): string | null {
   return best;
 }
 
-/** Why `next` cannot be the next release after `current` and the last tag, or null if it can. */
-export function nextVersionProblem(
-  next: string,
-  current: string,
-  lastTag: string | null,
-): string | null {
-  if (!parseVersion(next)) return `"${next}" is not a version like 1.2.3`;
-  if (compareVersions(next, current) <= 0)
-    return `${next} is not higher than the current version ${current}`;
-  if (lastTag && compareVersions(next, lastTag) <= 0)
-    return `${next} is not higher than the last release v${lastTag}`;
-  return null;
-}
-
 /**
  * Why tag `tag` cannot be released from a package at `version`, given the tags before it, or
  * null if it can. Each release must carry the package version and be higher than the last.
@@ -66,6 +52,25 @@ export function releaseTagProblem(
   if (previous && compareVersions(version, previous) <= 0)
     return `${version} is not higher than the previous release v${previous}`;
   return null;
+}
+
+/** The largest version part VS Code and the stores accept (a signed 32-bit integer). */
+const MAX_PART = 2 ** 31 - 1;
+
+/**
+ * The version of a pre-release built from dev: `<major>.<minor>.<1000 + run>` of the last
+ * release. Higher than any patch release of that minor (patches stay below 1000), lower than
+ * the next minor, and different on every run of the workflow. Never committed.
+ */
+export function prereleaseVersion(lastRelease: string, runNumber: number): string {
+  const parts = parseVersion(lastRelease);
+  if (!parts) throw new Error(`Not a version: ${lastRelease}`);
+  if (!Number.isSafeInteger(runNumber) || runNumber < 1)
+    throw new Error(`Not a run number: ${runNumber}`);
+  if (parts[2] >= 1000) throw new Error(`${lastRelease} is a pre-release version, not a release`);
+  const patch = 1000 + runNumber;
+  if (patch > MAX_PART) throw new Error(`Run number ${runNumber} makes too large a version`);
+  return `${parts[0]}.${parts[1]}.${patch}`;
 }
 
 /**

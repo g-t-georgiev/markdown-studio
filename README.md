@@ -1,83 +1,28 @@
 # Markdown Studio
 
-A standalone Markdown editor and previewer with VS Code-grade editing, the richest practical Markdown dialect support, and a live **Platform Compatibility Analyzer** that tells you where your document will render correctly (GitHub, VS Code, Obsidian, GitLab, Pandoc, CommonMark).
+**Markdown Studio** is a Markdown editor and previewer with **VS Code-grade editing**, the **richest practical Markdown dialect support** (GitHub, Obsidian, Pandoc, VitePress) and a live **Platform Compatibility Analyzer** that tells you where your document will render correctly and fixes what won't. It is written in strict TypeScript, with **CodeMirror 6** for editing and a **unified** (remark/rehype) pipeline for the preview.
 
-## Stack
+![Markdown Studio in VS Code: the Markdown source beside its preview](vscode/store/split-dark.png)
 
-| Layer                     | Choice                                                                                                                                                                |
-| :------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Toolchain                 | [Vite+](https://viteplus.dev) (`vp`: dev server, Rolldown build, Oxlint, Oxfmt, Vitest)                                                                               |
-| Runtime / package manager | [Bun](https://bun.sh)                                                                                                                                                 |
-| Language                  | TypeScript (strict, erasable syntax only)                                                                                                                             |
-| Editor                    | CodeMirror 6 (`@codemirror/lang-markdown` + nested code-block languages)                                                                                              |
-| Rendering                 | unified: remark-parse → frontmatter → gfm → math → gemoji → alerts → remark-rehype → rehype-raw → slug → sanitize; KaTeX, Shiki and Mermaid run lazily in the preview |
+The repository ships three targets built from a shared TypeScript toolchain powered by **Bun** and **Vite+** (`vp`):
 
-## Branching and conventions
+1. **Web app (`src/`)**: the editor in the browser, installable as a PWA, with folder support in Chrome and Edge. Every branch is published to GitHub Pages.
+2. **VS Code extension (`vscode/`)**: Markdown Studio as a custom editor for `.md` files, with two-way sync to the VS Code document, the Problems panel and export.
+3. **Desktop app (`src-tauri/`, in progress)**: a Tauri 2 shell over the same app, with native installers for Windows, macOS and Linux.
 
-- `main`: production/release branch; `dev`: integration branch
-- Work happens on short-lived branches from `dev`, named per [Conventional Branch](https://conventional-branch.github.io) (`feature/…`, `fix/…`, `hotfix/…`, `release/…`, `chore/…`), merged back into `dev` through a pull request
-- `dev` is released to `main` through a pull request
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org); review comments follow [Conventional Comments](https://conventionalcomments.org)
+## Features
 
-## CI and previews
-
-Every push and pull request runs format, lint, type-check, tests, a build, and the VS Code extension's host tests in a downloaded VS Code. Every branch is also built to GitHub Pages; the landing page lists the active branches with their latest commit and links to each build. After a release (`dev` merged into `main`), `dev` is fast-forwarded to `main` automatically.
-
-## Getting started
-
-Requires [Bun](https://bun.sh) (`powershell -c "irm bun.sh/install.ps1 | iex"` on Windows).
-
-```sh
-bun install
-bun run dev              # vp dev   → http://localhost:5173
-bun run check            # vp check → format + lint + type-check
-bun run test             # vp test   → Vitest in watch mode (bunx vp test run for a single run)
-bun run build:web        # tsc && vp build
-bun run build:extension  # VS Code extension → vscode/markdown-studio-<version>.vsix (--marketplace: the Marketplace/Open VSX build)
-bun run test:vscode      # extension host tests in a downloaded VS Code
-bun run test:smoke       # real-input smoke test in VS Code (screenshots in test-results/)
-```
-
-To try the extension: **Extensions: Install from VSIX…** in VS Code, or run it from source with `code --extensionDevelopmentPath=vscode/out` after `bun run build:extension`.
-
-## Versions and releases
-
-`package.json`'s `version` is the product version, shared by the web app and the VS Code extension. A release PR (`dev` → `main`) raises it with `bun run release:version <x.y.z>` (minor for features, patch for fixes; it refuses a version that does not go up). After merging, the `vX.Y.Z` tag starts `.github/workflows/release.yml`, which checks that the tag matches the version, packs the extension and attaches it to a GitHub Release.
-
-The extension's identity (`g-t-georgiev.markdown-studio`) never changes, so each new `.vsix` installs as an update of the previous one, with no uninstall step.
-
-Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); the scripts use the project-local copy.
-
-## What works today
-
-- **Floating top-right toggle** for Preview ↔ Edit, plus a Split view button
-- **Position-preserving mode switches**: the same source line stays at the top, and the block you were editing flashes when you return to Preview
-- **Split view** with two-way scroll sync
-- **Interactive preview**: click task checkboxes to update the source, double-click a block to jump to it in the editor, copy buttons on code blocks
-- **Editor**: Markdown and code-block syntax highlighting, list, task and blockquote continuation on Enter, auto-closing brackets, wrap-on-type for `* _ \` ~ = ( [ <`, smart URL paste (`[selection](url)`), search, folding, multi-cursor
-- **Files**: open, save and save as through the File System Access API (Chromium/Edge), drag and drop. Unsaved changes survive closing the app: the next visit reopens the file with them, still linked to it, so Save writes to the original (after asking if the file changed meanwhile). With nothing unsaved, the app starts with the Welcome document
-- **Folders** (Chrome and Edge): **Open Folder** (or drop a folder on the window) shows a file tree in the side panel, next to the outline. Open files from the tree, create files and folders, and drag a file into the editor to link it. Unsaved changes ask Save / Don't save / Cancel; a file changed by another program reloads when you come back (or asks before you overwrite it). The folder reopens on the next visit, and the file menu lists recent folders and files
-- **Following links** in a folder: click a relative link or `[[wiki link]]` in the preview (or Ctrl+click it in the editor) to open the file at the linked heading; Alt+Left / Alt+Right and the mouse's back and forward buttons go back and forward. Wiki links resolve like Obsidian (exact path, then the same name anywhere, nearest first); a link to a missing note offers to create it. Relative images and `![[embeds]]` show in the preview, and pasted images are saved next to the document (in its `assets/` folder if it has one)
-- **Links across files** in a folder: completion suggests files after `](` and `![](` (paths relative to the document), headings of another file after `](other.md#`, every note after `[[` (images after `![[`) and a note's headings after `[[Note#`. Link checks report missing files, `#anchors` that match no heading in the linked file, and wiki links that match no note (with a fix that creates it) or several. Every note's headings and links are indexed in a background worker and refreshed when files change
-- **Backlinks**: the side panel's Links tab lists every note that links to the open one (Markdown or wiki links, with the line and the linked heading); click one to open it at the link. **Unlinked mentions** finds the note's name in other notes as plain text, and **Link** turns a mention into a wiki link
-- **Renaming**: F2 on a heading renames it and updates every link to it, in the document and across the folder (after showing which notes change). Right-click a file or folder in the tree (or Shift+F10) to rename or move it, which updates links to it and its own relative links, or to delete it, which lists the links that would break
-- **Export**: **Export HTML** saves one self-contained page (only the CSS it uses, images embedded, math as MathML so no fonts are needed, code colours and diagrams included, no scripts) in the colour scheme on screen. **Print or save as PDF** (Ctrl+P) prints a light version of the same page; **Copy as HTML** puts it on the clipboard for email and documents
-- **Installable app** (Chrome and Edge): install Markdown Studio from the address bar to get its own window, open `.md` files from the file manager with it, and use it offline (everything, including highlighting, diagrams and math, is cached at install). A new version announces itself with **Reload**
-- **Rendering**: CommonMark + GFM (tables, task lists, strikethrough, autolinks, footnotes), YAML/TOML frontmatter, and sanitized raw HTML
-- **GitHub alerts** (`> [!NOTE]` and the other four kinds) plus **Obsidian callouts** (custom titles, `[!type]-` / `[!type]+` folding, 25+ type aliases)
-- **Math**: inline `$…$` and display `$$…$$` via KaTeX
-- **Mermaid diagrams**, theme-aware, with Ctrl+wheel zoom, drag to pan and zoom buttons; Mermaid only loads when a document contains a diagram
-- **Syntax-highlighted code blocks** via Shiki (GitHub light/dark themes, grammars loaded on demand, including `diff`)
-- **Emoji shortcodes** (`:rocket:`) and GitHub-compatible heading anchors
-- **Extended syntax** (Obsidian, Pandoc, VuePress): `==highlight==`, `H~2~O` / `x^2^`, `[[Wiki Links]]` (aliases, `#heading`, `![[embeds]]`), definition lists, `:::` containers (`::: tip Title`, `::: details`) and custom heading ids (`## Title {#id}`, Pandoc and VitePress). The editor highlights all of these too
-- **Platform Compatibility Analyzer**: a badge next to the mode toggle shows how many of eight platforms (CommonMark, GFM, GitHub, GitLab, VS Code, Obsidian, Pandoc, VitePress) render the document fully, coloured by the platforms you target. Each platform lists its issues; **Show** highlights them in the editor (`F8` / `Shift+F8` to cycle) and **Fix** rewrites them portably (`==x==` → `<mark>x</mark>`, `[[Page]]` → `[Page](Page.md)`, callouts and containers → GitHub alerts, and more). The rules, with sources and verification dates, live in `src/compat/rules.ts`
-- **Outline**: a filterable list of headings that follows the section you are in; click to jump. **Insert TOC** writes a linked table of contents (plain Markdown, so it renders everywhere) and refreshes it when run again
-- **Link IntelliSense**: completion for heading anchors after `](#`, link targets already used in the document after `](`, reference labels after `][`, footnotes after `[^`, wiki pages and headings after `[[`, and emoji after `:` plus two letters
-- **Live link validation**: anchors that match no heading, references and footnotes without a definition, unused definitions, empty targets and duplicate headings are underlined as you type, with fixes such as "Change to #closest-heading" or "Add a definition"
-- **Slash commands**: type `/` at the start of a line (or after a space) for headings, lists, code, tables, alerts, details, math, Mermaid, dividers, a table of contents, front matter, links, images, footnotes and today's date; Tab moves between the placeholders
-- **Table assistant**: in a table, Tab / Shift+Tab move between cells (Tab past the last cell adds a row), Enter adds a row (or leaves the table from an empty last row), Shift+Enter adds a line break, Alt+Shift+F aligns the pipes; a floating toolbar inserts and deletes rows and columns and sets column alignment
-- **Image paste and drop**: paste or drop an image into the editor. A saved document gets the image saved beside it (the save dialog opens in its folder) and a relative link; otherwise the image is embedded as a `data:` URI in a reference definition at the end of the document. GitHub and GitLab strip embedded images, and the analyzer says so
-- Light and dark themes that follow the system setting
+- **Preview, edit or split.** A floating toggle switches modes (`Ctrl+E`, `Ctrl+\`) and keeps the same source line at the top. Split view scrolls both sides together. In the preview you can tick task checkboxes, double-click a block to jump to its source, and copy code blocks.
+- **Editor.** Markdown and code-block highlighting, list, task and quote continuation, auto-closing brackets, wrap-on-type for `* _ \` ~ = ( [ <`, smart URL paste, search, folding and multi-cursor. Extended syntax is highlighted too.
+- **Rendering.** CommonMark and GFM (tables, task lists, strikethrough, autolinks, footnotes), YAML/TOML front matter and sanitized raw HTML. Also GitHub alerts and Obsidian callouts (custom titles, folding, 25+ type aliases), KaTeX math, theme-aware Mermaid diagrams with pan and zoom, Shiki code highlighting, emoji shortcodes and GitHub-compatible heading anchors.
+- **Extended syntax.** `==highlight==`, `H~2~O` / `x^2^`, `[[Wiki Links]]` with aliases, headings and `![[embeds]]`, definition lists, `:::` containers and custom heading ids (`## Title {#id}`).
+- **Platform Compatibility Analyzer.** A badge shows how many of eight platforms (CommonMark, GFM, GitHub, GitLab, VS Code, Obsidian, Pandoc, VitePress) render the document fully, coloured by the ones you target. **Show** highlights each issue in the editor (`F8` / `Shift+F8`), and **Fix** rewrites it portably (`==x==` → `<mark>x</mark>`, `[[Page]]` → `[Page](Page.md)`, callouts → GitHub alerts, and more). The rules, with their sources and verification dates, are in `src/compat/rules.ts`.
+- **Writing aids.** A filterable outline and **Insert TOC**. Completion for anchors, link targets, references, footnotes, wiki pages and emoji. Live link validation with fixes. Slash commands (`/`). A table assistant (Tab between cells, `Alt+Shift+F` aligns, a toolbar for rows and columns). Image paste and drop.
+- **Files.** Open, save and save as through the File System Access API, with drag and drop. Unsaved changes survive closing the app and stay linked to their file.
+- **Folders** (Chrome, Edge, VS Code, desktop). A file tree. Links and wiki links open the linked file at the linked heading, with back and forward. Relative images, path completion and link checks across files. Backlinks and unlinked mentions. Renaming a heading, file or folder updates every link to it. A background worker indexes every note.
+- **Export.** **Export HTML** writes one self-contained page (only the CSS it uses, images embedded, math as MathML, no scripts). **Print or save as PDF** always prints in a light theme, and **Copy as HTML** is ready to paste into an email or a document.
+- **Installable and offline.** The web app installs as its own window, opens `.md` files from the file manager, and works offline.
+- **Light and dark themes** that follow the system, or VS Code's theme inside VS Code.
 
 ### Shortcuts
 
@@ -98,99 +43,202 @@ Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`); 
 | Link problems list            | `Ctrl+Shift+M`                                  |
 | Format table                  | `Alt+Shift+F`                                   |
 
-## Project layout
+## How it works
 
-```
-src/
-  main.ts               app shell, modes, file commands, shortcuts
-  platform.ts           browser, VS Code webview or desktop app
-  theme.ts              colour scheme (follows VS Code's theme in the webview)
-  editor/setup.ts       CodeMirror 6 configuration and theme
-  editor/formatting.ts  wrap-on-type, formatting keymap, smart paste
-  editor/slash.ts       the / menu: snippets and commands
-  editor/table.ts       GFM table model: parse, format, row and column operations (pure)
-  editor/tableAssist.ts table keys and toolbar
-  editor/imagePaste.ts  image paste and drop
-  files/images.ts       image names, alt text and embedding (pure)
-  editor/syntaxExtensions.ts  Lezer parsers so the editor highlights extended syntax
-  preview/pipeline.ts   unified pipeline + sanitize schema + source-line mapping
-  preview/remarkAlerts.ts GitHub alerts + Obsidian callouts
-  preview/remarkInline.ts  ==mark==, ~sub~, ^sup^, [[wiki links]], ![[embeds]]
-  preview/remarkContainers.ts  ::: containers (VuePress + directive syntax)
-  preview/remarkHeadingIds.ts  ## Title {#id} custom heading ids
-  preview/preview.ts    preview DOM, task toggling, copy buttons
-  preview/enhance.ts    alert icons/folding, Shiki + Mermaid mounting, diagram pan/zoom
-  preview/highlight.ts  lazy Shiki highlighter with cache
-  preview/mermaid.ts    lazy, theme-aware Mermaid renderer with cache
-  sync/scroll.ts        line-based scroll mapping and split-view sync
-  files/fileService.ts  File System Access API with fallbacks
-  ui/modeToggle.ts      floating Preview/Edit/Split control
-  compat/detect.ts      feature detection on the shared mdast, with source ranges
-  compat/rules.ts       per-platform support matrix (sources, verification dates)
-  compat/evaluate.ts    per-platform reports and the badge summary
-  compat/ui.ts          badge + popover
-  compat/highlight.ts   editor decorations and F8 navigation
-  compat/fixes.ts       quick fixes
-  outline/panel.ts      outline view (filter, keyboard navigation, current section)
-  ui/sidePanel.ts       the left panel and its tabs (files, outline, links)
-  ui/dialog.ts          modal dialogs (save changes?, names)
-  workspace/host.ts     WorkspaceHost: what the app needs from a folder; in-memory host for tests
-  workspace/browserHost.ts  WorkspaceHost over the File System Access API
-  workspace/paths.ts    workspace paths, link and wiki link resolution (pure)
-  workspace/workspace.ts  the open folder and its file list
-  workspace/tree.ts     file tree view
-  workspace/recent.ts   recent folders and files (IndexedDB)
-  workspace/linkAt.ts   the link under the cursor, for Ctrl+click (pure)
-  workspace/history.ts  back and forward through linked files
-  workspace/indexer.ts  a document's headings and outgoing links, with positions (pure)
-  workspace/index.ts    WorkspaceIndex: every note's headings and links, cached by modification time
-  workspace/indexWorker.ts  runs the indexer off the main thread (workerShim.ts stands in for document)
-  workspace/checks.ts   link checks across files (pure)
-  workspace/backlinks.ts  backlinks and unlinked mentions view
-  workspace/mentions.ts  unlinked mentions of a note's name (pure)
-  workspace/rewrite.ts  link rewrites for heading renames and file moves (pure)
-  ui/contextMenu.ts     small floating menu (the tree's right-click menu)
-  export/html.ts        HTML export, printing and Copy as HTML
-  export/css.ts         picks the CSS rules an export needs (pure)
-  export/autoPrint.ts   a page that prints itself once loaded (VS Code, desktop on macOS)
-  vscode/webview.ts     the app's entry inside the VS Code webview (protocol.ts: its messages)
-  vscode/sync.ts        keeps the webview's text in step with the VS Code document (pure)
-  vscode/host.ts        WorkspaceHost over messages to the extension
-  vscode/problems.ts    analyzer and link issues as Problems panel entries (pure)
-  vscode/worker.ts      the index worker, inlined for the webview
-  tauri/fsAccess.ts     the File System Access API for the desktop app (native dialogs, plugin-fs)
-  tauri/install.ts      installs it before the rest of the app loads
-  tauri/window.ts       desktop window title and the unsaved-changes guard on close
-  tauri/watch.ts        watches the open folder in the desktop app
-  tauri/open.ts         files opened from the system or dropped on the desktop window
-  tauri/system.ts       links, files, printing and the clipboard through the system
-  workspace/startWorker.ts  starts the index worker (swapped for vscode/worker.ts in the webview build)
-  pwa/serviceWorker.ts  the service worker source, generated at build time (plugin in vite.config.ts)
-  preview/parse.ts      the DOM-free parse half of the pipeline (also used by the worker)
-  workspace/images.ts   object URLs for the folder's images, for the preview
-  outline/toc.ts        table of contents generation and update
-  links/model.ts        headings, targets and labels of the latest render
-  links/complete.ts     link, reference, footnote, wiki and emoji completion
-  links/validate.ts     link checks and their fixes (pure)
-  links/lint.ts         CodeMirror diagnostics, gutter and problems panel
-  preview/rehypeHeadings.ts  records each heading with the id the preview gave it
-pages/index.html        GitHub Pages landing page (branch previews)
-src-tauri/              the desktop shell (Tauri 2): config, capabilities, Rust entry, icons
-vscode/                 the VS Code extension: manifest, extension host side (src/), tests (test/)
-scripts/                packing the extension, versions and releases, publishing branch previews
+- **One app, several hosts.** The browser, the VS Code webview and the Tauri window run the same app from `src/`. Everything the app needs from a folder goes through `WorkspaceHost` (`src/workspace/host.ts`). `BrowserHost` serves the browser and the desktop app over the File System Access API, which the desktop app gets from `src/tauri/fsAccess.ts` over `plugin-fs`. `VsCodeHost` serves the webview over messages to the extension. `src/platform.ts` tells the hosts apart.
+- **One pipeline, then sanitize.** `src/preview/pipeline.ts` runs remark (front matter, GFM, math, definition lists, directives, containers, emoji, alerts, inline extensions, heading ids), then rehype, and sanitizes last against an explicit allowlist. Every custom node carries `data-syntax` for the analyzer.
+- **The analyzer reuses the preview's parse.** `src/compat/detect.ts` walks the mdast the preview already built, so checking costs almost nothing beyond rendering. `rules.ts` holds the platform matrix and `fixes.ts` the pure quick fixes.
+- **Heavy parts load lazily.** KaTeX, Shiki, Mermaid and the emoji table load only for documents that need them. The build warns when the up-front JavaScript passes its budget (`ENTRY_BUDGET_KB` in `vite.config.ts`).
+- **One colour scheme source.** `src/theme.ts` (`currentScheme`, `onSchemeChange`) follows the system in the browser and VS Code's theme in the webview.
+- **Minimal edits in VS Code.** The webview sends one minimal edit at a time back to the VS Code document through `DocumentSync` (`src/vscode/sync.ts`), so undo, save, Git and other extensions see an ordinary text document.
+
+---
+
+## Prerequisites
+
+- [Bun](https://bun.sh/) `1.4.4` (declared in `package.json`'s `devEngines.packageManager`; on Windows: `powershell -c "irm bun.sh/install.ps1 | iex"`)
+- [VS Code](https://code.visualstudio.com/) `>= 1.90` for the extension (its `engines.vscode`)
+- For the desktop app only: [Rust](https://www.rust-lang.org/tools/install) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform
+
+Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`): the scripts use the project's own copy.
+
+---
+
+## Installation
+
+```sh
+bun install
 ```
 
-## Roadmap
+Enable the Vite+ Git hooks (`pre-commit` and `pre-push`) in your local clone, once (see [Git hooks](#git-hooks)):
 
-1. ~~Core loop: editor, preview, floating toggle, scroll sync~~
-2. ~~Rich syntax: GitHub alerts, footnotes, KaTeX math, Mermaid, emoji, Shiki highlighting~~
-3. ~~Extended syntax: WikiLinks, `==highlight==`, definition lists, `:::` containers, `~sub~` / `^sup^`~~
-4. ~~Platform Compatibility Analyzer: an AST walk produces a per-platform report, with click-to-highlight and quick fixes~~
-5. ~~UX polish: outline/TOC, link IntelliSense, live link validation, slash commands, table assistant, image paste~~
-6. ~~Workspace: open a folder in the browser (file tree, following links, relative images, path completion and link checks across files, backlinks, heading and file rename, `{#id}` heading ids), export to HTML and PDF, and an installable app (PWA)~~
-7. ~~VS Code extension: Markdown Studio as a custom editor for `.md` files, with the preview, analyzer and editing features inside VS Code; updates install over the previous version (plan in `docs/vscode-extension-plan.md`)~~
-8. Desktop shell (Tauri), in progress: native installers for Windows, macOS and Linux (plan in `docs/tauri-plan.md`)
+```sh
+bun run hooks:install
+```
+
+---
+
+## Development (web app)
+
+```sh
+bun run dev
+```
+
+Opens the Vite+ dev server at `http://localhost:5173`. In dev builds, `window.__studio.openFolder(handle)` opens a folder without the picker, for browser tests.
+
+## Installable app (PWA)
+
+In Chrome or Edge, install Markdown Studio from the address bar to get its own window. It opens `.md` files from the file manager (`file_handlers` in `public/manifest.webmanifest`) and works offline. Everything, including highlighting, diagrams and math, is cached at install, and a new version announces itself with **Reload**. The service worker is generated at build time from `src/pwa/serviceWorker.ts` and only runs in production builds. Every Pages branch build installs as its own app.
+
+## Branch previews on GitHub Pages
+
+`.github/workflows/pages.yml` publishes the web app to GitHub Pages: the site root is a landing page (`pages/index.html`) listing every active branch with its latest commit, and each branch's build is served from `branch/<name>/` (slashes become dashes: `feature/x` is at `branch/feature-x/`). The released app is at [`branch/main/`](https://g-t-georgiev.github.io/markdown-studio/branch/main/).
+
+Every deploy assembles the whole site with `scripts/pages/build-site.ts` and uploads it as an artifact, so deleted branches disappear and nothing is committed to git. Each branch is checked out into its own worktree and built with a relative base; one that fails to build is listed as failed. The landing page reads `branches.json`, and each build has a `build.json` with the commit it was built from.
+
+Builds are cached by commit: `.pages-cache/<sha>/` holds a branch's built site and a `build.json` with what it was built from, and the workflow persists that folder with `actions/cache` (each run saves a new entry and the next restores the newest). A branch whose commit and Bun version match a cached build is copied instead of built; the log says `built` or `reused` for each branch. Failed builds are never cached, the working tree of a local preview is always built, and after every run entries for commits that no branch points at any more are deleted. `PAGES_CACHE_DIR` moves the cache, `PAGES_CACHE=0` turns it off, and bumping `CACHE_FORMAT` in the script invalidates every entry (do that when the build recipe in the script changes).
+
+The site is always built on `main`: a push to any other branch, and a branch deletion, dispatches the workflow on `main`, and pushes to `main` run it directly. `main` and `dev` are listed first.
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The `github-pages` environment only has to accept deployments from `main`.
+
+Preview locally: `PAGES_LOCAL=1 bun run pages:build` builds your local branches into `_site/` (the checked-out branch from the working tree, uncommitted changes included). Serve `_site/` from any static server; the builds use relative asset URLs, so they work under any path.
+
+## Building the web app
+
+```sh
+bun run build:web   # tsc && vp build → dist/
+bun run preview     # serve dist/ locally
+```
+
+---
+
+## VS Code Extension
+
+### 1. Build and package the `.vsix`
+
+```sh
+bun run build:extension                 # vscode/markdown-studio-<version>.vsix (the GitHub build)
+bun run build:extension --marketplace   # vscode/markdown-studio-<version>-marketplace.vsix
+```
+
+`scripts/vsix.ts`:
+
+1. Builds the webview (the app from `src/vscode/`) with `vscode/vite.webview.config.ts`.
+2. Bundles the extension host side (`vscode/src/extension.ts`) into one CommonJS file with `vite-plus/pack`.
+3. Writes the manifest from the template `vscode/package.json` with the product version, and copies `vscode/README.md` (the store page), the changelog, the license and the icon into `vscode/out`.
+4. Packs `vscode/out` with `@vscode/vsce`.
+
+The GitHub build checks GitHub Releases for updates and lists them itself. The marketplace build leaves updates and other versions to VS Code's gallery. Other options: `--version <x.y.z>` (to test updates locally), `--pre-release`, and `--tests` (also bundles the host tests into `vscode/out-test`).
+
+The store page's screenshots and icon live in `vscode/store/` and are linked from GitHub, so they stay out of the `.vsix`. Regenerate them with `bun run build:extension && bun vscode/store/capture.ts`.
+
+### 2. Install locally
+
+**CLI:**
+
+```sh
+code --install-extension vscode/markdown-studio-<version>.vsix
+```
+
+**VS Code UI:** Extensions view (`Ctrl+Shift+X`) → `...` → **Install from VSIX…** → pick the `.vsix`.
+
+The extension's identity (`g-t-georgiev.markdown-studio`) never changes, so a new `.vsix` installs as an update of the previous one.
+
+### 3. Debug
+
+Open the repository in VS Code and press `F5` (**Run Markdown Studio extension**). The launch configuration builds the extension first, then starts an Extension Development Host with `vscode/out` loaded and `vscode/test/fixtures` open.
+
+### 4. Publish
+
+Releases are automated with [release-please](https://github.com/googleapis/release-please) (`.github/workflows/release.yml`). Versions are never bumped by hand. `package.json`'s `version` is the product version for the web app and the extension.
+
+1. Work pull requests are squash-merged into `dev` with a Conventional Commit title. `dev` goes into `main` through a `chore: merge dev into main` pull request (merge commit).
+2. On `main`, release-please keeps a `chore(release): vX.Y.Z` pull request open. It bumps `package.json` and writes `vscode/CHANGELOG.md` (the stores' Changelog tab): `feat` raises the minor version, `fix`, `perf` and `revert` the patch.
+3. Merging it tags `vX.Y.Z` and creates the GitHub Release. The same run checks that the tag matches the version and goes up (`scripts/release.ts check`), packages both builds, and attaches the GitHub `.vsix` to the release.
+4. With the repository variables `PUBLISH_MARKETPLACE=true` and `PUBLISH_OPENVSX=true`, it publishes the marketplace `.vsix` to the [Visual Studio Marketplace](https://marketplace.visualstudio.com/manage) and to [Open VSX](https://open-vsx.org) through trusted publishing (GitHub OIDC), with no stored token. Open VSX's very first publish uses a one-time `OVSX_PAT` secret; delete it afterwards.
+5. `sync-dev.yml` then brings `dev` up to date with `main`.
+
+**Pre-releases:** with `PUBLISH_PRERELEASE=true`, every `feat`, `fix`, `perf` or `revert` that reaches `dev` is published to VS Code's pre-release channel as `<major>.<minor>.<1000 + run number>` of the last release (marketplace build only, never committed). Run the Release workflow on `dev` by hand to publish one for any other change. The GitHub build's update check ignores pre-releases.
+
+**Official documentation:**
+
+- [Publishing Extensions](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
+- [Testing Extensions](https://code.visualstudio.com/api/working-with-extensions/testing-extension)
+- [Bundling Extensions](https://code.visualstudio.com/api/working-with-extensions/bundling-extension)
+- [`vsce` on GitHub](https://github.com/microsoft/vscode-vsce)
+- [Install from a VSIX](https://code.visualstudio.com/docs/editor/extension-marketplace#_install-from-a-vsix)
+- [Open VSX publishing guide](https://github.com/eclipse/openvsx/wiki/Publishing-Extensions)
+
+---
+
+## Desktop app (Tauri)
+
+In progress: a thin Tauri 2 shell (`src-tauri/`, `src/tauri/`) over the same app, which gets the File System Access API over `plugin-fs`, so files, drafts and folders work unchanged. `bun run tauri dev` runs it and `bun run build:desktop` builds the installers, and both need Rust. The plan and notes are in [`docs/tauri-plan.md`](docs/tauri-plan.md).
+
+---
+
+## Quality Checks & Tests
+
+| Command                   | Tooling                                      | Purpose                                                                                        |
+| ------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `bun run check`           | Vite+ (`vp check`: Oxfmt, Oxlint, tsc)       | Format, lint and type-check; must pass before committing                                       |
+| `bunx vp test run`        | Vite+ Vitest                                 | Unit tests, once                                                                               |
+| `bun run test`            | Vite+ Vitest (`vp test`)                     | Unit tests in watch mode                                                                       |
+| `bun run test:vscode`     | `@vscode/test-cli` + `@vscode/test-electron` | Builds the extension and its Mocha host tests, then runs them in a downloaded VS Code          |
+| `bun run test:smoke`      | DevTools protocol (`vscode/test/smoke/`)     | Drives the built extension in a real VS Code window with real input, three themes, screenshots |
+| `bun run build:web`       | `tsc` + Vite+ (Rolldown)                     | Production build of the web app into `dist/`                                                   |
+| `bun run build:extension` | `vite-plus/pack` + `@vscode/vsce`            | Packs the extension (`--marketplace`, `--pre-release`, `--version`, `--tests`)                 |
+| `bun run build:desktop`   | Tauri CLI                                    | Desktop installers (needs Rust)                                                                |
+| `bun run hooks:install`   | Vite+ (`vp hooks enable`)                    | Enables the Git hooks below in this clone (sets `core.hooksPath`)                              |
+| `bun run hooks:status`    | Vite+ (`vp hooks status`)                    | Shows whether the Git hooks are enabled and where they run from                                |
+
+`test:vscode` downloads VS Code into `.vscode-test/` on first run (git-ignored) and briefly opens a window. Set `VSCODE_TEST_VERSION=insiders` to run the same tests on VS Code Insiders. `test:smoke` writes its screenshots to `test-results/vscode-smoke/`.
+
+### Git hooks
+
+The hooks live in `.vite-hooks/` and run through Vite+:
+
+- **pre-commit**: `vp staged` formats and lints the staged files (`vp check --fix`, set under `staged` in `vite.config.ts`) and adds the fixes to the commit.
+- **pre-push**: `bun run check` (format, lint and type-check), then the unit tests (`bunx vp test run`). The VS Code host and smoke tests are left to CI and to you.
+
+Run `bun run hooks:install` once per clone; it sets `core.hooksPath` in the clone's local Git config, which its worktrees share. `bun run hooks:status` shows the current state. To skip the hooks in an emergency, set `VP_GIT_HOOKS=0` for the command (`VP_GIT_HOOKS=0 git commit …`) or pass `--no-verify` (`git push --no-verify`); CI still runs the same checks.
+
+### Continuous Integration
+
+- **`ci.yml`** runs on every pull request and on pushes to `dev` and `main`. Changes only to `docs/`, `README.md`, `CLAUDE.md`, `LICENSE` or `.claude/` skip it.
+  - **Check, test and build**: `check`, the unit tests and `build:web`, then it packs the extension and uploads the `.vsix` as an artifact.
+  - **VS Code host tests**: `test:vscode` under `xvfb-run`.
+  - **VS Code host tests (Insiders, may fail)**: the same tests on Insiders, as an early warning. It never fails the run and leaves a warning instead.
+- **`pages.yml`** publishes branch previews (above): on `main` it builds and deploys the whole site; on any other branch, and on a branch deletion, it only asks `main` to.
+- **`desktop.yml`**: a pull request that touches the shell or its build gets one Linux debug compile without installers. Pushes to `dev` and `main` (and manual runs) build the installers on Windows, macOS and Linux and upload them as artifacts.
+- **`release.yml`**: release-please, packaging, GitHub Releases, store publishing and pre-releases (above).
+- **`sync-dev.yml`**: after every push to `main`, brings `dev` up to date. It fast-forwards when `dev` has nothing new, otherwise it makes a `chore: merge main into dev` merge commit, and then it requests a Pages site build on `main`, which updates the `dev` preview. A conflict fails the job; then open a `main` → `dev` pull request.
+
+Line endings are LF everywhere (`.gitattributes`: `* text=auto eol=lf`), whatever `core.autocrlf` is set to.
+
+---
+
+## Branching and conventions
+
+- `main` is the release branch and `dev` the integration branch. Both change only through pull requests.
+- Work happens on short-lived branches from an up-to-date `dev`, named per [Conventional Branch](https://conventional-branch.github.io) (`feature/…`, `fix/…`, `hotfix/…`, `release/…`, `chore/…`). Each one is **squash-merged** back into `dev`, and the pull request title, a [Conventional Commit](https://www.conventionalcommits.org) header, becomes the commit.
+- `dev` goes into `main` through a `chore: merge dev into main` pull request (**merge commit**, never squash). A `hotfix/` branch starts from `main` and is squash-merged into it.
+- Review comments follow [Conventional Comments](https://conventionalcomments.org).
+
+---
+
+## Agent Workflow Skills
+
+Project rules for AI coding agents:
+
+- `CLAUDE.md`: stack, commands, branching and merge policy, CI, architecture and gotchas
+- `.claude/skills/conventional-branch/SKILL.md`
+- `.claude/skills/conventional-commits/SKILL.md`
+- `.claude/skills/conventional-comments/SKILL.md`
+
+---
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2026 Georgi Toni Georgiev

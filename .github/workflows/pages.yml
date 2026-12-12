@@ -1,128 +1,122 @@
 name: Branch previews
 
-# Builds every pushed branch into the gh-pages branch under branch/<name>/ (slashes become
-# dashes) and refreshes the landing page data (branches.json), then deploys gh-pages to
-# GitHub Pages. Builds of deleted branches are pruned on the next run. A manual run
-# (workflow_dispatch) builds the branch it runs on; sync-dev.yml uses this, since its push
-# to dev cannot trigger this workflow by itself.
+# Publishes the web app to GitHub Pages: a landing page (pages/index.html, reading
+# branches.json) listing every active branch, and each branch's build under
+# branch/<name with / as ->/ (see scripts/pages/build-site.ts).
 #
-# gh-pages stores the builds of all branches; Pages is deployed from this workflow, not from
-# the branch. Deploying from a branch made GitHub start its own "pages build and deployment"
-# run for every push to gh-pages, and a release's burst of pushes cancelled those runs.
+# The site is always built on main: a push to any other branch, and a branch deletion (which
+# runs on the default branch, dev), dispatches this workflow on main, which then rebuilds the
+# whole site and deploys it as an artifact. Nothing is committed to git. Branch builds are
+# cached by commit (.pages-cache, persisted with actions/cache), so only branches whose
+# commit changed are built again; the rest are copied from the cache. sync-dev.yml dispatches
+# it on main too, since its push to dev cannot trigger this workflow by itself.
 #
-# One-time setup:
-#   - Settings → Pages → Build and deployment → Source: "GitHub Actions".
-#   - Settings → Environments → github-pages → Deployment branches and tags: "No
-#     restriction" (every branch deploys its preview).
+# One-time setup: Settings → Pages → Build and deployment → Source: "GitHub Actions". The
+# github-pages environment only needs to accept deployments from main.
 
 on:
   push:
-    branches-ignore: [gh-pages]
+    branches: ["**"]
   delete:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  # Not in a concurrency group: GitHub keeps only one waiting run per group and cancels the
-  # others, which would drop builds. Runs publish side by side; the script retries a push
-  # another run got in first.
-  publish:
+  dispatch:
+    name: Request a site rebuild
+    # A manual run on another branch is forwarded too.
+    if: github.event_name == 'delete' || github.ref_name != 'main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
-      contents: write
-    outputs:
-      deploy: ${{ steps.latest.outputs.deploy }}
+      actions: write
     steps:
-      - name: Check out the pushed commit with all branches
-        uses: actions/checkout@v6
+      - run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  build:
+    name: Build all branches
+    if: github.ref_name == 'main' && github.event_name != 'delete'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Each run builds the whole site from every branch's newest commit, so only the newest run
+    # matters. The running build is not cancelled (it would lose the builds it has not cached
+    # yet); GitHub keeps one waiting run and cancels older waiting ones.
+    concurrency:
+      group: pages-build
+      cancel-in-progress: false
+    outputs:
+      artifact: ${{ steps.artifact.outputs.name }}
+    steps:
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - uses: oven-sh/setup-bun@v2
-        if: github.event_name != 'delete'
         with:
           bun-version: 1.4.4
 
-      - name: Build with a relative base
-        if: github.event_name != 'delete'
-        run: |
-          bun install --frozen-lockfile
-          bunx tsc
-          bunx vp build --base ./
+      - name: Fetch all branches
+        run: git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
 
-      - name: Publish to gh-pages
-        id: publish
+      # Cache entries are immutable, so every run saves a new one under its own key and the
+      # next run restores the newest by prefix. The script prunes builds of commits no branch
+      # points at any more before the save; GitHub evicts old entries by itself.
+      - name: Restore cached branch builds
+        uses: actions/cache/restore@v6
+        with:
+          path: .pages-cache
+          key: pages-builds-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pages-builds-
+
+      - name: Build the site
+        run: bun run scripts/pages/build-site.ts
         env:
-          BRANCH: ${{ github.ref_name }}
-          DIST: ${{ github.event_name != 'delete' && 'dist' || '' }}
-        run: bash scripts/pages-publish.sh "$BRANCH" $DIST
+          SITE_DIR: _site
+          PAGES_CACHE_DIR: .pages-cache
 
-      # A release or a merge starts several runs at once. Each deploy publishes all of gh-pages,
-      # so only the run whose commit is still the newest deploys; the others skip (instead of
-      # being cancelled by a concurrency group, which marks their commits as not successful).
-      - name: Deploy only if no later run has published
-        id: latest
-        env:
-          PUSHED: ${{ steps.publish.outputs.sha }}
-        run: |
-          if [ -z "$PUSHED" ]; then echo "Nothing new to deploy"; echo "deploy=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          sleep 30
-          head="$(git ls-remote origin refs/heads/gh-pages | cut -f1)"
-          if [ "$head" = "$PUSHED" ]; then
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "gh-pages moved on to $head; that run deploys this build too"
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-          fi
+      # Also after a failed site build (e.g. main failed but other branches built), so the
+      # successful builds are kept; failed builds are never written to the cache.
+      - name: Save branch builds
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v6
+        with:
+          path: .pages-cache
+          key: pages-builds-${{ github.run_id }}-${{ github.run_attempt }}
 
-  # Deploys whatever gh-pages holds when it starts. Deploys that still overlap run one after
-  # the other; none is cancelled.
+      # Each attempt uploads its own artifact: a re-run would otherwise find several named
+      # github-pages in the run, and deploy-pages refuses to choose.
+      - name: Name the artifact
+        id: artifact
+        run: echo "name=github-pages-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          name: ${{ steps.artifact.outputs.name }}
+
+  # Deploys that overlap run one after the other; none is cancelled.
   deploy:
-    needs: publish
-    if: needs.publish.outputs.deploy == 'true'
+    name: Deploy to GitHub Pages
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
     concurrency:
       group: pages-deploy
       cancel-in-progress: false
-    permissions:
-      actions: read
-      contents: read
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out gh-pages
-        uses: actions/checkout@v6
-        with:
-          ref: gh-pages
-
-      # Each attempt uploads its own artifact: a re-run would otherwise find several named
-      # github-pages in the run, and deploy-pages refuses to choose.
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: .
-          name: github-pages-${{ github.run_attempt }}
-
-      # The artifact is not always listed the moment it is uploaded, and deploy-pages looks
-      # it up once ("No artifacts named ... were found"): wait until the run lists it.
-      - name: Wait until the artifact is listed
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NAME: github-pages-${{ github.run_attempt }}
-        run: |
-          query="[.artifacts[] | select(.name == \"$NAME\")] | length"
-          for _ in $(seq 1 30); do
-            found="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq "$query" || echo 0)"
-            [ "${found:-0}" -ge 1 ] && exit 0
-            sleep 2
-          done
-          echo "::error::$NAME was not listed after 60 s"
-          exit 1
-
       - id: deployment
         uses: actions/deploy-pages@v5
         with:
-          artifact_name: github-pages-${{ github.run_attempt }}
+          artifact_name: ${{ needs.build.outputs.artifact }}

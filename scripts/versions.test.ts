@@ -6,7 +6,7 @@ import {
   EXTENSION_ID,
   extensionManifest,
   latestTag,
-  nextVersionProblem,
+  prereleaseVersion,
   releaseTagProblem,
   vsixName,
 } from "./versions.ts";
@@ -24,17 +24,34 @@ describe("versions", () => {
     expect(latestTag([])).toBeNull();
   });
 
-  it("only accepts a higher next version", () => {
-    expect(nextVersionProblem("0.7.0", "0.6.1", "0.6.1")).toBeNull();
-    expect(nextVersionProblem("0.6.1", "0.6.1", "0.6.1")).toMatch(/not higher than the current/);
-    expect(nextVersionProblem("0.6.2", "0.6.0", "0.6.5")).toMatch(/last release v0.6.5/);
-    expect(nextVersionProblem("0.7", "0.6.1", null)).toMatch(/not a version/);
-  });
-
   it("only releases a tag that matches the package and goes up", () => {
     expect(releaseTagProblem("v0.7.0", "0.7.0", ["v0.6.1", "v0.7.0"])).toBeNull();
     expect(releaseTagProblem("v0.7.0", "0.6.1", ["v0.6.1"])).toMatch(/does not match/);
     expect(releaseTagProblem("v0.6.0", "0.6.0", ["v0.6.1"])).toMatch(/not higher/);
+  });
+});
+
+describe("pre-release versions", () => {
+  it("count up from the last release's minor", () => {
+    expect(prereleaseVersion("0.10.2", 1)).toBe("0.10.1001");
+    expect(prereleaseVersion("0.10.2", 57)).toBe("0.10.1057");
+    expect(prereleaseVersion("1.0.0", 12)).toBe("1.0.1012");
+  });
+
+  it("sort between the last release's patches and the next minor", () => {
+    const pre = prereleaseVersion("0.10.2", 3);
+    expect(compareVersions(pre, "0.10.999")).toBeGreaterThan(0);
+    expect(compareVersions(pre, "0.11.0")).toBeLessThan(0);
+    expect(compareVersions(prereleaseVersion("0.10.2", 4), pre)).toBeGreaterThan(0);
+  });
+
+  it("stay within what VS Code and the stores accept", () => {
+    expect(prereleaseVersion("0.10.2", 2 ** 31 - 1001)).toBe("0.10.2147483647");
+    expect(() => prereleaseVersion("0.10.2", 2 ** 31 - 1000)).toThrow(/too large/);
+    expect(() => prereleaseVersion("0.10.2", 0)).toThrow(/run number/);
+    expect(() => prereleaseVersion("0.10.2", 1.5)).toThrow(/run number/);
+    expect(() => prereleaseVersion("0.10", 1)).toThrow(/Not a version/);
+    expect(() => prereleaseVersion("0.10.1001", 1)).toThrow(/pre-release/);
   });
 });
 

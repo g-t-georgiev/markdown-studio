@@ -17,6 +17,7 @@
         --ok: #1a7f37;
         --warn: #9a6700;
         --off: #818b98;
+        --fail: #d1242f;
         font-family:
           -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
       }
@@ -31,6 +32,7 @@
           --ok: #3fb950;
           --warn: #d29922;
           --off: #656c76;
+          --fail: #f85149;
         }
       }
       body {
@@ -114,6 +116,12 @@
       }
       .status.behind .dot {
         background: var(--warn);
+      }
+      .status.failed {
+        cursor: help;
+      }
+      .status.failed .dot {
+        background: var(--fail);
       }
       .subject {
         margin: 8px 0 6px;
@@ -218,7 +226,12 @@
           }
           const status = el("span", "status");
           status.append(el("span", "dot"));
-          if (!b.build) {
+          if (b.error) {
+            // The site build lists a branch that failed to build with the end of its output.
+            status.classList.add("failed");
+            status.title = b.error;
+            status.append("build failed");
+          } else if (!b.build) {
             status.append("no build yet");
           } else if (b.build.sha === b.sha) {
             status.classList.add("ok");

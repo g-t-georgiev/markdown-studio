@@ -22,9 +22,8 @@ Use `<type>/<description>`:
   - `feature/` or `feat/`: New features
   - `bugfix/` or `fix/`: Bug fixes
   - `hotfix/`: Urgent production fixes
-  - `release/`: Release preparation (e.g., `release/v1.4.0`)
   - `chore/`: Maintenance, dependencies, docs, or refactoring
-  - **AI Agent Prefixes** (when working autonomously in agentic workflows): `claude/<type>-<description>` or `claude/<description>` if configured by the repo.
+  - Not in this repository: `release/` (release-please releases) and `claude/…` agent prefixes. If the app names a worktree branch `claude/…`, rename it to its Conventional name (`git branch -m <type>/<description>`) **before the first push**: renaming a branch that has an open PR closes the PR.
 - **Description Rules:**
   - Use lowercase letters (`a-z`), numbers (`0-9`), and hyphens (`-`) only.
   - No underscores, spaces, consecutive hyphens (`--`), or trailing hyphens.
@@ -35,8 +34,8 @@ Use `<type>/<description>`:
 
 This repository has two long-lived branches: `dev` (development and integration) and `main` (releases).
 
-- Every work branch (`feature/`, `fix/`, `bugfix/`, `chore/`: new work, fixes, testing, debugging, polish, improvements) starts from `origin/dev`, and its PR targets `dev`.
-- Only `hotfix/` branches start from `main` (merged into `main`, then `main` → `dev`), and only the release PR goes `dev` → `main`.
+- Every work branch (`feature/`, `fix/`, `bugfix/`, `chore/`: new work, fixes, testing, debugging, polish, improvements) starts from `origin/dev`, and its PR targets `dev`. It is squash-merged (check the button says **Squash and merge**: GitHub remembers the last method used), so the PR title (a Conventional Commit header) becomes the one commit on `dev`, with a blank body.
+- Only `hotfix/` branches start from `main` (squash-merged into `main`; a workflow then merges `main` into `dev`). `dev` → `main` is titled `chore: merge dev into main` and merged with a merge commit (blank body), never a squash and never a `feat`/`fix` title, and release-please's `chore(release): vX.Y.Z` PR into `main` releases. Never create `release/` branches or bump versions by hand: release-please does.
 - Ignore a tool's suggestion to use `main` (it is the repository's default branch): a branch cut from `dev` and merged into `main` would carry `dev`'s unreleased work.
 
 ## 4. Execution

@@ -38,6 +38,11 @@ Thumbs.db
 src-tauri/target/
 coverage/
 
+# Pages site build (scripts/pages/build-site.ts)
+_site/
+.pages-cache/
+.pages-work/
+
 # VS Code extension build
 vscode/out/
 vscode/out-test/
