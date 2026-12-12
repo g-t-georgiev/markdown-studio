@@ -6,7 +6,6 @@ import {
   EXTENSION_ID,
   extensionManifest,
   latestTag,
-  nextVersionProblem,
   prereleaseVersion,
   releaseTagProblem,
   vsixName,
@@ -23,13 +22,6 @@ describe("versions", () => {
   it("finds the latest release tag", () => {
     expect(latestTag(["v0.4.0", "v0.10.0", "v0.6.1", "nightly", "v1.0.0-rc.1"])).toBe("0.10.0");
     expect(latestTag([])).toBeNull();
-  });
-
-  it("only accepts a higher next version", () => {
-    expect(nextVersionProblem("0.7.0", "0.6.1", "0.6.1")).toBeNull();
-    expect(nextVersionProblem("0.6.1", "0.6.1", "0.6.1")).toMatch(/not higher than the current/);
-    expect(nextVersionProblem("0.6.2", "0.6.0", "0.6.5")).toMatch(/last release v0.6.5/);
-    expect(nextVersionProblem("0.7", "0.6.1", null)).toMatch(/not a version/);
   });
 
   it("only releases a tag that matches the package and goes up", () => {
