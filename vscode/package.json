@@ -2,18 +2,47 @@
   "name": "markdown-studio",
   "displayName": "Markdown Studio",
   "version": "0.0.0",
-  "description": "Preview and edit Markdown with GitHub alerts, Obsidian callouts, math, Mermaid and a platform compatibility analyzer.",
+  "description": "Markdown editor and live preview with GitHub alerts, Obsidian callouts, math, Mermaid and export, plus a checker that shows what won't render on GitHub, GitLab, Obsidian and more.",
   "categories": [
+    "Linters",
     "Other",
     "Visualization"
   ],
   "keywords": [
+    "admonitions",
+    "callouts",
+    "commonmark",
+    "compatibility",
+    "diagrams",
+    "editor",
+    "export",
+    "footnotes",
+    "gfm",
+    "github",
+    "github alerts",
+    "gitlab",
+    "html",
     "katex",
+    "latex",
+    "lint",
     "markdown",
+    "markdown editor",
+    "markdown preview",
+    "math",
+    "md",
     "mermaid",
     "obsidian",
-    "preview"
+    "pandoc",
+    "pdf",
+    "preview",
+    "split view",
+    "vitepress",
+    "wiki links"
   ],
+  "homepage": "https://g-t-georgiev.github.io/markdown-studio/branch/main/",
+  "bugs": {
+    "url": "https://github.com/g-t-georgiev/markdown-studio/issues"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -183,8 +212,13 @@
     "onStartupFinished"
   ],
   "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#0969da",
+    "theme": "dark"
+  },
   "engines": {
     "vscode": "^1.90.0"
   },
-  "//": "Extension manifest template. The build copies it into vscode/out with the product version from the root package.json. Never change publisher or name: they are the extension's identity, and a different one installs as a separate extension instead of updating this one."
+  "//": "Extension manifest template. The build copies it into vscode/out with the product version from the root package.json. Never change publisher or name: they are the extension's identity, and a different one installs as a separate extension instead of updating this one.",
+  "pricing": "Free"
 }

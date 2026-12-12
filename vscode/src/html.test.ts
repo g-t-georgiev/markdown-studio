@@ -27,6 +27,11 @@ describe("the webview page", () => {
     expect(html).toContain("default-src 'none'");
   });
 
+  it("lets export read images back from object URLs, and nothing else from elsewhere", () => {
+    const connect = /connect-src ([^;"]*)/.exec(html)?.[1];
+    expect(connect).toBe("https://*.vscode-cdn.net blob:");
+  });
+
   it("makes a different nonce each time", () => {
     expect(makeNonce()).toMatch(/^[0-9a-f]{32}$/);
     expect(makeNonce()).not.toBe(makeNonce());
