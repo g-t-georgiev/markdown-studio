@@ -92,9 +92,17 @@ In Chrome or Edge, install Markdown Studio from the address bar to get its own w
 
 ## Branch previews on GitHub Pages
 
-`.github/workflows/pages.yml` builds every pushed branch with a relative base into the `gh-pages` branch at `branch/<name>/` (slashes become dashes), prunes deleted branches and refreshes `branches.json` (`scripts/pages-publish.sh`). It then deploys `gh-pages` to GitHub Pages. The landing page (`pages/index.html`) lists the active branches with their latest commit and links to each build. The released app is at [`branch/main/`](https://g-t-georgiev.github.io/markdown-studio/branch/main/).
+`.github/workflows/pages.yml` publishes the web app to GitHub Pages: the site root is a landing page (`pages/index.html`) listing every active branch with its latest commit, and each branch's build is served from `branch/<name>/` (slashes become dashes: `feature/x` is at `branch/feature-x/`). The released app is at [`branch/main/`](https://g-t-georgiev.github.io/markdown-studio/branch/main/).
 
-One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**, and let the `github-pages` environment deploy from every branch.
+Every deploy assembles the whole site with `scripts/pages/build-site.ts` and uploads it as an artifact, so deleted branches disappear and nothing is committed to git. Each branch is checked out into its own worktree and built with a relative base; one that fails to build is listed as failed. The landing page reads `branches.json`, and each build has a `build.json` with the commit it was built from.
+
+Builds are cached by commit: `.pages-cache/<sha>/` holds a branch's built site and a `build.json` with what it was built from, and the workflow persists that folder with `actions/cache` (each run saves a new entry and the next restores the newest). A branch whose commit and Bun version match a cached build is copied instead of built; the log says `built` or `reused` for each branch. Failed builds are never cached, the working tree of a local preview is always built, and after every run entries for commits that no branch points at any more are deleted. `PAGES_CACHE_DIR` moves the cache, `PAGES_CACHE=0` turns it off, and bumping `CACHE_FORMAT` in the script invalidates every entry (do that when the build recipe in the script changes).
+
+The site is always built on `main`: a push to any other branch, and a branch deletion, dispatches the workflow on `main`, and pushes to `main` run it directly. `main` and `dev` are listed first.
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The `github-pages` environment only has to accept deployments from `main`.
+
+Preview locally: `PAGES_LOCAL=1 bun run pages:build` builds your local branches into `_site/` (the checked-out branch from the working tree, uncommitted changes included). Serve `_site/` from any static server; the builds use relative asset URLs, so they work under any path.
 
 ## Building the web app
 
@@ -202,11 +210,10 @@ Run `bun run hooks:install` once per clone; it sets `core.hooksPath` in the clon
   - **Check, test and build**: `check`, the unit tests and `build:web`, then it packs the extension and uploads the `.vsix` as an artifact.
   - **VS Code host tests**: `test:vscode` under `xvfb-run`.
   - **VS Code host tests (Insiders, may fail)**: the same tests on Insiders, as an early warning. It never fails the run and leaves a warning instead.
-- **`pages.yml`** publishes branch previews (above).
-- **`pages-squash.yml`** runs weekly (from the default branch, `dev`) or on demand with `gh workflow run pages-squash.yml`. It replaces the `gh-pages` history with one commit of the same tree, so clones stay small. Its force push only lands if `gh-pages` has not moved since it was read, so it never drops a preview, and nothing is redeployed.
+- **`pages.yml`** publishes branch previews (above): on `main` it builds and deploys the whole site; on any other branch, and on a branch deletion, it only asks `main` to.
 - **`desktop.yml`**: a pull request that touches the shell or its build gets one Linux debug compile without installers. Pushes to `dev` and `main` (and manual runs) build the installers on Windows, macOS and Linux and upload them as artifacts.
 - **`release.yml`**: release-please, packaging, GitHub Releases, store publishing and pre-releases (above).
-- **`sync-dev.yml`**: after every push to `main`, brings `dev` up to date. It fast-forwards when `dev` has nothing new, otherwise it makes a `chore: merge main into dev` merge commit, and then it starts the `dev` preview build. A conflict fails the job; then open a `main` → `dev` pull request.
+- **`sync-dev.yml`**: after every push to `main`, brings `dev` up to date. It fast-forwards when `dev` has nothing new, otherwise it makes a `chore: merge main into dev` merge commit, and then it requests a Pages site build on `main`, which updates the `dev` preview. A conflict fails the job; then open a `main` → `dev` pull request.
 
 Line endings are LF everywhere (`.gitattributes`: `* text=auto eol=lf`), whatever `core.autocrlf` is set to.
 
