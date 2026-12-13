@@ -11,12 +11,10 @@ name: CI
 # requires; the other jobs may be skipped and must not be required. The Insiders job is
 # an early warning and stays out of it.
 #
-# workflow_dispatch runs everything on the chosen branch. The Release workflow uses it for
-# release-please's "chore(release): vX.Y.Z" PR: that branch is pushed with GITHUB_TOKEN,
-# which starts no pull_request or push runs, so release.yml dispatches this workflow on the
-# PR's branch instead, and its checks land on the PR's head commit. `gh workflow run` needs
-# workflow_dispatch in this file on the default branch (dev). Closing and reopening the PR
-# by hand is the fallback.
+# workflow_dispatch runs everything on the chosen branch, for running CI by hand. Its checks
+# are not counted for a pull request, even on the same commit: release-please's
+# "chore(release): vX.Y.Z" PR gets its "CI result" check from the pull_request run, which
+# GitHub holds until someone approves it (see release.yml).
 on:
   push:
     branches: [main, dev]
