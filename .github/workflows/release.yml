@@ -193,7 +193,7 @@ jobs:
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
 
       - if: steps.kind.outputs.kind == 'prerelease'
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           sparse-checkout: .github/scripts
 
@@ -235,14 +235,20 @@ jobs:
       TAG: ${{ needs.prepare.outputs.tag }}
     steps:
       # A release builds exactly what was tagged.
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.prepare.outputs.tag || github.sha }}
           fetch-depth: 0
 
+      # Vite+ needs Node >= 22.18.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Reads the Bun version from "packageManager" in package.json.
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version-file: package.json
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -283,14 +289,14 @@ jobs:
             bun run build:extension --marketplace --pre-release --version "$VERSION"
           fi
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: env.KIND == 'release'
         with:
           name: vsix-github
           path: vscode/markdown-studio-${{ steps.version.outputs.version }}.vsix
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: vsix-marketplace
           path: vscode/markdown-studio-${{ steps.version.outputs.version }}-marketplace.vsix
@@ -305,7 +311,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: vsix-github
 
@@ -335,11 +341,11 @@ jobs:
     env:
       VSIX: markdown-studio-${{ needs.package.outputs.version }}-marketplace.vsix
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: vsix-marketplace
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -364,11 +370,11 @@ jobs:
       # extension. Delete the secret afterwards; later releases use trusted publishing.
       FIRST_PUBLISH_TOKEN: ${{ secrets.OVSX_PAT }}
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: vsix-marketplace
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
