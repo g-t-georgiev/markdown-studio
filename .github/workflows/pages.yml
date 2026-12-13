@@ -51,13 +51,19 @@ jobs:
     outputs:
       artifact: ${{ steps.artifact.outputs.name }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
+      # Vite+ needs Node >= 22.18.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Reads the Bun version from "packageManager" in package.json.
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version-file: package.json
 
       - name: Fetch all branches
         run: git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'

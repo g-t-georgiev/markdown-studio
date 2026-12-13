@@ -56,7 +56,7 @@ The repository ships three targets built from a shared TypeScript toolchain powe
 
 ## Prerequisites
 
-- [Bun](https://bun.sh/) `1.4.4` (declared in `package.json`'s `devEngines.packageManager`; on Windows: `powershell -c "irm bun.sh/install.ps1 | iex"`)
+- [Bun](https://bun.sh/) `1.4.5` (pinned in `package.json`'s `packageManager`, which the workflows read too; on Windows: `powershell -c "irm bun.sh/install.ps1 | iex"`)
 - [VS Code](https://code.visualstudio.com/) `>= 1.90` for the extension (its `engines.vscode`)
 - For the desktop app only: [Rust](https://www.rust-lang.org/tools/install) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform
 
