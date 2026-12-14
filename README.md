@@ -185,7 +185,7 @@ In progress: a thin Tauri 2 shell (`src-tauri/`, `src/tauri/`) over the same app
 | `bun run check`           | Vite+ (`vp check`: Oxfmt, Oxlint, tsc)       | Format, lint and type-check; must pass before committing                                       |
 | `bunx vp test run`        | Vite+ Vitest                                 | Unit tests, once                                                                               |
 | `bun run test`            | Vite+ Vitest (`vp test`)                     | Unit tests in watch mode                                                                       |
-| `bun run test:vscode`     | `@vscode/test-cli` + `@vscode/test-electron` | Builds the extension and its Mocha host tests, then runs them in a downloaded VS Code          |
+| `bun run test:host`       | `@vscode/test-cli` + `@vscode/test-electron` | Builds the extension and its Mocha host tests, then runs them in a downloaded VS Code          |
 | `bun run test:smoke`      | DevTools protocol (`vscode/test/smoke/`)     | Drives the built extension in a real VS Code window with real input, three themes, screenshots |
 | `bun run build:web`       | `tsc` + Vite+ (Rolldown)                     | Production build of the web app into `dist/`                                                   |
 | `bun run build:extension` | `vite-plus/pack` + `@vscode/vsce`            | Packs the extension (`--marketplace`, `--pre-release`, `--version`, `--tests`)                 |
@@ -193,7 +193,7 @@ In progress: a thin Tauri 2 shell (`src-tauri/`, `src/tauri/`) over the same app
 | `bun run hooks:install`   | Vite+ (`vp hooks enable`)                    | Enables the Git hooks below in this clone (sets `core.hooksPath`)                              |
 | `bun run hooks:status`    | Vite+ (`vp hooks status`)                    | Shows whether the Git hooks are enabled and where they run from                                |
 
-`test:vscode` downloads VS Code into `.vscode-test/` on first run (git-ignored) and briefly opens a window. Set `VSCODE_TEST_VERSION=insiders` to run the same tests on VS Code Insiders. `test:smoke` writes its screenshots to `test-results/vscode-smoke/`.
+`test:host` downloads VS Code into `.vscode-test/` on first run (git-ignored) and briefly opens a window. Set `VSCODE_TEST_VERSION=insiders` to run the same tests on VS Code Insiders. `test:smoke` writes its screenshots to `test-results/vscode-smoke/`.
 
 ### Git hooks
 
@@ -210,9 +210,9 @@ Run `bun run hooks:install` once per clone; it sets `core.hooksPath` in the clon
   - **Detect code changes**: decides whether anything besides docs changed. Docs are Markdown files, `docs/`, `LICENSE`, `.claude/` and `.agent/`; Markdown under `src/` and `vscode/` (the shipped `README.md` and `CHANGELOG.md`, test fixtures) counts as code, and so do workflow edits, an empty diff and a manual run. The jobs below run only for code changes.
   - **Docs format**: `vp fmt --check`, only for docs-only changes.
   - **Check, test and build**: `check`, the unit tests and `build:web`, then it packs the extension and uploads the `.vsix` as an artifact.
-  - **VS Code host tests**: `test:vscode` under `xvfb-run`.
-  - **VS Code host tests (Insiders, may fail)**: the same tests on Insiders, as an early warning. It never fails the run and leaves a warning instead.
-  - **CI result**: always runs and fails only when a job above (Insiders aside) failed or was cancelled; skipped jobs pass. It is the one check to require (the "Require CI" ruleset on `main`).
+  - **VS Code host tests**: `test:host` under `xvfb-run`.
+  - **CI result**: always runs and fails only when a job above failed or was cancelled; skipped jobs pass. It is the one check to require (the "Require CI" ruleset on `main`).
+- **`insiders.yml`** runs the host tests on VS Code Insiders weekly (Mondays), on pushes to `dev` and by hand, never on pull requests: an early warning that leaves a warning on the run and its summary instead of failing it.
 - **`pages.yml`** publishes branch previews (above): on `main` it builds and deploys the whole site; on any other branch, and on a branch deletion, it only asks `main` to.
 - **`desktop.yml`**: a pull request that touches the shell or its build gets one Linux debug compile without installers. Pushes to `dev` and `main` (and manual runs) build the installers on Windows, macOS and Linux and upload them as artifacts.
 - **`release.yml`**: release-please, packaging, GitHub Releases, store publishing and pre-releases (above). A pre-release waits for **CI result** to pass on its commit (`.github/scripts/wait-for-ci.sh`). Release-please updates its PR with `GITHUB_TOKEN`, so GitHub holds the PR's CI run until someone with write access clicks **Approve workflows to run**; **Ask for approval of the release PR's CI run** says so in a comment on the PR, with a link to the held run.

@@ -5,7 +5,7 @@
  *   bun run build:extension && bun vscode/store/capture.ts
  *
  * Installs the packed extension (vscode/markdown-studio-<version>.vsix) into a fresh profile
- * per screenshot of the VS Code that `test:vscode` downloads, opens vscode/store/sample.md and drives the window over the
+ * per screenshot of the VS Code that `test:host` downloads, opens vscode/store/sample.md and drives the window over the
  * DevTools protocol (the smoke test's client, vscode/test/smoke/cdp.ts). The README links to
  * the committed PNGs on raw.githubusercontent.com (dev branch), so they never go into the
  * .vsix: commit them after regenerating.

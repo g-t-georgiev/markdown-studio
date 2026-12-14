@@ -151,7 +151,7 @@ Done in step 7:
 
 Automated since v0.7.1 (run in a downloaded VS Code; `.vscode-test/`):
 
-- `bun run test:vscode` (`vscode/test/host/`, also in CI): every contributed command is registered; a release .vsix installs from where updates download it (and not from a `vscode-userdata:` URI); Open in Markdown Studio; compatibility and link problems from the webview, at the right place, following edits made in VS Code; quick fixes apply; a CRLF file outside the workspace; the `markdownStudio.problems` setting; closing the tab clears its problems.
+- `bun run test:host` (`vscode/test/host/`, also in CI): every contributed command is registered; a release .vsix installs from where updates download it (and not from a `vscode-userdata:` URI); Open in Markdown Studio; compatibility and link problems from the webview, at the right place, following edits made in VS Code; quick fixes apply; a CRLF file outside the workspace; the `markdownStudio.problems` setting; closing the tab clears its problems.
 - `bun run test:smoke` (`vscode/test/smoke/`, real keyboard and mouse input, local only): `markdownStudio.defaultMode`; typing, Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z, Ctrl+S and the unsaved marker; a CRLF file edited in place stays CRLF; dark, light and high-contrast themes; no CSP violations or console errors.
 
 The rest still needs a person. Install the `.vsix` and open a folder with a few linked notes, an image, and a CRLF file.

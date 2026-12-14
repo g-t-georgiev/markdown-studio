@@ -1,5 +1,5 @@
 /// <reference types="mocha" />
-// Runs inside VS Code (`bun run test:vscode`), against the built extension: the webview really
+// Runs inside VS Code (`bun run test:host`), against the built extension: the webview really
 // renders, analyses and talks to the extension, so these check the whole loop.
 import * as assert from "node:assert";
 import { mkdtempSync, writeFileSync } from "node:fs";

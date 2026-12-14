@@ -14,7 +14,7 @@
     "build:desktop": "tauri build",
     "pages:build": "bun run scripts/pages/build-site.ts",
     "tauri": "tauri",
-    "test:vscode": "bun run build:extension --tests && vscode-test --config vscode/.vscode-test.mjs",
+    "test:host": "bun run build:extension --tests && vscode-test --config vscode/.vscode-test.mjs",
     "test:smoke": "bun run build:extension && bun vscode/test/smoke/smoke.ts",
     "hooks:install": "vp hooks enable",
     "hooks:status": "vp hooks status"
