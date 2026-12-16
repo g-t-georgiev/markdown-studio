@@ -1,6 +1,6 @@
 /// <reference types="mocha" />
 // Installing a release .vsix the way the update check and Install Another Version… do, in a
-// real VS Code (`bun run test:vscode`, which packs the .vsix first).
+// real VS Code (`bun run test:host`, which packs the .vsix first).
 import * as assert from "node:assert";
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

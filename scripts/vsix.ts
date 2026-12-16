@@ -83,7 +83,7 @@ execFileSync(
 );
 console.log(`\nvscode/${file}`);
 
-// The host tests (`bun run test:vscode`), not part of the package: .cjs, since the root
+// The host tests (`bun run test:host`), not part of the package: .cjs, since the root
 // package.json is an ES module one.
 if (process.argv.includes("--tests")) {
   const dir = at("vscode/test/host");
