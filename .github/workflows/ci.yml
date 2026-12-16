@@ -179,7 +179,7 @@ jobs:
       # Builds the extension and its tests, then runs them inside a downloaded VS Code.
       # Linux runners have no display, so VS Code runs under a virtual X server.
       - name: Run the host tests
-        run: xvfb-run -a bun run test:vscode
+        run: xvfb-run -a bun run test:host
 
   # The one check to require. Skipped jobs (docs-only or code-only paths) count as passed.
   ci-ok:
