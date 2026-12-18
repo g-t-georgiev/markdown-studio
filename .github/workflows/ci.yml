@@ -152,7 +152,8 @@ jobs:
           name: markdown-studio-vsix
           path: vscode/*.vsix
           if-no-files-found: error
-          retention-days: 30
+          # Artifacts are only for debugging failed runs; keep them briefly to save Actions storage.
+          retention-days: 2
 
   vscode:
     name: VS Code host tests
