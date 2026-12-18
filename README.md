@@ -235,7 +235,7 @@ Line endings are LF everywhere (`.gitattributes`: `* text=auto eol=lf`), whateve
 
 Project rules for AI coding agents:
 
-- `CLAUDE.md`: stack, commands, branching and merge policy, CI, architecture and gotchas
+- `AGENTS.md`: commands, branching and merge policy, releases and CI (the block from the template), then this project's layout, architecture and gotchas. `CLAUDE.md` imports it for Claude Code.
 - Skills in `.agents/skills/` (the cross-tool location), mirrored in `.claude/skills/` for Claude Code: `conventional-branch`, `conventional-commits`, `conventional-comments` and `vscode-extension-architect`. They come from the template: edit them there, or edit `.agents/skills/` and run `bun run skills:sync`; a test fails when the two copies differ.
 
 ---
