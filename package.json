@@ -12,6 +12,7 @@
     "test": "vp test",
     "build:extension": "bun scripts/build-extension.ts",
     "build:desktop": "tauri build",
+    "dev:desktop": "tauri dev",
     "skills:sync": "bun scripts/skills.ts",
     "pages:build": "bun run scripts/pages/build-site.ts",
     "tauri": "tauri",

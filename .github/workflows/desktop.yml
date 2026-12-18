@@ -1,34 +1,46 @@
 name: Desktop
 
-# Compiles the desktop shell (src-tauri/). Rust is needed only here and on a machine that runs
-# `bun run tauri dev`; see docs/tauri-plan.md.
+# The tauri module: compiles the desktop app (src-tauri/, around the web app). Rust is
+# needed only here and on a machine that runs `bun run dev:desktop`.
 #
-# - Pull requests that touch the shell or its build: one quick Linux compile (debug, no
-#   installers), a few minutes cheaper than a release build.
-# - Pushes to dev and main that touch the app, and manual runs: release builds with installers
-#   on Windows, macOS and Linux, uploaded as artifacts.
-# Work branches don't run it on push: their pull request does.
+# - Pull requests that touch the app or its build: one quick Linux compile (debug, no installers).
+# - Pushes to dev: the same compile, which saves the debug cache pull requests start from.
+# - Pushes to dev and main, and manual runs: release builds with installers on Windows, macOS and
+#   Linux, uploaded as artifacts.
+#
+# What counts as a change to the app: everything except documentation, the extension (extension/),
+# the agent files and the other workflows, so the triggers fit any project's layout. Markdown under
+# src/ is the app's (sample documents, say). Patterns apply in order: a later one re-includes.
+#
+# Caches: pull requests only restore them; dev, main and manual runs save them. A cache saved by a
+# pull request is visible to that pull request only, and the 10 GB limit fills fast otherwise.
 
 on:
   push:
     branches: [main, dev]
     paths:
+      - "**"
+      - "!**/*.md"
+      - "!docs/**"
+      - "!LICENSE"
+      - "!.claude/**"
+      - "!.agents/**"
+      - "!extension/**"
+      - "!.github/**"
       - "src/**"
-      - "src-tauri/**"
-      - "public/**"
-      - "index.html"
-      - "package.json"
-      - "bun.lock"
-      - "tsconfig.json"
-      - "vite.config.ts"
       - ".github/workflows/desktop.yml"
   pull_request:
+    # The same list as for push.
     paths:
-      - "src-tauri/**"
-      - "src/tauri/**"
-      - "package.json"
-      - "bun.lock"
-      - "vite.config.ts"
+      - "**"
+      - "!**/*.md"
+      - "!docs/**"
+      - "!LICENSE"
+      - "!.claude/**"
+      - "!.agents/**"
+      - "!extension/**"
+      - "!.github/**"
+      - "src/**"
       - ".github/workflows/desktop.yml"
   workflow_dispatch:
 
@@ -40,9 +52,9 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  compile:
     name: Compile (Linux, debug)
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.ref_name == 'dev'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -54,34 +66,32 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential file libxdo-dev \
             libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
 
-      # Vite+ needs Node >= 22.18.
       - uses: actions/setup-node@v7
         with:
           node-version: 22
 
-      # Reads the Bun version from "packageManager" in package.json.
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
 
       - uses: dtolnay/rust-toolchain@stable
 
-      # Its own cache: debug artifacts share nothing with the release builds'.
+      # Its own key: debug artifacts share nothing with the release builds'.
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
           key: debug
+          save-if: ${{ github.event_name != 'pull_request' }}
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Builds the web app first (beforeBuildCommand), then the shell; no installers.
+      # Builds the web app first (beforeBuildCommand), then the app; no installers.
       - name: Compile the desktop app
         run: bun run tauri build --debug --no-bundle
 
-  # No `name:` built from the matrix: a skipped matrix job (every PR) is never expanded, so
-  # it would show as "Build (${{ matrix.os }})". Unnamed, runs show as "installers (<os>)"
-  # and a skipped one as "installers".
+  # No `name:` built from the matrix: a skipped matrix job (every pull request) is never expanded,
+  # so it would show as "Installers (${{ matrix.os }})".
   installers:
     if: github.event_name != 'pull_request'
     strategy:
@@ -100,12 +110,10 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential file libxdo-dev \
             libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
 
-      # Vite+ needs Node >= 22.18.
       - uses: actions/setup-node@v7
         with:
           node-version: 22
 
-      # Reads the Bun version from "packageManager" in package.json.
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
@@ -119,14 +127,14 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Builds the web app first (beforeBuildCommand), then the shell and its installers.
+      # Builds the web app first (beforeBuildCommand), then the app and its installers.
       - name: Build the desktop app
         run: bun run build:desktop
 
       - name: Upload the installers
         uses: actions/upload-artifact@v7
         with:
-          name: markdown-studio-desktop-${{ runner.os }}
+          name: desktop-${{ runner.os }}
           path: |
             src-tauri/target/release/bundle/nsis/*.exe
             src-tauri/target/release/bundle/msi/*.msi
