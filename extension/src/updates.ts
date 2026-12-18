@@ -198,7 +198,7 @@ async function pickVersion(installed: string): Promise<void> {
  */
 export function vsixDownloadUri(version: string): vscode.Uri {
   return vscode.Uri.file(
-    join(tmpdir(), "markdown-studio-updates", `markdown-studio-${version}.vsix`),
+    join(tmpdir(), "markdown-studio-updates", `markdown-studio-editor-${version}.vsix`),
   );
 }
 

@@ -15,7 +15,7 @@ const release = {
   html_url: "https://github.com/o/r/releases/tag/v0.8.0",
   assets: [
     { name: "notes.txt", browser_download_url: "https://x/notes.txt" },
-    { name: "markdown-studio-0.8.0.vsix", browser_download_url: "https://x/m.vsix" },
+    { name: "markdown-studio-editor-0.8.0.vsix", browser_download_url: "https://x/m.vsix" },
   ],
 };
 
@@ -54,7 +54,7 @@ describe("update check", () => {
       ...release,
       assets: [
         {
-          name: "markdown-studio-0.8.0-marketplace.vsix",
+          name: "markdown-studio-editor-0.8.0-marketplace.vsix",
           browser_download_url: "https://x/mp.vsix",
         },
         ...release.assets,
