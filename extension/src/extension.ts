@@ -10,8 +10,10 @@ import { offerLegacyUninstall } from "./legacy.ts";
 const VIEW_TYPE = "markdownStudio.editor";
 
 export function activate(context: vscode.ExtensionContext): void {
+  // While the old extension is installed it owns the same commands and editor: registering them
+  // again throws, so offer to remove it and start nothing else until the window reloads.
+  if (offerLegacyUninstall()) return;
   startUpdateChecks(context);
-  offerLegacyUninstall();
   const problems = new Problems();
   const editor = new MarkdownStudioEditor(context, problems);
   context.subscriptions.push(
