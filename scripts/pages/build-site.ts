@@ -278,8 +278,9 @@ function buildBranch(branch: Branch): Branch {
       git("worktree", "add", "--force", "--detach", dir, branch.sha);
       run("bun", ["install", "--frozen-lockfile"], dir);
     }
-    // build:web with a relative base, so the build works under any path.
-    run("bun", ["x", "tsc"], dir);
+    // build:web with a relative base, so the build works under any path. `tsc -b` builds the
+    // referenced projects first; on a branch with one plain tsconfig it is a plain check.
+    run("bun", ["x", "tsc", "-b"], dir);
     run("bun", ["x", "vp", "build", "--base", "./"], dir);
     const dist = path.join(dir, "dist");
     if (!fs.existsSync(path.join(dist, "index.html"))) throw new Error("no dist/index.html");

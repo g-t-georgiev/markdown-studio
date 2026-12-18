@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build:web": "tsc && vp build",
+    "build:web": "tsc -b && vp build",
     "preview": "vp preview",
     "check": "vp check && tsc -b",
     "test": "vp test",
