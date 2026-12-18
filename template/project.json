@@ -2,7 +2,7 @@
   "templateVersion": "1.1.2",
   "publisher": "g-t-georgiev",
   "name": "markdown-studio",
-  "displayName": "Markdown Studio",
+  "displayName": "Markdown Studio Editor",
   "openVsxNamespace": "g-t-georgiev",
   "repository": "g-t-georgiev/markdown-studio",
   "modules": [

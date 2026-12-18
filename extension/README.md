@@ -1,4 +1,4 @@
-# Markdown Studio
+# Markdown Studio Editor
 
 **See your Markdown the way GitHub, Obsidian and GitLab will show it, and find out where it won't render, before you publish.**
 
