@@ -2,6 +2,17 @@
 
 New releases are added here by release-please from the Conventional Commits merged since the release before. Earlier releases (up to 0.10.2) are described on [GitHub Releases](https://github.com/g-t-georgiev/markdown-studio/releases).
 
+## [0.12.0](https://github.com/g-t-georgiev/markdown-studio/compare/v0.11.2...v0.12.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **vscode:** rename the extension to markdown-studio-editor ([#124](https://github.com/g-t-georgiev/markdown-studio/issues/124))
+
+### Bug Fixes
+
+* **vscode:** rename the extension to markdown-studio-editor ([#124](https://github.com/g-t-georgiev/markdown-studio/issues/124)) ([f1897f5](https://github.com/g-t-georgiev/markdown-studio/commit/f1897f55bee78dcb50c21569cfd22107d372f988))
+
 ## [0.11.2](https://github.com/g-t-georgiev/markdown-studio/compare/v0.11.1...v0.11.2) (2026-12-18)
 
 
