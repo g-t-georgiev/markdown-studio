@@ -42,7 +42,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Docs-only: Markdown files, docs/, LICENSE, .claude/ and .agent/. Markdown under src/
+      # Docs-only: Markdown files, docs/, LICENSE, .claude/ and .agents/. Markdown under src/
       # (the sample document) and vscode/ (README.md and CHANGELOG.md ship in the .vsix, test
       # fixtures, the store sample) is code. Anything else, workflow edits included, counts
       # as code. A dispatched run (no diff range), a push without a usable `before` commit (a
@@ -76,7 +76,7 @@ jobs:
             case "$file" in
               "") ;;
               src/* | vscode/*) code=true ;;
-              *.md | docs/* | LICENSE | .claude/* | .agent/*) ;;
+              *.md | docs/* | LICENSE | .claude/* | .agents/*) ;;
               *) code=true ;;
             esac
           done <<< "$files"
@@ -85,10 +85,11 @@ jobs:
           echo "code=$code"
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
-  # Docs-only changes still get the formatter, which covers Markdown and JSON; code changes
-  # run it in `verify` (`bun run check`).
+  # Docs-only changes still get the checks that read documentation: the formatter (Markdown and
+  # JSON) and the test that keeps the .claude/skills mirror equal to .agents/skills (skills are
+  # docs-only changes that can drift). Code changes run both in `verify`.
   docs:
-    name: Docs format
+    name: Docs format and skill mirror
     needs: changes
     if: needs.changes.outputs.code == 'false'
     runs-on: ubuntu-latest
@@ -111,6 +112,9 @@ jobs:
 
       - name: Format
         run: bunx vp fmt --check
+
+      - name: Skill mirror
+        run: bunx vp test run scripts/skills.test.ts
 
   verify:
     name: Check, test and build

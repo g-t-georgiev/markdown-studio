@@ -207,8 +207,8 @@ Run `bun run hooks:install` once per clone; it sets `core.hooksPath` in the clon
 ### Continuous Integration
 
 - **`ci.yml`** runs on every pull request, on pushes to `dev` and `main`, and by hand (`workflow_dispatch`).
-  - **Detect code changes**: decides whether anything besides docs changed. Docs are Markdown files, `docs/`, `LICENSE`, `.claude/` and `.agent/`; Markdown under `src/` and `vscode/` (the shipped `README.md` and `CHANGELOG.md`, test fixtures) counts as code, and so do workflow edits, an empty diff and a manual run. The jobs below run only for code changes.
-  - **Docs format**: `vp fmt --check`, only for docs-only changes.
+  - **Detect code changes**: decides whether anything besides docs changed. Docs are Markdown files, `docs/`, `LICENSE`, `.claude/` and `.agents/`; Markdown under `src/` and `vscode/` (the shipped `README.md` and `CHANGELOG.md`, test fixtures) counts as code, and so do workflow edits, an empty diff and a manual run. The jobs below run only for code changes.
+  - **Docs format and skill mirror**: `vp fmt --check` and the skill-mirror test, only for docs-only changes.
   - **Check, test and build**: `check`, the unit tests and `build:web`, then it packs the extension and uploads the `.vsix` as an artifact.
   - **VS Code host tests**: `test:host` under `xvfb-run`.
   - **CI result**: always runs and fails only when a job above failed or was cancelled; skipped jobs pass. It is the one check to require (the "Require CI" ruleset on `main`).
@@ -225,7 +225,7 @@ Line endings are LF everywhere (`.gitattributes`: `* text=auto eol=lf`), whateve
 ## Branching and conventions
 
 - `main` is the release branch and `dev` the integration branch. Both change only through pull requests.
-- Work happens on short-lived branches from an up-to-date `dev`, named per [Conventional Branch](https://conventional-branch.github.io) (`feature/…`, `fix/…`, `hotfix/…`, `release/…`, `chore/…`). Each one is **squash-merged** back into `dev`, and the pull request title, a [Conventional Commit](https://www.conventionalcommits.org) header, becomes the commit.
+- Work happens on short-lived branches from an up-to-date `dev`, named per [Conventional Branch](https://conventional-branch.github.io) (`feature/…`, `fix/…`, `hotfix/…`, `chore/…`; no `release/…`: release-please releases). Each one is **squash-merged** back into `dev`, and the pull request title, a [Conventional Commit](https://www.conventionalcommits.org) header, becomes the commit.
 - `dev` goes into `main` through a `chore: merge dev into main` pull request (**merge commit**, never squash). A `hotfix/` branch starts from `main` and is squash-merged into it.
 - Review comments follow [Conventional Comments](https://conventionalcomments.org).
 
@@ -236,9 +236,7 @@ Line endings are LF everywhere (`.gitattributes`: `* text=auto eol=lf`), whateve
 Project rules for AI coding agents:
 
 - `CLAUDE.md`: stack, commands, branching and merge policy, CI, architecture and gotchas
-- `.claude/skills/conventional-branch/SKILL.md`
-- `.claude/skills/conventional-commits/SKILL.md`
-- `.claude/skills/conventional-comments/SKILL.md`
+- Skills in `.agents/skills/` (the cross-tool location), mirrored in `.claude/skills/` for Claude Code: `conventional-branch`, `conventional-commits`, `conventional-comments` and `vscode-extension-architect`. They come from the template: edit them there, or edit `.agents/skills/` and run `bun run skills:sync`; a test fails when the two copies differ.
 
 ---
 
