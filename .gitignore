@@ -17,7 +17,7 @@ dist-ssr
 !.vscode/extensions.json
 !.vscode/launch.json
 !.vscode/tasks.json
-!vscode/test/fixtures/.vscode/settings.json
+!extension/test/fixtures/.vscode/settings.json
 .idea
 # Claude Code's local preview servers
 .claude/launch.json
@@ -44,8 +44,7 @@ _site/
 .pages-work/
 
 # VS Code extension build
-vscode/out/
-vscode/out-test/
+dist-extension/
 .vscode-test/
 test-results/
 *.vsix

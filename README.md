@@ -2,12 +2,12 @@
 
 **Markdown Studio** is a Markdown editor and previewer with **VS Code-grade editing**, the **richest practical Markdown dialect support** (GitHub, Obsidian, Pandoc, VitePress) and a live **Platform Compatibility Analyzer** that tells you where your document will render correctly and fixes what won't. It is written in strict TypeScript, with **CodeMirror 6** for editing and a **unified** (remark/rehype) pipeline for the preview.
 
-![Markdown Studio in VS Code: the Markdown source beside its preview](vscode/store/split-dark.png)
+![Markdown Studio in VS Code: the Markdown source beside its preview](extension/store/split-dark.png)
 
 The repository ships three targets built from a shared TypeScript toolchain powered by **Bun** and **Vite+** (`vp`):
 
 1. **Web app (`src/`)**: the editor in the browser, installable as a PWA, with folder support in Chrome and Edge. Every branch is published to GitHub Pages.
-2. **VS Code extension (`vscode/`)**: Markdown Studio as a custom editor for `.md` files, with two-way sync to the VS Code document, the Problems panel and export.
+2. **VS Code extension (`extension/`)**: Markdown Studio as a custom editor for `.md` files, with two-way sync to the VS Code document, the Problems panel and export.
 3. **Desktop app (`src-tauri/`, in progress)**: a Tauri 2 shell over the same app, with native installers for Windows, macOS and Linux.
 
 ## Features
@@ -56,7 +56,7 @@ The repository ships three targets built from a shared TypeScript toolchain powe
 
 ## Prerequisites
 
-- [Bun](https://bun.sh/) `1.4.4` (declared in `package.json`'s `devEngines.packageManager`; on Windows: `powershell -c "irm bun.sh/install.ps1 | iex"`)
+- [Bun](https://bun.sh/) `1.4.5` (pinned in `package.json`'s `packageManager`, which the workflows read too; on Windows: `powershell -c "irm bun.sh/install.ps1 | iex"`)
 - [VS Code](https://code.visualstudio.com/) `>= 1.90` for the extension (its `engines.vscode`)
 - For the desktop app only: [Rust](https://www.rust-lang.org/tools/install) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform
 
@@ -92,11 +92,11 @@ In Chrome or Edge, install Markdown Studio from the address bar to get its own w
 
 ## Branch previews on GitHub Pages
 
-`.github/workflows/pages.yml` publishes the web app to GitHub Pages: the site root is a landing page (`pages/index.html`) listing every active branch with its latest commit, and each branch's build is served from `branch/<name>/` (slashes become dashes: `feature/x` is at `branch/feature-x/`). The released app is at [`branch/main/`](https://g-t-georgiev.github.io/markdown-studio/branch/main/).
+`.github/workflows/pages.yml` publishes the web app to GitHub Pages: the site root is a landing page listing every active branch with its latest commit, and each branch's build is served from `branch/<name>/` (slashes become dashes: `feature/x` is at `branch/feature-x/`). The released app is at [`branch/main/`](https://g-t-georgiev.github.io/markdown-studio/branch/main/).
 
-Every deploy assembles the whole site with `scripts/pages/build-site.ts` and uploads it as an artifact, so deleted branches disappear and nothing is committed to git. Each branch is checked out into its own worktree and built with a relative base; one that fails to build is listed as failed. The landing page reads `branches.json`, and each build has a `build.json` with the commit it was built from.
+Every deploy assembles the whole site with `scripts/pages/build-site.ts` and uploads it as an artifact, so deleted branches disappear and nothing is committed to git. Each branch is checked out into its own worktree and built with its own `bun run build:web` (a relative base, output in `dist/web`); one that fails to build is listed as failed. The script renders the landing page and writes `branches.json`, and each build has a `build.json` with the commit it was built from. The script comes from the [template](https://github.com/g-t-georgiev/vscode-extension-template)'s pages module; the `branch/` prefix is `pages.prefix` in `template/project.json`.
 
-Builds are cached by commit: `.pages-cache/<sha>/` holds a branch's built site and a `build.json` with what it was built from, and the workflow persists that folder with `actions/cache` (each run saves a new entry and the next restores the newest). A branch whose commit and Bun version match a cached build is copied instead of built; the log says `built` or `reused` for each branch. Failed builds are never cached, the working tree of a local preview is always built, and after every run entries for commits that no branch points at any more are deleted. `PAGES_CACHE_DIR` moves the cache, `PAGES_CACHE=0` turns it off, and bumping `CACHE_FORMAT` in the script invalidates every entry (do that when the build recipe in the script changes).
+Builds are cached by commit: `.pages-cache/<sha>/` holds a branch's built site and a `build.json` with what it was built from, and the workflow persists that folder with `actions/cache` (each run saves a new entry and the next restores the newest). A branch whose commit, tags and Bun version match a cached build is copied instead of built; the log says `built` or `reused` for each branch. Failed builds are never cached, the working tree of a local preview is always built, and after every run entries for commits that no branch points at any more are deleted. `PAGES_CACHE_DIR` moves the cache, `PAGES_CACHE=0` turns it off, and bumping `CACHE_FORMAT` in the script invalidates every entry (do that when the build recipe in the script changes).
 
 The site is always built on `main`: a push to any other branch, and a branch deletion, dispatches the workflow on `main`, and pushes to `main` run it directly. `main` and `dev` are listed first.
 
@@ -118,27 +118,27 @@ bun run preview     # serve dist/ locally
 ### 1. Build and package the `.vsix`
 
 ```sh
-bun run build:extension                 # vscode/markdown-studio-<version>.vsix (the GitHub build)
-bun run build:extension --marketplace   # vscode/markdown-studio-<version>-marketplace.vsix
+bun run build:extension                 # dist-extension/markdown-studio-<version>.vsix (the GitHub build)
+bun run build:extension --marketplace   # dist-extension/markdown-studio-<version>-marketplace.vsix
 ```
 
-`scripts/vsix.ts`:
+`scripts/build-extension.ts` (shared with the other extensions made from the [template](https://github.com/g-t-georgiev/vscode-extension-template)):
 
-1. Builds the webview (the app from `src/vscode/`) with `vscode/vite.webview.config.ts`.
-2. Bundles the extension host side (`vscode/src/extension.ts`) into one CommonJS file with `vite-plus/pack`.
-3. Writes the manifest from the template `vscode/package.json` with the product version, and copies `vscode/README.md` (the store page), the changelog, the license and the icon into `vscode/out`.
-4. Packs `vscode/out` with `@vscode/vsce`.
+1. Bundles the extension host side (`extension/src/extension.ts`) into one CommonJS file with `vite-plus/pack`.
+2. Builds the webview (the app from `src/vscode/`) with `extension/webview.config.ts`.
+3. Writes the manifest from `extension/package.json` with the product version (its identity checked against `template/project.json`; `scripts/distribution.ts` makes the GitHub and marketplace builds differ), and copies `extension/README.md` (the store page), the changelog, the license and the icon into `dist-extension/unpacked`.
+4. Packs `dist-extension/unpacked` with `@vscode/vsce`.
 
-The GitHub build checks GitHub Releases for updates and lists them itself. The marketplace build leaves updates and other versions to VS Code's gallery. Other options: `--version <x.y.z>` (to test updates locally), `--pre-release`, and `--tests` (also bundles the host tests into `vscode/out-test`).
+The GitHub build checks GitHub Releases for updates and lists them itself. The marketplace build leaves updates and other versions to VS Code's gallery. Other options: `--version <x.y.z>` (to test updates locally), `--pre-release`, `--out <dir>` (instead of `dist-extension/`) and `--tests` (also bundles the host tests into `dist-extension/test`).
 
-The store page's screenshots and icon live in `vscode/store/` and are linked from GitHub, so they stay out of the `.vsix`. Regenerate them with `bun run build:extension && bun vscode/store/capture.ts`.
+The store page's screenshots and icon live in `extension/store/` and are linked from GitHub, so they stay out of the `.vsix`. Regenerate them with `bun run build:extension && bun extension/store/capture.ts`.
 
 ### 2. Install locally
 
 **CLI:**
 
 ```sh
-code --install-extension vscode/markdown-studio-<version>.vsix
+code --install-extension dist-extension/markdown-studio-<version>.vsix
 ```
 
 **VS Code UI:** Extensions view (`Ctrl+Shift+X`) → `...` → **Install from VSIX…** → pick the `.vsix`.
@@ -147,17 +147,17 @@ The extension's identity (`g-t-georgiev.markdown-studio`) never changes, so a ne
 
 ### 3. Debug
 
-Open the repository in VS Code and press `F5` (**Run Markdown Studio extension**). The launch configuration builds the extension first, then starts an Extension Development Host with `vscode/out` loaded and `vscode/test/fixtures` open.
+Open the repository in VS Code and press `F5` (**Run Markdown Studio extension**). The launch configuration builds the extension first, then starts an Extension Development Host with `dist-extension/unpacked` loaded and `extension/test/fixtures` open.
 
 ### 4. Publish
 
 Releases are automated with [release-please](https://github.com/googleapis/release-please) (`.github/workflows/release.yml`). Versions are never bumped by hand. `package.json`'s `version` is the product version for the web app and the extension.
 
 1. Work pull requests are squash-merged into `dev` with a Conventional Commit title. `dev` goes into `main` through a `chore: merge dev into main` pull request (merge commit).
-2. On `main`, release-please keeps a `chore(release): vX.Y.Z` pull request open. It bumps `package.json` and writes `vscode/CHANGELOG.md` (the stores' Changelog tab): `feat` raises the minor version, `fix`, `perf` and `revert` the patch.
+2. On `main`, release-please keeps a `chore(release): vX.Y.Z` pull request open. It bumps `package.json` and writes `extension/CHANGELOG.md` (the stores' Changelog tab): `feat` raises the minor version, `fix`, `perf` and `revert` the patch.
 3. Merging it tags `vX.Y.Z` and creates the GitHub Release. The same run checks that the tag matches the version and goes up (`scripts/release.ts check`), packages both builds, and attaches the GitHub `.vsix` to the release.
 4. With the repository variables `PUBLISH_MARKETPLACE=true` and `PUBLISH_OPENVSX=true`, it publishes the marketplace `.vsix` to the [Visual Studio Marketplace](https://marketplace.visualstudio.com/manage) and to [Open VSX](https://open-vsx.org) through trusted publishing (GitHub OIDC), with no stored token. Open VSX's very first publish uses a one-time `OVSX_PAT` secret; delete it afterwards.
-5. `sync-dev.yml` then brings `dev` up to date with `main`.
+5. The Release workflow's `sync-dev` job then brings `dev` up to date with `main`.
 
 **Pre-releases:** with `PUBLISH_PRERELEASE=true`, every `feat`, `fix`, `perf` or `revert` that reaches `dev` is published, once CI has passed on it, to VS Code's pre-release channel as `<major>.<minor>.<1000 + run number>` of the last release (marketplace build only, never committed). Run the Release workflow on `dev` by hand to publish one for any other change. The GitHub build's update check ignores pre-releases.
 
@@ -182,18 +182,18 @@ In progress: a thin Tauri 2 shell (`src-tauri/`, `src/tauri/`) over the same app
 
 | Command                   | Tooling                                      | Purpose                                                                                        |
 | ------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `bun run check`           | Vite+ (`vp check`: Oxfmt, Oxlint, tsc)       | Format, lint and type-check; must pass before committing                                       |
+| `bun run check`           | Vite+ (`vp check`: Oxfmt, Oxlint), `tsc -b`  | Format, lint and type-check; must pass before committing                                       |
 | `bunx vp test run`        | Vite+ Vitest                                 | Unit tests, once                                                                               |
 | `bun run test`            | Vite+ Vitest (`vp test`)                     | Unit tests in watch mode                                                                       |
-| `bun run test:vscode`     | `@vscode/test-cli` + `@vscode/test-electron` | Builds the extension and its Mocha host tests, then runs them in a downloaded VS Code          |
-| `bun run test:smoke`      | DevTools protocol (`vscode/test/smoke/`)     | Drives the built extension in a real VS Code window with real input, three themes, screenshots |
-| `bun run build:web`       | `tsc` + Vite+ (Rolldown)                     | Production build of the web app into `dist/`                                                   |
+| `bun run test:host`       | `@vscode/test-cli` + `@vscode/test-electron` | Builds the extension and its Mocha host tests, then runs them in a downloaded VS Code          |
+| `bun run test:smoke`      | DevTools protocol (`extension/test/smoke/`)  | Drives the built extension in a real VS Code window with real input, three themes, screenshots |
+| `bun run build:web`       | `tsc` + Vite+ (Rolldown)                     | Production build of the web app into `dist/web` (relative base)                                |
 | `bun run build:extension` | `vite-plus/pack` + `@vscode/vsce`            | Packs the extension (`--marketplace`, `--pre-release`, `--version`, `--tests`)                 |
 | `bun run build:desktop`   | Tauri CLI                                    | Desktop installers (needs Rust)                                                                |
 | `bun run hooks:install`   | Vite+ (`vp hooks enable`)                    | Enables the Git hooks below in this clone (sets `core.hooksPath`)                              |
 | `bun run hooks:status`    | Vite+ (`vp hooks status`)                    | Shows whether the Git hooks are enabled and where they run from                                |
 
-`test:vscode` downloads VS Code into `.vscode-test/` on first run (git-ignored) and briefly opens a window. Set `VSCODE_TEST_VERSION=insiders` to run the same tests on VS Code Insiders. `test:smoke` writes its screenshots to `test-results/vscode-smoke/`.
+`test:host` downloads VS Code into `.vscode-test/` on first run (git-ignored) and briefly opens a window. Set `VSCODE_TEST_VERSION=insiders` to run the same tests on VS Code Insiders. `test:smoke` writes its screenshots to `test-results/vscode-smoke/`.
 
 ### Git hooks
 
@@ -207,16 +207,16 @@ Run `bun run hooks:install` once per clone; it sets `core.hooksPath` in the clon
 ### Continuous Integration
 
 - **`ci.yml`** runs on every pull request, on pushes to `dev` and `main`, and by hand (`workflow_dispatch`).
-  - **Detect code changes**: decides whether anything besides docs changed. Docs are Markdown files, `docs/`, `LICENSE`, `.claude/` and `.agent/`; Markdown under `src/` and `vscode/` (the shipped `README.md` and `CHANGELOG.md`, test fixtures) counts as code, and so do workflow edits, an empty diff and a manual run. The jobs below run only for code changes.
-  - **Docs format**: `vp fmt --check`, only for docs-only changes.
+  - **Detect code changes**: decides whether anything besides docs changed. Docs are Markdown files, `docs/`, `LICENSE`, `.claude/` and `.agents/`; Markdown under `src/` and `extension/` (the shipped `README.md` and `CHANGELOG.md`, test fixtures) counts as code, and so do workflow edits, an empty diff and a manual run. The jobs below run only for code changes.
+  - **Docs format and skill mirror**: `vp fmt --check` and the skill-mirror test, only for docs-only changes.
   - **Check, test and build**: `check`, the unit tests and `build:web`, then it packs the extension and uploads the `.vsix` as an artifact.
-  - **VS Code host tests**: `test:vscode` under `xvfb-run`.
-  - **VS Code host tests (Insiders, may fail)**: the same tests on Insiders, as an early warning. It never fails the run and leaves a warning instead.
-  - **CI result**: always runs and fails only when a job above (Insiders aside) failed or was cancelled; skipped jobs pass. It is the one check to require (the "Require CI" ruleset on `main`).
+  - **VS Code host tests**: `test:host` under `xvfb-run`.
+  - **CI result**: always runs and fails only when a job above failed or was cancelled; skipped jobs pass. It is the one check to require (the "Require CI" ruleset on `main`).
+- **`insiders.yml`** runs the host tests on VS Code Insiders weekly (Mondays), on pushes to `dev` and by hand, never on pull requests: an early warning that leaves a warning on the run and its summary instead of failing it.
 - **`pages.yml`** publishes branch previews (above): on `main` it builds and deploys the whole site; on any other branch, and on a branch deletion, it only asks `main` to.
 - **`desktop.yml`**: a pull request that touches the shell or its build gets one Linux debug compile without installers. Pushes to `dev` and `main` (and manual runs) build the installers on Windows, macOS and Linux and upload them as artifacts.
 - **`release.yml`**: release-please, packaging, GitHub Releases, store publishing and pre-releases (above). A pre-release waits for **CI result** to pass on its commit (`.github/scripts/wait-for-ci.sh`). Release-please updates its PR with `GITHUB_TOKEN`, so GitHub holds the PR's CI run until someone with write access clicks **Approve workflows to run**; **Ask for approval of the release PR's CI run** says so in a comment on the PR, with a link to the held run.
-- **`sync-dev.yml`**: after every push to `main`, brings `dev` up to date. It fast-forwards when `dev` has nothing new, otherwise it makes a `chore: merge main into dev` merge commit, and then it requests a Pages site build on `main`, which updates the `dev` preview. A conflict fails the job; then open a `main` → `dev` pull request.
+- **`sync-dev`** (a job in `release.yml`, after release-please): after every push to `main`, brings `dev` up to date. It fast-forwards when `dev` has nothing new, otherwise it makes a `chore: merge main into dev` merge commit, and then it requests a Pages site build on `main`, which updates the `dev` preview. A conflict fails the job; then open a `main` → `dev` pull request.
 
 Line endings are LF everywhere (`.gitattributes`: `* text=auto eol=lf`), whatever `core.autocrlf` is set to.
 
@@ -225,7 +225,7 @@ Line endings are LF everywhere (`.gitattributes`: `* text=auto eol=lf`), whateve
 ## Branching and conventions
 
 - `main` is the release branch and `dev` the integration branch. Both change only through pull requests.
-- Work happens on short-lived branches from an up-to-date `dev`, named per [Conventional Branch](https://conventional-branch.github.io) (`feature/…`, `fix/…`, `hotfix/…`, `release/…`, `chore/…`). Each one is **squash-merged** back into `dev`, and the pull request title, a [Conventional Commit](https://www.conventionalcommits.org) header, becomes the commit.
+- Work happens on short-lived branches from an up-to-date `dev`, named per [Conventional Branch](https://conventional-branch.github.io) (`feature/…`, `fix/…`, `hotfix/…`, `chore/…`; no `release/…`: release-please releases). Each one is **squash-merged** back into `dev`, and the pull request title, a [Conventional Commit](https://www.conventionalcommits.org) header, becomes the commit.
 - `dev` goes into `main` through a `chore: merge dev into main` pull request (**merge commit**, never squash). A `hotfix/` branch starts from `main` and is squash-merged into it.
 - Review comments follow [Conventional Comments](https://conventionalcomments.org).
 
@@ -236,9 +236,7 @@ Line endings are LF everywhere (`.gitattributes`: `* text=auto eol=lf`), whateve
 Project rules for AI coding agents:
 
 - `CLAUDE.md`: stack, commands, branching and merge policy, CI, architecture and gotchas
-- `.claude/skills/conventional-branch/SKILL.md`
-- `.claude/skills/conventional-commits/SKILL.md`
-- `.claude/skills/conventional-comments/SKILL.md`
+- Skills in `.agents/skills/` (the cross-tool location), mirrored in `.claude/skills/` for Claude Code: `conventional-branch`, `conventional-commits`, `conventional-comments` and `vscode-extension-architect`. They come from the template: edit them there, or edit `.agents/skills/` and run `bun run skills:sync`; a test fails when the two copies differ.
 
 ---
 

@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install the Linux libraries Tauri builds against
         run: |
@@ -54,9 +54,15 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential file libxdo-dev \
             libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
 
+      # Vite+ needs Node >= 22.18.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Reads the Bun version from "packageManager" in package.json.
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version-file: package.json
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -85,7 +91,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install the Linux libraries Tauri builds against
         if: runner.os == 'Linux'
@@ -94,9 +100,15 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential file libxdo-dev \
             libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
 
+      # Vite+ needs Node >= 22.18.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Reads the Bun version from "packageManager" in package.json.
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version-file: package.json
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -112,7 +124,7 @@ jobs:
         run: bun run build:desktop
 
       - name: Upload the installers
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: markdown-studio-desktop-${{ runner.os }}
           path: |
@@ -122,4 +134,5 @@ jobs:
             src-tauri/target/release/bundle/appimage/*.AppImage
             src-tauri/target/release/bundle/deb/*.deb
           if-no-files-found: error
-          retention-days: 14
+          # Artifacts are only for debugging failed runs; keep them briefly to save Actions storage.
+          retention-days: 2

@@ -2,8 +2,9 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { defineConfig, type ViteUserConfig } from "vite-plus";
+import type { ViteUserConfig } from "vite-plus";
 import { lazyFiles, serviceWorkerSource, shellFiles } from "./src/pwa/serviceWorker.ts";
+import { withCore } from "./template/vite.ts";
 
 type Plugin = NonNullable<ViteUserConfig["plugins"]>[number];
 
@@ -89,21 +90,13 @@ function entryBudget(): Plugin {
   };
 }
 
-export default defineConfig({
+// The project's Vite+ config; the shared lint, format and pre-commit settings come from
+// template/vite.ts (the template's core, kept in step by template:sync).
+export default withCore({
   plugins: [entryBudget(), serviceWorker()],
   build: {
     // Above the largest lazy chunk that is a single module (ELK, ~1.5 MB); entryBudget()
     // watches what the page loads up front.
     chunkSizeWarningLimit: 1600,
-  },
-  fmt: {},
-  lint: {
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    rules: { "vite-plus/prefer-vite-plus-imports": "error" },
-    options: { typeAware: true, typeCheck: true },
-  },
-  // `vp staged` (the pre-commit hook) formats and lints the staged files.
-  staged: {
-    "*.{ts,tsx,js,mjs,json,css,md,html,yml,yaml}": "vp check --fix",
   },
 });

@@ -6,16 +6,17 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build:web": "tsc && vp build",
-    "preview": "vp preview",
-    "check": "vp check",
+    "build:web": "tsc -b && vp build --base ./ --outDir dist/web",
+    "preview": "vp preview --outDir dist/web",
+    "check": "vp check && tsc -b",
     "test": "vp test",
-    "build:extension": "bun scripts/vsix.ts",
+    "build:extension": "bun scripts/build-extension.ts",
     "build:desktop": "tauri build",
+    "skills:sync": "bun scripts/skills.ts",
     "pages:build": "bun run scripts/pages/build-site.ts",
     "tauri": "tauri",
-    "test:vscode": "bun run build:extension --tests && vscode-test --config vscode/.vscode-test.mjs",
-    "test:smoke": "bun run build:extension && bun vscode/test/smoke/smoke.ts",
+    "test:host": "bun run build:extension --tests && vscode-test --config extension/.vscode-test.mjs",
+    "test:smoke": "bun run build:extension && bun extension/test/smoke/smoke.ts",
     "hooks:install": "vp hooks enable",
     "hooks:status": "vp hooks status"
   },
@@ -78,11 +79,5 @@
     "katex": "^0.19.1",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
   },
-  "devEngines": {
-    "packageManager": {
-      "name": "bun",
-      "version": "1.4.4",
-      "onFail": "download"
-    }
-  }
+  "packageManager": "bun@1.4.5"
 }
