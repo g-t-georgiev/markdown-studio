@@ -1,19 +1,17 @@
 name: Branch previews
 
-# Publishes the web app to GitHub Pages: a landing page (pages/index.html, reading
-# branches.json) listing every active branch, and each branch's build under
-# branch/<name with / as ->/ (see scripts/pages/build-site.ts).
+# The pages module: publishes the web app to GitHub Pages. A landing page lists every active
+# branch, and each branch's build is served under <pages.prefix>/<slug>/ (see
+# scripts/pages/build-site.ts).
 #
-# The site is always built on main: a push to any other branch, and a branch deletion (which
-# runs on the default branch, dev), dispatches this workflow on main, which then rebuilds the
-# whole site and deploys it as an artifact. Nothing is committed to git. Branch builds are
-# cached by commit (.pages-cache, persisted with actions/cache), so only branches whose
-# commit changed are built again; the rest are copied from the cache. The `sync-dev` job in
-# release.yml dispatches it on main too, since its push to dev cannot trigger this workflow by
-# itself.
+# The site is always built on main (the github-pages environment deploys from main only): a
+# push to any other branch, and a branch deletion (which runs on the default branch), dispatches
+# this workflow on main, which rebuilds the whole site and deploys it as an artifact. Nothing is
+# committed to git. Branch builds are cached by commit (.pages-cache, kept with actions/cache),
+# so only branches whose commit changed are built again. The sync-dev job in release.yml
+# dispatches it too, since its push to dev can't trigger workflows by itself.
 #
-# One-time setup: Settings → Pages → Build and deployment → Source: "GitHub Actions". The
-# github-pages environment only needs to accept deployments from main.
+# Setup: `bun run setup:repo --apply` (Pages built by a workflow, github-pages from main only).
 
 on:
   push:
@@ -34,7 +32,13 @@ jobs:
     permissions:
       actions: write
     steps:
-      - run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+      # Until the module reaches main (the first dev → main merge), there is nothing to run.
+      - run: |
+          if ! gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/pages.yml?ref=main" --silent 2>/dev/null; then
+            echo "::notice::main has no pages.yml yet; the previews start once it reaches main."
+            exit 0
+          fi
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -44,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # Each run builds the whole site from every branch's newest commit, so only the newest run
-    # matters. The running build is not cancelled (it would lose the builds it has not cached
+    # matters. The running build is never cancelled (it would lose the builds it hasn't cached
     # yet); GitHub keeps one waiting run and cancels older waiting ones.
     concurrency:
       group: pages-build
@@ -56,12 +60,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Vite+ needs Node >= 22.18.
       - uses: actions/setup-node@v7
         with:
           node-version: 22
 
-      # Reads the Bun version from "packageManager" in package.json.
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
@@ -69,9 +71,9 @@ jobs:
       - name: Fetch all branches
         run: git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
 
-      # Cache entries are immutable, so every run saves a new one under its own key and the
-      # next run restores the newest by prefix. The script prunes builds of commits no branch
-      # points at any more before the save; GitHub evicts old entries by itself.
+      # Cache entries can't be overwritten, so every run saves under its own key and the next
+      # one restores the newest by prefix. The script prunes builds of commits no branch points
+      # at before the save; GitHub evicts old entries by itself.
       - name: Restore cached branch builds
         uses: actions/cache/restore@v6
         with:
@@ -80,13 +82,13 @@ jobs:
           restore-keys: pages-builds-
 
       - name: Build the site
-        run: bun run scripts/pages/build-site.ts
+        run: bun scripts/pages/build-site.ts
         env:
           SITE_DIR: _site
           PAGES_CACHE_DIR: .pages-cache
 
-      # Also after a failed site build (e.g. main failed but other branches built), so the
-      # successful builds are kept; failed builds are never written to the cache.
+      # Also after a failed site build (main failed but other branches built), so the successful
+      # builds are kept; failed builds are never written to the cache.
       - name: Save branch builds
         if: ${{ !cancelled() }}
         uses: actions/cache/save@v6
@@ -95,7 +97,7 @@ jobs:
           key: pages-builds-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Each attempt uploads its own artifact: a re-run would otherwise find several named
-      # github-pages in the run, and deploy-pages refuses to choose.
+      # github-pages, and deploy-pages refuses to choose.
       - name: Name the artifact
         id: artifact
         run: echo "name=github-pages-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
