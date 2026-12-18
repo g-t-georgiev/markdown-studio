@@ -16,7 +16,7 @@
     "setup:repo": "bun scripts/setup-repo.ts",
     "pages:build": "bun run scripts/pages/build-site.ts",
     "test:host": "bun run build:extension --tests && vscode-test --config extension/.vscode-test.mjs",
-    "test:smoke": "bun run build:extension && bun extension/test/smoke/smoke.ts",
+    "test:smoke": "bun extension/test/smoke/run.ts",
     "hooks:install": "vp hooks enable",
     "hooks:status": "vp hooks status"
   },
