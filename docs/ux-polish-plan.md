@@ -1,6 +1,6 @@
 # UX polish: implementation plan
 
-Roadmap item 5 in `CLAUDE.md`: outline/TOC, link IntelliSense, live link validation, slash commands, table assistant and image paste.
+Roadmap item 5 in `AGENTS.md`: outline/TOC, link IntelliSense, live link validation, slash commands, table assistant and image paste.
 
 ## Delivery
 

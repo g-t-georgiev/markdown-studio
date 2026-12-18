@@ -1,6 +1,6 @@
 # Workspace: implementation plan
 
-Roadmap item 6 in `CLAUDE.md`: open a folder instead of a single file, and build what step 5 left out for lack of folder access. Everything runs in the browser (Chrome and Edge) and as an installable PWA, with no desktop runtime. The VS Code extension (step 7, `VsCodeHost`) and the Tauri shell (step 8, `docs/tauri-plan.md`) plug in behind the same interface.
+Roadmap item 6 in `AGENTS.md`: open a folder instead of a single file, and build what step 5 left out for lack of folder access. Everything runs in the browser (Chrome and Edge) and as an installable PWA, with no desktop runtime. The VS Code extension (step 7, `VsCodeHost`) and the Tauri shell (step 8, `docs/tauri-plan.md`) plug in behind the same interface.
 
 ## Delivery
 

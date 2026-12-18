@@ -25,7 +25,7 @@ import { remarkInlineExtensions } from "./remarkInline.ts";
 
 /**
  * The remark (mdast) half of the pipeline, shared by the preview and the compatibility
- * analyzer so the two can never drift. Order matters; see CLAUDE.md.
+ * analyzer so the two can never drift. Order matters; see AGENTS.md.
  */
 export const remarkPlugins: PluggableList = [
   [remarkFrontmatter, ["yaml", "toml"]],

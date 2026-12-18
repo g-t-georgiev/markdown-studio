@@ -1,6 +1,6 @@
 # Desktop shell (Tauri): implementation plan
 
-Roadmap item 8 in `CLAUDE.md`: Markdown Studio as a desktop app for Windows, macOS and Linux. It is a thin shell over the same app: Tauri 2 shows the built web app in the system webview (WebView2, WKWebView, WebKitGTK) and gives it what a browser cannot: the real file system without permission prompts, double-clicking a `.md` file to open it, files and folders that stay open across restarts, and updates that install themselves.
+Roadmap item 8 in `AGENTS.md`: Markdown Studio as a desktop app for Windows, macOS and Linux. It is a thin shell over the same app: Tauri 2 shows the built web app in the system webview (WebView2, WKWebView, WebKitGTK) and gives it what a browser cannot: the real file system without permission prompts, double-clicking a `.md` file to open it, files and folders that stay open across restarts, and updates that install themselves.
 
 ## Where each part is built and tested
 
@@ -139,7 +139,7 @@ Steps 1 to 5 are merged into `dev` (and shipped in v0.8.0 and v0.8.1, as code on
 6. **Step 6 (updates)**: generate the key pair and add the two secrets (design item 1), then the rest of the design on `feature/tauri-updates`.
 7. **Release** (`dev` → `main`, then merge release-please's PR, a minor bump since the shell is a `feat`): the first release with installers. Then a patch release to try the update in place.
 
-Claude Code on the personal PC can pick this up from here: the plan, CLAUDE.md and the commit history hold everything.
+Claude Code on the personal PC can pick this up from here: the plan, AGENTS.md and the commit history hold everything.
 
 ### To check on the desktop
 

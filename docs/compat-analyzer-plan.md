@@ -1,6 +1,6 @@
 # Platform Compatibility Analyzer: implementation plan
 
-Branch: `feature/compat-analyzer` (from `dev`). This is roadmap item 4 in `CLAUDE.md`.
+Branch: `feature/compat-analyzer` (from `dev`). This is roadmap item 4 in `AGENTS.md`.
 
 ## Goal
 
@@ -169,7 +169,7 @@ Reuse the slug function from `remarkInline.ts` (`slugify`) for anchors. Every fi
 4. Badge and popover UI.
 5. Editor highlight decorations and hit navigation.
 6. Quick fixes and tests.
-7. README and welcome doc section; update the roadmap in `CLAUDE.md`.
+7. README and welcome doc section; update the roadmap in `AGENTS.md`.
 
 ## 9. Implementation notes (shipped)
 
