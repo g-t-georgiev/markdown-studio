@@ -1,9 +1,9 @@
 /**
- * Build the VS Code extension and pack it as `vscode/markdown-studio-<version>.vsix`.
+ * Build the VS Code extension and pack it as `extension/markdown-studio-<version>.vsix`.
  *
  *   bun run build:extension                     the version in package.json
  *   bun run build:extension --version 0.7.1     another version (to test updates locally)
- *   bun run build:extension --tests             also bundle the VS Code host tests into vscode/out-test
+ *   bun run build:extension --tests             also bundle the VS Code host tests into extension/out-test
  *   bun run build:extension --marketplace       the build for the Marketplace and Open VSX
  *                                               (markdown-studio-<version>-marketplace.vsix)
  *   bun run build:extension --pre-release       mark the package as a pre-release (the stores
@@ -14,8 +14,8 @@
  * check is off by default and its gear menu has no version list of ours; see
  * `extensionManifest`).
  *
- * The extension folder is assembled in `vscode/out`, which is also what
- * `code --extensionDevelopmentPath=vscode/out` runs.
+ * The extension folder is assembled in `extension/out`, which is also what
+ * `code --extensionDevelopmentPath=extension/out` runs.
  */
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -32,7 +32,7 @@ const flag = process.argv.indexOf("--version");
 const product = (JSON.parse(readFileSync(at("package.json"), "utf8")) as { version: string })
   .version;
 const version = flag > 0 ? process.argv[flag + 1] : product;
-const template = JSON.parse(readFileSync(at("vscode/package.json"), "utf8")) as Record<
+const template = JSON.parse(readFileSync(at("extension/package.json"), "utf8")) as Record<
   string,
   unknown
 >;
@@ -41,15 +41,15 @@ const distribution: Distribution = process.argv.includes("--marketplace")
   : "github";
 const manifest = extensionManifest(template, version, distribution);
 
-rmSync(at("vscode/out"), { recursive: true, force: true });
-mkdirSync(at("vscode/out/dist"), { recursive: true });
+rmSync(at("extension/out"), { recursive: true, force: true });
+mkdirSync(at("extension/out/dist"), { recursive: true });
 
 // The webview: the app, built with relative paths.
-run(["vp", "build", "--config", "vscode/vite.webview.config.ts"]);
+run(["vp", "build", "--config", "extension/vite.webview.config.ts"]);
 // The extension host side: one CommonJS file for Node, with `vscode` provided by VS Code.
 await pack({
-  entry: { extension: at("vscode/src/extension.ts") },
-  outDir: at("vscode/out/dist"),
+  entry: { extension: at("extension/src/extension.ts") },
+  outDir: at("extension/out/dist"),
   format: ["cjs"],
   platform: "node",
   fixedExtension: false,
@@ -59,15 +59,15 @@ await pack({
   deps: { neverBundle: ["vscode"] },
 });
 
-writeFileSync(at("vscode/out/package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-copyFileSync(at("vscode/README.md"), at("vscode/out/README.md"));
+writeFileSync(at("extension/out/package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+copyFileSync(at("extension/README.md"), at("extension/out/README.md"));
 // The store pages' Changelog tab, written by release-please.
-copyFileSync(at("vscode/CHANGELOG.md"), at("vscode/out/CHANGELOG.md"));
-copyFileSync(at("LICENSE"), at("vscode/out/LICENSE"));
-copyFileSync(at("vscode/store/icon.png"), at("vscode/out/icon.png"));
-writeFileSync(at("vscode/out/.vscodeignore"), "**/*.map\n");
+copyFileSync(at("extension/CHANGELOG.md"), at("extension/out/CHANGELOG.md"));
+copyFileSync(at("LICENSE"), at("extension/out/LICENSE"));
+copyFileSync(at("extension/store/icon.png"), at("extension/out/icon.png"));
+writeFileSync(at("extension/out/.vscodeignore"), "**/*.map\n");
 
-// The project's own vsce (bunx would fetch another copy, since vscode/out has no node_modules).
+// The project's own vsce (bunx would fetch another copy, since extension/out has no node_modules).
 const file = vsixName(version, distribution);
 execFileSync(
   process.execPath,
@@ -79,21 +79,21 @@ execFileSync(
     "--out",
     `../${file}`,
   ],
-  { cwd: at("vscode/out"), stdio: "inherit" },
+  { cwd: at("extension/out"), stdio: "inherit" },
 );
-console.log(`\nvscode/${file}`);
+console.log(`\nextension/${file}`);
 
 // The host tests (`bun run test:host`), not part of the package: .cjs, since the root
 // package.json is an ES module one.
 if (process.argv.includes("--tests")) {
-  const dir = at("vscode/test/host");
+  const dir = at("extension/test/host");
   await pack({
     entry: Object.fromEntries(
       readdirSync(dir)
         .filter((f) => f.endsWith(".host.ts"))
         .map((f) => [f.replace(/.ts$/, ""), `${dir}/${f}`]),
     ),
-    outDir: at("vscode/out-test"),
+    outDir: at("extension/out-test"),
     format: ["cjs"],
     platform: "node",
     fixedExtension: true,

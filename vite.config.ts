@@ -99,9 +99,4 @@ export default withCore({
     // watches what the page loads up front.
     chunkSizeWarningLimit: 1600,
   },
-  fmt: {
-    // release-please writes the changelog in its own format (template/vite.ts ignores
-    // extension/CHANGELOG.md, where it lives after the move out of vscode/).
-    ignorePatterns: ["vscode/CHANGELOG.md"],
-  },
 });

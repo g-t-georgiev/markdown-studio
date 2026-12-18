@@ -12,7 +12,7 @@ const VIEW_TYPE = "markdownStudio.editor";
 
 function fixture(name: string): vscode.Uri {
   const folder = vscode.workspace.workspaceFolders?.[0];
-  assert.ok(folder, "run with vscode/test/fixtures as the workspace folder");
+  assert.ok(folder, "run with extension/test/fixtures as the workspace folder");
   return vscode.Uri.joinPath(folder.uri, name);
 }
 

@@ -43,7 +43,7 @@ jobs:
           fetch-depth: 0
 
       # Docs-only: Markdown files, docs/, LICENSE, .claude/ and .agents/. Markdown under src/
-      # (the sample document) and vscode/ (README.md and CHANGELOG.md ship in the .vsix, test
+      # (the sample document) and extension/ (README.md and CHANGELOG.md ship in the .vsix, test
       # fixtures, the store sample) is code. Anything else, workflow edits included, counts
       # as code. A dispatched run (no diff range), a push without a usable `before` commit (a
       # new branch, or a force push that dropped it) and an empty diff count as code too.
@@ -75,7 +75,7 @@ jobs:
           while IFS= read -r file; do
             case "$file" in
               "") ;;
-              src/* | vscode/*) code=true ;;
+              src/* | extension/*) code=true ;;
               *.md | docs/* | LICENSE | .claude/* | .agents/*) ;;
               *) code=true ;;
             esac
@@ -154,7 +154,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: markdown-studio-vsix
-          path: vscode/*.vsix
+          path: extension/*.vsix
           if-no-files-found: error
           # Artifacts are only for debugging failed runs; keep them briefly to save Actions storage.
           retention-days: 2

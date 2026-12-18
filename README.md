@@ -2,12 +2,12 @@
 
 **Markdown Studio** is a Markdown editor and previewer with **VS Code-grade editing**, the **richest practical Markdown dialect support** (GitHub, Obsidian, Pandoc, VitePress) and a live **Platform Compatibility Analyzer** that tells you where your document will render correctly and fixes what won't. It is written in strict TypeScript, with **CodeMirror 6** for editing and a **unified** (remark/rehype) pipeline for the preview.
 
-![Markdown Studio in VS Code: the Markdown source beside its preview](vscode/store/split-dark.png)
+![Markdown Studio in VS Code: the Markdown source beside its preview](extension/store/split-dark.png)
 
 The repository ships three targets built from a shared TypeScript toolchain powered by **Bun** and **Vite+** (`vp`):
 
 1. **Web app (`src/`)**: the editor in the browser, installable as a PWA, with folder support in Chrome and Edge. Every branch is published to GitHub Pages.
-2. **VS Code extension (`vscode/`)**: Markdown Studio as a custom editor for `.md` files, with two-way sync to the VS Code document, the Problems panel and export.
+2. **VS Code extension (`extension/`)**: Markdown Studio as a custom editor for `.md` files, with two-way sync to the VS Code document, the Problems panel and export.
 3. **Desktop app (`src-tauri/`, in progress)**: a Tauri 2 shell over the same app, with native installers for Windows, macOS and Linux.
 
 ## Features
@@ -118,27 +118,27 @@ bun run preview     # serve dist/ locally
 ### 1. Build and package the `.vsix`
 
 ```sh
-bun run build:extension                 # vscode/markdown-studio-<version>.vsix (the GitHub build)
-bun run build:extension --marketplace   # vscode/markdown-studio-<version>-marketplace.vsix
+bun run build:extension                 # extension/markdown-studio-<version>.vsix (the GitHub build)
+bun run build:extension --marketplace   # extension/markdown-studio-<version>-marketplace.vsix
 ```
 
 `scripts/vsix.ts`:
 
-1. Builds the webview (the app from `src/vscode/`) with `vscode/vite.webview.config.ts`.
-2. Bundles the extension host side (`vscode/src/extension.ts`) into one CommonJS file with `vite-plus/pack`.
-3. Writes the manifest from the template `vscode/package.json` with the product version, and copies `vscode/README.md` (the store page), the changelog, the license and the icon into `vscode/out`.
-4. Packs `vscode/out` with `@vscode/vsce`.
+1. Builds the webview (the app from `src/vscode/`) with `extension/vite.webview.config.ts`.
+2. Bundles the extension host side (`extension/src/extension.ts`) into one CommonJS file with `vite-plus/pack`.
+3. Writes the manifest from the template `extension/package.json` with the product version, and copies `extension/README.md` (the store page), the changelog, the license and the icon into `extension/out`.
+4. Packs `extension/out` with `@vscode/vsce`.
 
-The GitHub build checks GitHub Releases for updates and lists them itself. The marketplace build leaves updates and other versions to VS Code's gallery. Other options: `--version <x.y.z>` (to test updates locally), `--pre-release`, and `--tests` (also bundles the host tests into `vscode/out-test`).
+The GitHub build checks GitHub Releases for updates and lists them itself. The marketplace build leaves updates and other versions to VS Code's gallery. Other options: `--version <x.y.z>` (to test updates locally), `--pre-release`, and `--tests` (also bundles the host tests into `extension/out-test`).
 
-The store page's screenshots and icon live in `vscode/store/` and are linked from GitHub, so they stay out of the `.vsix`. Regenerate them with `bun run build:extension && bun vscode/store/capture.ts`.
+The store page's screenshots and icon live in `extension/store/` and are linked from GitHub, so they stay out of the `.vsix`. Regenerate them with `bun run build:extension && bun extension/store/capture.ts`.
 
 ### 2. Install locally
 
 **CLI:**
 
 ```sh
-code --install-extension vscode/markdown-studio-<version>.vsix
+code --install-extension extension/markdown-studio-<version>.vsix
 ```
 
 **VS Code UI:** Extensions view (`Ctrl+Shift+X`) → `...` → **Install from VSIX…** → pick the `.vsix`.
@@ -147,14 +147,14 @@ The extension's identity (`g-t-georgiev.markdown-studio`) never changes, so a ne
 
 ### 3. Debug
 
-Open the repository in VS Code and press `F5` (**Run Markdown Studio extension**). The launch configuration builds the extension first, then starts an Extension Development Host with `vscode/out` loaded and `vscode/test/fixtures` open.
+Open the repository in VS Code and press `F5` (**Run Markdown Studio extension**). The launch configuration builds the extension first, then starts an Extension Development Host with `extension/out` loaded and `extension/test/fixtures` open.
 
 ### 4. Publish
 
 Releases are automated with [release-please](https://github.com/googleapis/release-please) (`.github/workflows/release.yml`). Versions are never bumped by hand. `package.json`'s `version` is the product version for the web app and the extension.
 
 1. Work pull requests are squash-merged into `dev` with a Conventional Commit title. `dev` goes into `main` through a `chore: merge dev into main` pull request (merge commit).
-2. On `main`, release-please keeps a `chore(release): vX.Y.Z` pull request open. It bumps `package.json` and writes `vscode/CHANGELOG.md` (the stores' Changelog tab): `feat` raises the minor version, `fix`, `perf` and `revert` the patch.
+2. On `main`, release-please keeps a `chore(release): vX.Y.Z` pull request open. It bumps `package.json` and writes `extension/CHANGELOG.md` (the stores' Changelog tab): `feat` raises the minor version, `fix`, `perf` and `revert` the patch.
 3. Merging it tags `vX.Y.Z` and creates the GitHub Release. The same run checks that the tag matches the version and goes up (`scripts/release.ts check`), packages both builds, and attaches the GitHub `.vsix` to the release.
 4. With the repository variables `PUBLISH_MARKETPLACE=true` and `PUBLISH_OPENVSX=true`, it publishes the marketplace `.vsix` to the [Visual Studio Marketplace](https://marketplace.visualstudio.com/manage) and to [Open VSX](https://open-vsx.org) through trusted publishing (GitHub OIDC), with no stored token. Open VSX's very first publish uses a one-time `OVSX_PAT` secret; delete it afterwards.
 5. The Release workflow's `sync-dev` job then brings `dev` up to date with `main`.
@@ -186,7 +186,7 @@ In progress: a thin Tauri 2 shell (`src-tauri/`, `src/tauri/`) over the same app
 | `bunx vp test run`        | Vite+ Vitest                                 | Unit tests, once                                                                               |
 | `bun run test`            | Vite+ Vitest (`vp test`)                     | Unit tests in watch mode                                                                       |
 | `bun run test:host`       | `@vscode/test-cli` + `@vscode/test-electron` | Builds the extension and its Mocha host tests, then runs them in a downloaded VS Code          |
-| `bun run test:smoke`      | DevTools protocol (`vscode/test/smoke/`)     | Drives the built extension in a real VS Code window with real input, three themes, screenshots |
+| `bun run test:smoke`      | DevTools protocol (`extension/test/smoke/`)  | Drives the built extension in a real VS Code window with real input, three themes, screenshots |
 | `bun run build:web`       | `tsc` + Vite+ (Rolldown)                     | Production build of the web app into `dist/`                                                   |
 | `bun run build:extension` | `vite-plus/pack` + `@vscode/vsce`            | Packs the extension (`--marketplace`, `--pre-release`, `--version`, `--tests`)                 |
 | `bun run build:desktop`   | Tauri CLI                                    | Desktop installers (needs Rust)                                                                |
@@ -207,7 +207,7 @@ Run `bun run hooks:install` once per clone; it sets `core.hooksPath` in the clon
 ### Continuous Integration
 
 - **`ci.yml`** runs on every pull request, on pushes to `dev` and `main`, and by hand (`workflow_dispatch`).
-  - **Detect code changes**: decides whether anything besides docs changed. Docs are Markdown files, `docs/`, `LICENSE`, `.claude/` and `.agents/`; Markdown under `src/` and `vscode/` (the shipped `README.md` and `CHANGELOG.md`, test fixtures) counts as code, and so do workflow edits, an empty diff and a manual run. The jobs below run only for code changes.
+  - **Detect code changes**: decides whether anything besides docs changed. Docs are Markdown files, `docs/`, `LICENSE`, `.claude/` and `.agents/`; Markdown under `src/` and `extension/` (the shipped `README.md` and `CHANGELOG.md`, test fixtures) counts as code, and so do workflow edits, an empty diff and a manual run. The jobs below run only for code changes.
   - **Docs format and skill mirror**: `vp fmt --check` and the skill-mirror test, only for docs-only changes.
   - **Check, test and build**: `check`, the unit tests and `build:web`, then it packs the extension and uploads the `.vsix` as an artifact.
   - **VS Code host tests**: `test:host` under `xvfb-run`.

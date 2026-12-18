@@ -1,12 +1,12 @@
 /**
- * Renders the store listing's images into vscode/store/: the extension icon (256 px, from
+ * Renders the store listing's images into extension/store/: the extension icon (256 px, from
  * public/favicon.svg) and the screenshots the store README links to.
  *
- *   bun run build:extension && bun vscode/store/capture.ts
+ *   bun run build:extension && bun extension/store/capture.ts
  *
- * Installs the packed extension (vscode/markdown-studio-<version>.vsix) into a fresh profile
- * per screenshot of the VS Code that `test:host` downloads, opens vscode/store/sample.md and drives the window over the
- * DevTools protocol (the smoke test's client, vscode/test/smoke/cdp.ts). The README links to
+ * Installs the packed extension (extension/markdown-studio-<version>.vsix) into a fresh profile
+ * per screenshot of the VS Code that `test:host` downloads, opens extension/store/sample.md and drives the window over the
+ * DevTools protocol (the smoke test's client, extension/test/smoke/cdp.ts). The README links to
  * the committed PNGs on raw.githubusercontent.com (dev branch), so they never go into the
  * .vsix: commit them after regenerating.
  */
@@ -29,7 +29,7 @@ import {
 import { vsixName } from "../../scripts/versions.ts";
 
 const at = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
-const OUT = at("vscode/store");
+const OUT = at("extension/store");
 const WIDTH = 1280;
 const HEIGHT = 800;
 const MOD: Modifier = process.platform === "darwin" ? "Meta" : "Control";
@@ -123,19 +123,19 @@ async function capture(shot: Shot, port: number): Promise<void> {
   const workspace = join(mkdtempSync(join(tmpdir(), "markdown-studio-store-")), "notes");
   mkdirSync(workspace);
   const file = join(workspace, "release-notes.md");
-  copyFileSync(at("vscode/store/sample.md"), file);
+  copyFileSync(at("extension/store/sample.md"), file);
   writeFileSync(
     join(workspace, "guide.md"),
     "# Guide\n\nSee the [release notes](release-notes.md).\n",
   );
   writeFileSync(join(workspace, "README.md"), "# Notes\n");
 
-  // Installed, not run from vscode/out: a development host says so in the title bar.
+  // Installed, not run from extension/out: a development host says so in the title bar.
   const executable = await downloadAndUnzipVSCode("stable");
   const dirs = [`--user-data-dir=${profile}`, `--extensions-dir=${join(profile, "extensions")}`];
   execFileSync(
     resolveCliPathFromVSCodeExecutablePath(executable),
-    ["--install-extension", at(`vscode/${vsixName(VERSION)}`), ...dirs],
+    ["--install-extension", at(`extension/${vsixName(VERSION)}`), ...dirs],
     { stdio: "inherit", shell: process.platform === "win32" },
   );
   const child: ChildProcess = spawn(
@@ -195,7 +195,7 @@ async function capture(shot: Shot, port: number): Promise<void> {
     await sleep(1500);
     const { data } = await page.send("Page.captureScreenshot", { format: "png" });
     writeFileSync(join(OUT, `${shot.name}.png`), Buffer.from(data as string, "base64"));
-    console.log(`vscode/store/${shot.name}.png`);
+    console.log(`extension/store/${shot.name}.png`);
 
     if (shot === SHOTS[0]) {
       // The icon: the app's SVG drawn at 256 px by Chromium.
@@ -214,7 +214,7 @@ async function capture(shot: Shot, port: number): Promise<void> {
         returnByValue: true,
       });
       writeFileSync(join(OUT, "icon.png"), Buffer.from(result.value as string, "base64"));
-      console.log("vscode/store/icon.png");
+      console.log("extension/store/icon.png");
     }
     studio.session.close();
     page.close();
