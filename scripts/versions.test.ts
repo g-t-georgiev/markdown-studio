@@ -57,7 +57,7 @@ describe("pre-release versions", () => {
 
 describe("the extension manifest", () => {
   const template = JSON.parse(
-    readFileSync(new URL("../vscode/package.json", import.meta.url), "utf8"),
+    readFileSync(new URL("../extension/package.json", import.meta.url), "utf8"),
   ) as Record<string, unknown>;
 
   it("keeps the extension's identity, so new builds update the installed one", () => {

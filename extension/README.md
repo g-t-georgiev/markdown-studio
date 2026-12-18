@@ -4,7 +4,7 @@
 
 Markdown Studio is a Markdown editor and live preview for VS Code. It renders GitHub alerts, Obsidian callouts, KaTeX math, Mermaid diagrams, highlighted code, footnotes, wiki links and more. As you type, it checks the document against the platforms you publish to and lists anything they won't render in the **Problems** panel, many with a quick fix.
 
-![Markdown Studio in split view: the Markdown source beside its preview with a GitHub alert, an Obsidian callout, math and highlighted code](https://raw.githubusercontent.com/g-t-georgiev/markdown-studio/dev/vscode/store/split-dark.png)
+![Markdown Studio in split view: the Markdown source beside its preview with a GitHub alert, an Obsidian callout, math and highlighted code](https://raw.githubusercontent.com/g-t-georgiev/markdown-studio/dev/extension/store/split-dark.png)
 
 ## Features
 
@@ -15,7 +15,7 @@ Markdown Studio is a Markdown editor and live preview for VS Code. It renders Gi
 - **Export.** Self-contained HTML, Copy as HTML, or Print / Save as PDF.
 - **An ordinary VS Code document.** Undo, save, Git and other extensions work as usual. Light, dark and high-contrast themes are followed.
 
-![The preview in a light theme with a Mermaid flowchart, a table and extended syntax](https://raw.githubusercontent.com/g-t-georgiev/markdown-studio/dev/vscode/store/preview-light.png)
+![The preview in a light theme with a Mermaid flowchart, a table and extended syntax](https://raw.githubusercontent.com/g-t-georgiev/markdown-studio/dev/extension/store/preview-light.png)
 
 ## Getting started
 
@@ -27,7 +27,7 @@ Markdown Studio is a Markdown editor and live preview for VS Code. It renders Gi
 
 The badge in the toolbar shows how many of the eight platforms render the document fully. Click it to see each platform and choose your targets (default: GitHub). Each place that would show up differently on a target is listed in the **Problems** panel with what that platform does instead, for example "the syntax shows literally".
 
-![Compatibility problems for GitHub in the Problems panel: subscript, superscript, highlights, wiki links and definition lists](https://raw.githubusercontent.com/g-t-georgiev/markdown-studio/dev/vscode/store/problems-dark.png)
+![Compatibility problems for GitHub in the Problems panel: subscript, superscript, highlights, wiki links and definition lists](https://raw.githubusercontent.com/g-t-georgiev/markdown-studio/dev/extension/store/problems-dark.png)
 
 ## Export
 

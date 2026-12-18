@@ -1,7 +1,7 @@
 name: Release
 
 # release-please keeps one "chore(release): vX.Y.Z" PR open against main with the next version
-# (package.json) and the changelog (vscode/CHANGELOG.md, the store pages' Changelog tab),
+# (package.json) and the changelog (extension/CHANGELOG.md, the store pages' Changelog tab),
 # computed from the Conventional Commits that reached main since the last release. Merging
 # that PR makes release-please tag vX.Y.Z and create the GitHub Release; the jobs below then
 # check that the tag equals package.json's version and goes up, attach the GitHub .vsix to
@@ -352,7 +352,7 @@ jobs:
         if: env.KIND == 'release'
         with:
           name: vsix-github
-          path: vscode/markdown-studio-${{ steps.version.outputs.version }}.vsix
+          path: extension/markdown-studio-${{ steps.version.outputs.version }}.vsix
           if-no-files-found: error
           # Artifacts are only for debugging failed runs; keep them briefly to save Actions storage.
           retention-days: 2
@@ -360,7 +360,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: vsix-marketplace
-          path: vscode/markdown-studio-${{ steps.version.outputs.version }}-marketplace.vsix
+          path: extension/markdown-studio-${{ steps.version.outputs.version }}-marketplace.vsix
           if-no-files-found: error
           # Artifacts are only for debugging failed runs; keep them briefly to save Actions storage.
           retention-days: 2
