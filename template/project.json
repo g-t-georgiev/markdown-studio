@@ -1,7 +1,7 @@
 {
   "templateVersion": "1.1.2",
   "publisher": "g-t-georgiev",
-  "name": "markdown-studio",
+  "name": "markdown-studio-editor",
   "displayName": "Markdown Studio Editor",
   "openVsxNamespace": "g-t-georgiev",
   "repository": "g-t-georgiev/markdown-studio",

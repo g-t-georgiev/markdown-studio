@@ -68,7 +68,7 @@ Markdown Studio: a standalone Markdown editor and previewer with VS Code-grade e
 
 - Modules: `webview`, `web`, `pages`, `github-updates` (`template/project.json`). The desktop app (Tauri, the `tauri` module) was dropped on 2026-12-18; if it ever comes back, keep the identifier `io.github.g-t-georgiev.markdown-studio` and add it with `template:sync --add tauri`.
 - Scopes in use: `preview`, `editor`, `syntax`, `compat`, `ui`, `sync`, `files`, `workspace`, `export`, `pwa`, `vscode`, `pages`, `ci`, `deps`, `skills`.
-- Never change the extension's identity `g-t-georgiev.markdown-studio` (`scripts/versions.test.ts`). Its store display name is "Markdown Studio Editor": the Marketplace requires display names to be unique, and "Markdown Studio" belongs to another extension. Inside VS Code (commands, the editor's name) it stays "Markdown Studio".
+- Never change the extension's identity `g-t-georgiev.markdown-studio-editor` (`scripts/versions.test.ts`). It was `g-t-georgiev.markdown-studio` until v0.11.2: the Marketplace refused that name (`saikethan.markdown-studio` has it) and the display name "Markdown Studio" (another extension's), so the store name is "Markdown Studio Editor"; `extension/src/legacy.ts` offers to uninstall the old ID when both are installed. The web app, repository and storage keys keep `markdown-studio`. Inside VS Code (commands, the editor's name) it stays "Markdown Studio".
 
 ### Where this project differs from the template's layout
 

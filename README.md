@@ -116,8 +116,8 @@ bun run preview     # serve dist/ locally
 ### 1. Build and package the `.vsix`
 
 ```sh
-bun run build:extension                 # dist-extension/markdown-studio-<version>.vsix (the GitHub build)
-bun run build:extension --marketplace   # dist-extension/markdown-studio-<version>-marketplace.vsix
+bun run build:extension                 # dist-extension/markdown-studio-editor-<version>.vsix (the GitHub build)
+bun run build:extension --marketplace   # dist-extension/markdown-studio-editor-<version>-marketplace.vsix
 ```
 
 `scripts/build-extension.ts` (shared with the other extensions made from the [template](https://github.com/g-t-georgiev/vscode-extension-template)):
@@ -136,12 +136,12 @@ The store page's screenshots and icon live in `extension/store/` and are linked 
 **CLI:**
 
 ```sh
-code --install-extension dist-extension/markdown-studio-<version>.vsix
+code --install-extension dist-extension/markdown-studio-editor-<version>.vsix
 ```
 
 **VS Code UI:** Extensions view (`Ctrl+Shift+X`) → `...` → **Install from VSIX…** → pick the `.vsix`.
 
-The extension's identity (`g-t-georgiev.markdown-studio`) never changes, so a new `.vsix` installs as an update of the previous one.
+The extension's identity (`g-t-georgiev.markdown-studio-editor`) never changes, so a new `.vsix` installs as an update of the previous one. Until v0.11.2 it was `g-t-georgiev.markdown-studio` (the Marketplace refused that name); the new extension offers to uninstall the old one when both are installed.
 
 ### 3. Debug
 

@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as vscode from "vscode";
 
-const EXTENSION_ID = "g-t-georgiev.markdown-studio";
+const EXTENSION_ID = "g-t-georgiev.markdown-studio-editor";
 const VIEW_TYPE = "markdownStudio.editor";
 
 function fixture(name: string): vscode.Uri {

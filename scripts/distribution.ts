@@ -1,10 +1,10 @@
 /**
  * The github-updates module: the extension is packaged twice.
  *
- * - The GitHub build (`bun run build:extension`, `markdown-studio-<version>.vsix`) is attached to
+ * - The GitHub build (`bun run build:extension`, `markdown-studio-editor-<version>.vsix`) is attached to
  *   each GitHub Release. It checks GitHub Releases for updates itself and lists them under
  *   **Install Another Version…** (`extension/src/updates.ts`).
- * - The marketplace build (`--marketplace`, `markdown-studio-<version>-marketplace.vsix`) goes to
+ * - The marketplace build (`--marketplace`, `markdown-studio-editor-<version>-marketplace.vsix`) goes to
  *   the Visual Studio Marketplace and Open VSX, where VS Code's gallery updates it and its gear
  *   menu lists the published versions. Pre-releases are marketplace builds only.
  *
