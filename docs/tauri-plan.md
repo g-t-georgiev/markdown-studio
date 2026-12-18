@@ -33,7 +33,7 @@ Then the first `dev` → `main` release that ships installers (v0.8.0 and v0.8.1
 ### 1. Scaffold
 
 - `src-tauri/`: `Cargo.toml`, `tauri.conf.json`, `src/main.rs` / `lib.rs`, `capabilities/`, icons rendered from `public/favicon.svg` (`tauri icon`).
-- The window loads the web build (`dist/`, built with a relative base and without the service worker); `bun run tauri dev` uses the Vite dev server.
+- The window loads the web build (`dist/web/`, built with a relative base and without the service worker); `bun run tauri dev` uses the Vite dev server.
 - `.github/workflows/desktop.yml`: `tauri build` on `windows-latest`, `macos-latest` and `ubuntu-latest` (Rust cache), uploading the installers: NSIS `.exe` and `.msi`, `.dmg`, `.AppImage` and `.deb`.
 - Scripts: `bun run tauri` (the CLI), `bun run build:desktop`.
 - `Cargo.lock` is not committed yet: it needs `cargo`, so CI resolves the dependencies on each build. The first `bun run tauri dev` on the personal PC creates it; commit it then, so builds stay reproducible.

@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build:web": "tsc -b && vp build",
-    "preview": "vp preview",
+    "build:web": "tsc -b && vp build --base ./ --outDir dist/web",
+    "preview": "vp preview --outDir dist/web",
     "check": "vp check && tsc -b",
     "test": "vp test",
     "build:extension": "bun scripts/build-extension.ts",
