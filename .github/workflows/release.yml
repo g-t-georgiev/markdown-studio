@@ -41,7 +41,10 @@ name: Release
 # on the PR, linking the held run; it never approves anything itself. Fallback: close and
 # reopen the PR by hand.
 #
-# After every push to main, `sync-dev` brings dev up to date with it.
+# After every push to main, `sync-dev` brings dev up to date with it. dev takes only pull requests
+# (its ruleset), and GITHUB_TOKEN can't bypass a ruleset, so the job pushes with the SYNC_DEV_KEY
+# deploy key, which can (`bun run setup:repo --apply` creates both). Without the secret it falls
+# back to GITHUB_TOKEN, which works only while dev's ruleset lets direct pushes through.
 
 on:
   push:
@@ -170,11 +173,15 @@ jobs:
     permissions:
       contents: write # push dev
       actions: write # request the Pages site build
+    env:
+      HAS_SYNC_KEY: ${{ secrets.SYNC_DEV_KEY != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: dev
           fetch-depth: 0
+          # Empty when the secret is missing: checkout then uses GITHUB_TOKEN.
+          ssh-key: ${{ secrets.SYNC_DEV_KEY }}
 
       - name: Bring dev up to date with main
         id: sync
@@ -197,11 +204,20 @@ jobs:
             fi
           fi
           # Not forced: the server rejects it if dev moved in the meantime.
-          git push origin HEAD:refs/heads/dev
+          if ! git push origin HEAD:refs/heads/dev; then
+            if [ "$HAS_SYNC_KEY" != true ]; then
+              echo "::error title=dev rejected the push::dev's ruleset blocks GITHUB_TOKEN. Add the sync-dev deploy key and its SYNC_DEV_KEY secret (bun run setup:repo --apply), then re-run this job."
+            fi
+            exit 1
+          fi
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
+      # A push with the deploy key starts dev's own workflows (pages.yml requests the build
+      # itself); a GITHUB_TOKEN push starts none, so request it here.
       - name: Rebuild the previews for the new dev
-        if: steps.sync.outputs.pushed == 'true' && hashFiles('.github/workflows/pages.yml') != ''
+        if: >-
+          steps.sync.outputs.pushed == 'true' && hashFiles('.github/workflows/pages.yml') != '' &&
+          env.HAS_SYNC_KEY != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
@@ -227,6 +243,7 @@ jobs:
         id: kind
         env:
           EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
           # A squash merge into dev carries the PR title as its first line.
           MESSAGE: ${{ github.event.head_commit.message }}
           CREATED: ${{ needs.release-please.outputs.created }}
@@ -241,6 +258,11 @@ jobs:
           elif [ "$GITHUB_REF_NAME" != dev ]; then
             kind=none
             echo "::notice::Pre-releases are built from dev only."
+          elif [ "$EVENT" = push ] && printf "identical\nbehind\n" | grep -qx "$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" -q .status)"; then
+            # sync-dev brought dev to a commit main already has (a hotfix's merge commit is
+            # titled fix: …): released already, or released with the next release.
+            kind=none
+            echo "::notice::This commit is on main; no pre-release built."
           elif [ "$EVENT" = workflow_dispatch ] ||
             printf '%s\n' "$MESSAGE" | head -n 1 | grep -Eq '^(feat|fix|perf|revert)(\([^)]*\))?!?: '; then
             kind=prerelease
