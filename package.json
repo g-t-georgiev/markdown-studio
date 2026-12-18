@@ -29,7 +29,7 @@
     "@codemirror/lint": "^6.9.8",
     "@codemirror/search": "^6.7.3",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.2",
+    "@codemirror/view": "^6.44.3",
     "@lezer/highlight": "^1.2.5",
     "@lezer/markdown": "^1.8.3",
     "character-entities": "^2.0.2",
@@ -51,7 +51,7 @@
     "remark-math": "^6.0.0",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
-    "shiki": "^4.6.0",
+    "shiki": "^4.6.1",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
     "vfile": "^6.0.3"
