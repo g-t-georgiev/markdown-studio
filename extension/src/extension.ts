@@ -79,7 +79,7 @@ class MarkdownStudioEditor implements vscode.CustomTextEditorProvider {
     document: vscode.TextDocument,
     panel: vscode.WebviewPanel,
   ): Promise<void> {
-    const root = vscode.Uri.joinPath(this.context.extensionUri, "dist", "webview");
+    const root = vscode.Uri.joinPath(this.context.extensionUri, "webview");
     const webview = panel.webview;
     webview.options = {
       enableScripts: true,

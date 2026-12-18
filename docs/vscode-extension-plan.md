@@ -47,15 +47,15 @@ Nothing prevents a downgrade; only VS Code's command line asks for `--force` as 
 ### Package layout
 
 - `extension/`: the extension. `extension/package.json` is its manifest (contributes, activation, settings) and is not part of the Bun workspace; it has no runtime dependencies.
-- `extension/src/extension.ts`: the extension host side (Node), bundled by `vp pack` into `extension/out/dist/extension.cjs` with `vscode` as an external.
-- The webview runs the app itself, built from the same `src/` with a VS Code entry into `extension/out/dist/webview/` (`src/vscode/` holds its entry and message types).
-- `scripts/vsix.ts` (`bun run build:extension`) builds both, copies the version into the manifest, adds `LICENSE` and packs the `.vsix` with `@vscode/vsce` (a dev dependency). The extension host side is bundled through `vite-plus/pack`'s API, which keeps `vscode` external.
+- `extension/src/extension.ts`: the extension host side (Node), bundled by `vp pack` into `dist-extension/unpacked/dist/extension.cjs` with `vscode` as an external.
+- The webview runs the app itself, built from the same `src/` with a VS Code entry into `dist-extension/unpacked/webview/` (`src/vscode/` holds its entry and message types).
+- `scripts/build-extension.ts` (`bun run build:extension`; `scripts/vsix.ts` until the move onto the template's build) builds both, copies the version into the manifest, adds `LICENSE` and packs the `.vsix` with `@vscode/vsce` (a dev dependency). The extension host side is bundled through `vite-plus/pack`'s API, which keeps `vscode` external.
 - `extension/test/`: host tests (`host/*.host.ts`, Mocha), the smoke test (`smoke/`) and the fixture folder they open. `.vscode/launch.json` (F5) runs the built extension on the fixtures.
 
 ### Custom editor
 
 - A `CustomTextEditorProvider` registered for `*.md` and `*.markdown` with priority `option`: VS Code's own text editor stays the default, and "Reopen Editor With… → Markdown Studio" (or the `workbench.editorAssociations` setting) makes it the default for those who want it. A command **Open in Markdown Studio** and an editor title button do the same.
-- The webview gets a strict Content Security Policy with a nonce, and loads only from the extension's `dist/webview/` and the workspace folders (`localResourceRoots`), through `asWebviewUri`.
+- The webview gets a strict Content Security Policy with a nonce, and loads only from the extension's `webview/` and the workspace folders (`localResourceRoots`), through `asWebviewUri`.
 
 ### The platform seam (step 2)
 

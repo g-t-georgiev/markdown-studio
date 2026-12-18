@@ -130,7 +130,8 @@ export default defineConfig({
   publicDir: false,
   plugins: [inlineIndexWorker()],
   build: {
-    outDir: fileURLToPath(new URL("out/dist/webview", import.meta.url)),
+    // build-extension.ts passes the real folder (<out>/unpacked/webview).
+    outDir: fileURLToPath(new URL("../dist-extension/unpacked/webview", import.meta.url)),
     emptyOutDir: true,
     chunkSizeWarningLimit: 4000,
     rolldownOptions: {

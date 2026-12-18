@@ -44,8 +44,7 @@ _site/
 .pages-work/
 
 # VS Code extension build
-extension/out/
-extension/out-test/
+dist-extension/
 .vscode-test/
 test-results/
 *.vsix

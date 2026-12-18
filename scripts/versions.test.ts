@@ -1,14 +1,15 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 import {
   compareVersions,
-  DESKTOP_ID,
-  EXTENSION_ID,
+  extensionId,
   extensionManifest,
   latestTag,
   prereleaseVersion,
+  readJson,
   releaseTagProblem,
+  stampVersion,
   vsixName,
+  type Project,
 } from "./versions.ts";
 
 describe("versions", () => {
@@ -56,70 +57,45 @@ describe("pre-release versions", () => {
 });
 
 describe("the extension manifest", () => {
-  const template = JSON.parse(
-    readFileSync(new URL("../extension/package.json", import.meta.url), "utf8"),
-  ) as Record<string, unknown>;
+  const project = readJson<Project>(new URL("../template/project.json", import.meta.url));
+  const source = readJson<Record<string, unknown>>(
+    new URL("../extension/package.json", import.meta.url),
+  );
 
-  it("keeps the extension's identity, so new builds update the installed one", () => {
-    expect(`${String(template.publisher)}.${String(template.name)}`).toBe(
-      `${EXTENSION_ID.publisher}.${EXTENSION_ID.name}`,
-    );
-    expect(() => extensionManifest({ ...template, name: "markdown-studio-2" }, "1.0.0")).toThrow(
+  it("keeps the identity in template/project.json, so new builds update the installed one", () => {
+    expect(`${String(source.publisher)}.${String(source.name)}`).toBe(extensionId(project));
+    expect(source.displayName).toBe(project.displayName);
+    expect(() => extensionManifest({ ...source, name: "renamed" }, "1.0.0", project)).toThrow(
       /must stay/,
     );
   });
 
+  it("stays at 0.0.0 in the source: the version is stamped at packaging", () => {
+    expect(source.version).toBe("0.0.0");
+  });
+
   it("takes the product version", () => {
-    const manifest = extensionManifest(template, "0.7.0");
+    const manifest = extensionManifest({ ...source, "//": "a note" }, "0.7.0", project);
     expect(manifest.version).toBe("0.7.0");
     expect(manifest).not.toHaveProperty("//");
+    expect(source.version).toBe("0.0.0");
+    expect(() => extensionManifest(source, "0.7", project)).toThrow(/Not a version/);
   });
 
-  type Manifest = {
-    markdownStudio: { distribution: string };
-    contributes: {
-      configuration: { properties: Record<string, { default: unknown }> };
-      menus: Record<string, { command: string }[] | undefined>;
-    };
-  };
-  const versionMenu = (m: Manifest) =>
-    (m.contributes.menus["extension/context"] ?? []).some(
-      (item) => item.command === "markdownStudio.installVersion",
-    );
-
-  it("builds a GitHub variant that updates itself and lists its releases", () => {
-    const manifest = extensionManifest(template, "0.9.0") as Manifest;
-    expect(manifest.markdownStudio.distribution).toBe("github");
-    expect(
-      manifest.contributes.configuration.properties["markdownStudio.updates.check"]?.default,
-    ).toBe(true);
-    expect(versionMenu(manifest)).toBe(true);
-    expect(vsixName("0.9.0")).toBe("markdown-studio-0.9.0.vsix");
-  });
-
-  it("builds a marketplace variant that leaves updates and versions to VS Code", () => {
-    const manifest = extensionManifest(template, "0.9.0", "marketplace") as Manifest;
-    expect(manifest.markdownStudio.distribution).toBe("marketplace");
-    expect(
-      manifest.contributes.configuration.properties["markdownStudio.updates.check"]?.default,
-    ).toBe(false);
-    expect(versionMenu(manifest)).toBe(false);
-    expect(vsixName("0.9.0", "marketplace")).toBe("markdown-studio-0.9.0-marketplace.vsix");
-    // The template itself is untouched.
-    expect(versionMenu(template as unknown as Manifest)).toBe(true);
+  it("names the package after the extension and version", () => {
+    expect(vsixName(project.name, "0.9.0")).toBe(`${project.name}-0.9.0.vsix`);
+    expect(vsixName(project.name, "0.9.0", true)).toBe(`${project.name}-0.9.0-marketplace.vsix`);
   });
 });
 
-describe("the desktop app", () => {
-  const config = JSON.parse(
-    readFileSync(new URL("../src-tauri/tauri.conf.json", import.meta.url), "utf8"),
-  ) as { identifier: string; version: string };
-
-  it("keeps its identifier, so new builds update the installed app", () => {
-    expect(config.identifier).toBe(DESKTOP_ID);
+describe("the version a build shows", () => {
+  it("is plain on the release commit and without git", () => {
+    expect(stampVersion("1.2.0", { sha: "abc1234", tags: ["v1.2.0"] })).toBe("1.2.0");
+    expect(stampVersion("1.2.0", null)).toBe("1.2.0");
   });
 
-  it("takes the product version from package.json", () => {
-    expect(config.version).toBe("../package.json");
+  it("names the commit everywhere else", () => {
+    expect(stampVersion("1.2.0", { sha: "abc1234", tags: [] })).toBe("1.2.0+abc1234");
+    expect(stampVersion("1.2.0", { sha: "abc1234", tags: ["v1.1.0"] })).toBe("1.2.0+abc1234");
   });
 });

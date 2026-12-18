@@ -8,7 +8,7 @@ import * as vscode from "vscode";
 import { vsixDownloadUri } from "../../src/updates.ts";
 
 const EXTENSION_ID = "g-t-georgiev.markdown-studio";
-// out-test/ sits next to the packed .vsix in extension/.
+// The bundled tests (dist-extension/test/) sit next to the packed .vsix in dist-extension/.
 const vscodeDir = join(__dirname, "..");
 const version = (
   JSON.parse(readFileSync(join(vscodeDir, "..", "package.json"), "utf8")) as { version: string }
@@ -24,7 +24,7 @@ suite("Installing a release .vsix", () => {
     try {
       await vscode.commands.executeCommand("workbench.extensions.installExtension", target);
     } finally {
-      // The copy under test runs from extension/out; this removes only the installed one.
+      // The copy under test runs from dist-extension/unpacked; this removes only the installed one.
       await vscode.commands
         .executeCommand("workbench.extensions.uninstallExtension", EXTENSION_ID)
         .then(undefined, () => undefined);

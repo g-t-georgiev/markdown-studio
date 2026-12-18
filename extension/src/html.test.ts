@@ -9,14 +9,14 @@ const TEMPLATE = `<!doctype html>
 
 describe("the webview page", () => {
   const html = webviewHtml(TEMPLATE, {
-    base: "https://file+.vscode-resource.vscode-cdn.net/ext/dist/webview",
+    base: "https://file+.vscode-resource.vscode-cdn.net/ext/webview",
     cspSource: "https://*.vscode-cdn.net",
     nonce: "n0nce",
   });
 
   it("points relative assets at the extension's files", () => {
     expect(html).toContain(
-      '<head><base href="https://file+.vscode-resource.vscode-cdn.net/ext/dist/webview/">',
+      '<head><base href="https://file+.vscode-resource.vscode-cdn.net/ext/webview/">',
     );
   });
 

@@ -4,7 +4,7 @@
  *
  *   bun run build:extension && bun extension/store/capture.ts
  *
- * Installs the packed extension (extension/markdown-studio-<version>.vsix) into a fresh profile
+ * Installs the packed extension (dist-extension/markdown-studio-<version>.vsix) into a fresh profile
  * per screenshot of the VS Code that `test:host` downloads, opens extension/store/sample.md and drives the window over the
  * DevTools protocol (the smoke test's client, extension/test/smoke/cdp.ts). The README links to
  * the committed PNGs on raw.githubusercontent.com (dev branch), so they never go into the
@@ -130,12 +130,12 @@ async function capture(shot: Shot, port: number): Promise<void> {
   );
   writeFileSync(join(workspace, "README.md"), "# Notes\n");
 
-  // Installed, not run from extension/out: a development host says so in the title bar.
+  // Installed, not run from dist-extension/unpacked: a development host says so in the title bar.
   const executable = await downloadAndUnzipVSCode("stable");
   const dirs = [`--user-data-dir=${profile}`, `--extensions-dir=${join(profile, "extensions")}`];
   execFileSync(
     resolveCliPathFromVSCodeExecutablePath(executable),
-    ["--install-extension", at(`extension/${vsixName(VERSION)}`), ...dirs],
+    ["--install-extension", at(`dist-extension/${vsixName("markdown-studio", VERSION)}`), ...dirs],
     { stdio: "inherit", shell: process.platform === "win32" },
   );
   const child: ChildProcess = spawn(

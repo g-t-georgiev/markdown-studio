@@ -1,0 +1,12 @@
+{
+  "templateVersion": "1.1.1",
+  "publisher": "g-t-georgiev",
+  "name": "markdown-studio",
+  "displayName": "Markdown Studio",
+  "openVsxNamespace": "g-t-georgiev",
+  "repository": "g-t-georgiev/markdown-studio",
+  "modules": ["webview", "web", "pages", "tauri", "github-updates"],
+  "pages": {
+    "prefix": "branch"
+  }
+}

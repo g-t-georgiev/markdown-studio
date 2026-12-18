@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "vscode"],
+    "outDir": "../../node_modules/.cache/tsc/extension-src"
+  },
+  "include": ["**/*.ts"],
+  // The host shares the webview protocol, problems and update rules with the app, and the
+  // version rules with the scripts.
+  "references": [{ "path": "../../src" }, { "path": "../../scripts" }]
+}
