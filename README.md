@@ -4,11 +4,10 @@
 
 ![Markdown Studio in VS Code: the Markdown source beside its preview](extension/store/split-dark.png)
 
-The repository ships three targets built from a shared TypeScript toolchain powered by **Bun** and **Vite+** (`vp`):
+The repository ships two targets built from a shared TypeScript toolchain powered by **Bun** and **Vite+** (`vp`):
 
 1. **Web app (`src/`)**: the editor in the browser, installable as a PWA, with folder support in Chrome and Edge. Every branch is published to GitHub Pages.
 2. **VS Code extension (`extension/`)**: Markdown Studio as a custom editor for `.md` files, with two-way sync to the VS Code document, the Problems panel and export.
-3. **Desktop app (`src-tauri/`, in progress)**: a Tauri 2 shell over the same app, with native installers for Windows, macOS and Linux.
 
 ## Features
 
@@ -19,7 +18,7 @@ The repository ships three targets built from a shared TypeScript toolchain powe
 - **Platform Compatibility Analyzer.** A badge shows how many of eight platforms (CommonMark, GFM, GitHub, GitLab, VS Code, Obsidian, Pandoc, VitePress) render the document fully, coloured by the ones you target. **Show** highlights each issue in the editor (`F8` / `Shift+F8`), and **Fix** rewrites it portably (`==x==` → `<mark>x</mark>`, `[[Page]]` → `[Page](Page.md)`, callouts → GitHub alerts, and more). The rules, with their sources and verification dates, are in `src/compat/rules.ts`.
 - **Writing aids.** A filterable outline and **Insert TOC**. Completion for anchors, link targets, references, footnotes, wiki pages and emoji. Live link validation with fixes. Slash commands (`/`). A table assistant (Tab between cells, `Alt+Shift+F` aligns, a toolbar for rows and columns). Image paste and drop.
 - **Files.** Open, save and save as through the File System Access API, with drag and drop. Unsaved changes survive closing the app and stay linked to their file.
-- **Folders** (Chrome, Edge, VS Code, desktop). A file tree. Links and wiki links open the linked file at the linked heading, with back and forward. Relative images, path completion and link checks across files. Backlinks and unlinked mentions. Renaming a heading, file or folder updates every link to it. A background worker indexes every note.
+- **Folders** (Chrome, Edge, VS Code). A file tree. Links and wiki links open the linked file at the linked heading, with back and forward. Relative images, path completion and link checks across files. Backlinks and unlinked mentions. Renaming a heading, file or folder updates every link to it. A background worker indexes every note.
 - **Export.** **Export HTML** writes one self-contained page (only the CSS it uses, images embedded, math as MathML, no scripts). **Print or save as PDF** always prints in a light theme, and **Copy as HTML** is ready to paste into an email or a document.
 - **Installable and offline.** The web app installs as its own window, opens `.md` files from the file manager, and works offline.
 - **Light and dark themes** that follow the system, or VS Code's theme inside VS Code.
@@ -45,7 +44,7 @@ The repository ships three targets built from a shared TypeScript toolchain powe
 
 ## How it works
 
-- **One app, several hosts.** The browser, the VS Code webview and the Tauri window run the same app from `src/`. Everything the app needs from a folder goes through `WorkspaceHost` (`src/workspace/host.ts`). `BrowserHost` serves the browser and the desktop app over the File System Access API, which the desktop app gets from `src/tauri/fsAccess.ts` over `plugin-fs`. `VsCodeHost` serves the webview over messages to the extension. `src/platform.ts` tells the hosts apart.
+- **One app, several hosts.** The browser and the VS Code webview run the same app from `src/`. Everything the app needs from a folder goes through `WorkspaceHost` (`src/workspace/host.ts`). `BrowserHost` serves the browser over the File System Access API. `VsCodeHost` serves the webview over messages to the extension. `src/platform.ts` tells the hosts apart.
 - **One pipeline, then sanitize.** `src/preview/pipeline.ts` runs remark (front matter, GFM, math, definition lists, directives, containers, emoji, alerts, inline extensions, heading ids), then rehype, and sanitizes last against an explicit allowlist. Every custom node carries `data-syntax` for the analyzer.
 - **The analyzer reuses the preview's parse.** `src/compat/detect.ts` walks the mdast the preview already built, so checking costs almost nothing beyond rendering. `rules.ts` holds the platform matrix and `fixes.ts` the pure quick fixes.
 - **Heavy parts load lazily.** KaTeX, Shiki, Mermaid and the emoji table load only for documents that need them. The build warns when the up-front JavaScript passes its budget (`ENTRY_BUDGET_KB` in `vite.config.ts`).
@@ -58,7 +57,6 @@ The repository ships three targets built from a shared TypeScript toolchain powe
 
 - [Bun](https://bun.sh/) `1.4.5` (pinned in `package.json`'s `packageManager`, which the workflows read too; on Windows: `powershell -c "irm bun.sh/install.ps1 | iex"`)
 - [VS Code](https://code.visualstudio.com/) `>= 1.90` for the extension (its `engines.vscode`)
-- For the desktop app only: [Rust](https://www.rust-lang.org/tools/install) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform
 
 Installing the global `vp` CLI is optional (`irm https://vite.plus/ps1 | iex`): the scripts use the project's own copy.
 
@@ -172,12 +170,6 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 
 ---
 
-## Desktop app (Tauri)
-
-In progress: a thin Tauri 2 shell (`src-tauri/`, `src/tauri/`) over the same app, which gets the File System Access API over `plugin-fs`, so files, drafts and folders work unchanged. `bun run tauri dev` runs it and `bun run build:desktop` builds the installers, and both need Rust. The plan and notes are in [`docs/tauri-plan.md`](docs/tauri-plan.md).
-
----
-
 ## Quality Checks & Tests
 
 | Command                   | Tooling                                      | Purpose                                                                                        |
@@ -189,7 +181,6 @@ In progress: a thin Tauri 2 shell (`src-tauri/`, `src/tauri/`) over the same app
 | `bun run test:smoke`      | DevTools protocol (`extension/test/smoke/`)  | Drives the built extension in a real VS Code window with real input, three themes, screenshots |
 | `bun run build:web`       | `tsc` + Vite+ (Rolldown)                     | Production build of the web app into `dist/web` (relative base)                                |
 | `bun run build:extension` | `vite-plus/pack` + `@vscode/vsce`            | Packs the extension (`--marketplace`, `--pre-release`, `--version`, `--tests`)                 |
-| `bun run build:desktop`   | Tauri CLI                                    | Desktop installers (needs Rust)                                                                |
 | `bun run hooks:install`   | Vite+ (`vp hooks enable`)                    | Enables the Git hooks below in this clone (sets `core.hooksPath`)                              |
 | `bun run hooks:status`    | Vite+ (`vp hooks status`)                    | Shows whether the Git hooks are enabled and where they run from                                |
 
@@ -214,7 +205,6 @@ Run `bun run hooks:install` once per clone; it sets `core.hooksPath` in the clon
   - **CI result**: always runs and fails only when a job above failed or was cancelled; skipped jobs pass. It is the one check to require (the "Require CI" ruleset on `main`).
 - **`insiders.yml`** runs the host tests on VS Code Insiders weekly (Mondays), on pushes to `dev` and by hand, never on pull requests: an early warning that leaves a warning on the run and its summary instead of failing it.
 - **`pages.yml`** publishes branch previews (above): on `main` it builds and deploys the whole site; on any other branch, and on a branch deletion, it only asks `main` to.
-- **`desktop.yml`**: a pull request that touches the shell or its build gets one Linux debug compile without installers. Pushes to `dev` and `main` (and manual runs) build the installers on Windows, macOS and Linux and upload them as artifacts.
 - **`release.yml`**: release-please, packaging, GitHub Releases, store publishing and pre-releases (above). A pre-release waits for **CI result** to pass on its commit (`.github/scripts/wait-for-ci.sh`). Release-please updates its PR with `GITHUB_TOKEN`, so GitHub holds the PR's CI run until someone with write access clicks **Approve workflows to run**; **Ask for approval of the release PR's CI run** says so in a comment on the PR, with a link to the held run.
 - **`sync-dev`** (a job in `release.yml`, after release-please): after every push to `main`, brings `dev` up to date. It fast-forwards when `dev` has nothing new, otherwise it makes a `chore: merge main into dev` merge commit, and then it requests a Pages site build on `main`, which updates the `dev` preview. A conflict fails the job; then open a `main` → `dev` pull request.
 
