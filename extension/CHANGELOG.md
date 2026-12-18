@@ -2,6 +2,13 @@
 
 New releases are added here by release-please from the Conventional Commits merged since the release before. Earlier releases (up to 0.10.2) are described on [GitHub Releases](https://github.com/g-t-georgiev/markdown-studio/releases).
 
+## [0.11.1](https://github.com/g-t-georgiev/markdown-studio/compare/v0.11.0...v0.11.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** update codemirror view and shiki ([#116](https://github.com/g-t-georgiev/markdown-studio/issues/116)) ([f5ee0db](https://github.com/g-t-georgiev/markdown-studio/commit/f5ee0db305a5f6aa6eda16c5e3a87457761c44d9))
+
 ## [0.11.0](https://github.com/g-t-georgiev/markdown-studio/compare/v0.10.2...v0.11.0) (2026-12-12)
 
 ### Features
