@@ -172,19 +172,19 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 
 ## Quality Checks & Tests
 
-| Command                   | Tooling                                      | Purpose                                                                                        |
-| ------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `bun run check`           | Vite+ (`vp check`: Oxfmt, Oxlint), `tsc -b`  | Format, lint and type-check; must pass before committing                                       |
-| `bunx vp test run`        | Vite+ Vitest                                 | Unit tests, once                                                                               |
-| `bun run test`            | Vite+ Vitest (`vp test`)                     | Unit tests in watch mode                                                                       |
-| `bun run test:host`       | `@vscode/test-cli` + `@vscode/test-electron` | Builds the extension and its Mocha host tests, then runs them in a downloaded VS Code          |
-| `bun run test:smoke`      | DevTools protocol (`extension/test/smoke/`)  | Drives the built extension in a real VS Code window with real input, three themes, screenshots |
-| `bun run build:web`       | `tsc` + Vite+ (Rolldown)                     | Production build of the web app into `dist/web` (relative base)                                |
-| `bun run build:extension` | `vite-plus/pack` + `@vscode/vsce`            | Packs the extension (`--marketplace`, `--pre-release`, `--version`, `--tests`)                 |
-| `bun run hooks:install`   | Vite+ (`vp hooks enable`)                    | Enables the Git hooks below in this clone (sets `core.hooksPath`)                              |
-| `bun run hooks:status`    | Vite+ (`vp hooks status`)                    | Shows whether the Git hooks are enabled and where they run from                                |
+| Command                   | Tooling                                      | Purpose                                                                                       |
+| ------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `bun run check`           | Vite+ (`vp check`: Oxfmt, Oxlint), `tsc -b`  | Format, lint and type-check; must pass before committing                                      |
+| `bunx vp test run`        | Vite+ Vitest                                 | Unit tests, once                                                                              |
+| `bun run test`            | Vite+ Vitest (`vp test`)                     | Unit tests in watch mode                                                                      |
+| `bun run test:host`       | `@vscode/test-cli` + `@vscode/test-electron` | Builds the extension and its Mocha host tests, then runs them in a downloaded VS Code         |
+| `bun run test:smoke`      | DevTools protocol (`extension/test/smoke/`)  | Drives the built extension in a real VS Code window with real input, four themes, screenshots |
+| `bun run build:web`       | `tsc` + Vite+ (Rolldown)                     | Production build of the web app into `dist/web` (relative base)                               |
+| `bun run build:extension` | `vite-plus/pack` + `@vscode/vsce`            | Packs the extension (`--marketplace`, `--pre-release`, `--version`, `--tests`)                |
+| `bun run hooks:install`   | Vite+ (`vp hooks enable`)                    | Enables the Git hooks below in this clone (sets `core.hooksPath`)                             |
+| `bun run hooks:status`    | Vite+ (`vp hooks status`)                    | Shows whether the Git hooks are enabled and where they run from                               |
 
-`test:host` downloads VS Code into `.vscode-test/` on first run (git-ignored) and briefly opens a window. Set `VSCODE_TEST_VERSION=insiders` to run the same tests on VS Code Insiders. `test:smoke` writes its screenshots to `test-results/vscode-smoke/`.
+`test:host` downloads VS Code into `.vscode-test/` on first run (git-ignored) and briefly opens a window. Set `VSCODE_TEST_VERSION=insiders` to run the same tests on VS Code Insiders. `test:smoke` builds the extension into a temporary folder and writes its screenshots to `test-results/smoke/<time>-<pid>/`; `SMOKE_THEMES=dark,light` runs only those themes.
 
 ### Git hooks
 

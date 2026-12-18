@@ -75,7 +75,7 @@ Markdown Studio: a standalone Markdown editor and previewer with VS Code-grade e
 - The app lives in `src/` (not `src/shared/` and `src/web/`): one codebase for the web app and the VS Code webview (`src/vscode/`, built by `extension/webview.config.ts` into the package's `webview/`). Pure modules keep colocated `*.test.ts` there.
 - `vite.config.ts` is the web app's config (no `web.config.ts`); it passes its lint, format and staged settings through `withCore()` from `template/vite.ts`. `bun run dev` serves the web app; `bun run build:web` writes `dist/web` with a relative base (Pages and the desktop app use it).
 - The TypeScript projects extend `tsconfig.base.json`: the root (tooling: `*.config.ts`, `template/`), `src/` (the app, with the DOM and `vite/client`), `extension/src/`, `extension/test/` and `scripts/`.
-- The smoke test is one script, `extension/test/smoke/smoke.ts` (not yet `*.smoke.ts` files on the template's harness); screenshots go to `test-results/vscode-smoke/`.
+- The smoke test runs on the template's harness (`extension/test/smoke/harness.ts`, `run.ts`); markdown-studio's checks are one scenario, `markdownStudio.smoke.ts` (split mode, typing, undo/redo, save, CRLF, everything that loads lazily, export).
 - Store images: `extension/store/*.png`, regenerated with `bun run build:extension && bun extension/store/capture.ts`. The published store page of v0.11.0 and earlier links `vscode/store/` on `dev`: keep those copies until a release with the new links is out, then delete `vscode/`.
 
 ### CI, previews and releases
