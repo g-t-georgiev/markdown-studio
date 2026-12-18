@@ -182,7 +182,7 @@ In progress: a thin Tauri 2 shell (`src-tauri/`, `src/tauri/`) over the same app
 
 | Command                   | Tooling                                      | Purpose                                                                                        |
 | ------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `bun run check`           | Vite+ (`vp check`: Oxfmt, Oxlint, tsc)       | Format, lint and type-check; must pass before committing                                       |
+| `bun run check`           | Vite+ (`vp check`: Oxfmt, Oxlint), `tsc -b`  | Format, lint and type-check; must pass before committing                                       |
 | `bunx vp test run`        | Vite+ Vitest                                 | Unit tests, once                                                                               |
 | `bun run test`            | Vite+ Vitest (`vp test`)                     | Unit tests in watch mode                                                                       |
 | `bun run test:host`       | `@vscode/test-cli` + `@vscode/test-electron` | Builds the extension and its Mocha host tests, then runs them in a downloaded VS Code          |

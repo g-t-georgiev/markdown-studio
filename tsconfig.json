@@ -1,24 +1,11 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "target": "es2023",
-    "module": "esnext",
-    "lib": ["ES2023", "DOM"],
-    "types": ["vite/client"],
-    "allowArbitraryExtensions": true,
-    "skipLibCheck": true,
-
-    /* Bundler mode */
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
-    "moduleDetection": "force",
-    "noEmit": true,
-
-    /* Linting */
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true
+    "types": ["node"],
+    "outDir": "node_modules/.cache/tsc/root"
   },
-  "include": ["src"]
+  // The root project is the repo tooling (Vite+ config, template machinery); every other
+  // environment has its own project, and `tsc -b` (in `bun run check`) checks them all.
+  "include": ["*.config.ts", "template/**/*.ts"],
+  "references": [{ "path": "src" }, { "path": "vscode" }, { "path": "scripts" }]
 }
