@@ -1,5 +1,5 @@
 {
-  "name": "markdown-studio",
+  "name": "markdown-studio-editor",
   "displayName": "Markdown Studio Editor",
   "version": "0.0.0",
   "description": "Markdown editor and live preview with GitHub alerts, Obsidian callouts, math, Mermaid and export, plus a checker that shows what won't render on GitHub, GitLab, Obsidian and more.",
@@ -181,7 +181,7 @@
       "extension/context": [
         {
           "command": "markdownStudio.installVersion",
-          "when": "extension == g-t-georgiev.markdown-studio && extensionStatus == installed",
+          "when": "extension == g-t-georgiev.markdown-studio-editor && extensionStatus == installed",
           "group": "0_install"
         }
       ],

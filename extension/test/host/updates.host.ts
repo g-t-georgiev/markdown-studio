@@ -7,13 +7,13 @@ import { dirname, join } from "node:path";
 import * as vscode from "vscode";
 import { vsixDownloadUri } from "../../src/updates.ts";
 
-const EXTENSION_ID = "g-t-georgiev.markdown-studio";
+const EXTENSION_ID = "g-t-georgiev.markdown-studio-editor";
 // The bundled tests (dist-extension/test/) sit next to the packed .vsix in dist-extension/.
 const vscodeDir = join(__dirname, "..");
 const version = (
   JSON.parse(readFileSync(join(vscodeDir, "..", "package.json"), "utf8")) as { version: string }
 ).version;
-const packed = join(vscodeDir, `markdown-studio-${version}.vsix`);
+const packed = join(vscodeDir, `markdown-studio-editor-${version}.vsix`);
 
 suite("Installing a release .vsix", () => {
   test("installs from where the update downloads it", async () => {
