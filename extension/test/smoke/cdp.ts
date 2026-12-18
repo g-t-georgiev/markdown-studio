@@ -1,11 +1,10 @@
 /**
- * A small Chrome DevTools Protocol client for driving VS Code (Electron), from VectorForge
- * SVG Studio's smoke test.
+ * A small Chrome DevTools Protocol client for driving VS Code (Electron).
  *
- * VS Code renders webviews in out-of-process iframes that Playwright's Electron driver does
- * not attach to, but they are listed as CDP targets. This evaluates inside the webview's
- * inner frame and sends real input events to the workbench window, which Chromium routes into
- * the focused iframe exactly like user input.
+ * VS Code renders webviews in out-of-process iframes that Playwright's Electron driver does not
+ * attach to, but they are listed as CDP targets. This evaluates inside a webview's content frame
+ * and sends real input events to the workbench window, which Chromium routes into the focused
+ * frame exactly like user input.
  */
 
 interface Pending {
@@ -14,7 +13,7 @@ interface Pending {
 }
 
 // oxlint-disable-next-line typescript/no-explicit-any -- protocol results are untyped JSON
-type Json = any;
+export type Json = any;
 
 export class CdpSession {
   private readonly socket: WebSocket;
@@ -109,7 +108,7 @@ export async function evaluateIn<T = Json>(
   return result.result.value as T;
 }
 
-/** An execution context in the innermost frame of a webview iframe target (the content). */
+/** An execution context in the innermost frame of a target: a webview's content. */
 export async function contentContext(session: CdpSession): Promise<number> {
   await session.send("Page.enable");
   const { frameTree } = await session.send("Page.getFrameTree");
@@ -117,23 +116,29 @@ export async function contentContext(session: CdpSession): Promise<number> {
   while (frame.childFrames?.length) frame = frame.childFrames[0];
   const world = await session.send("Page.createIsolatedWorld", {
     frameId: frame.frame.id,
-    worldName: "markdown-studio-smoke",
+    worldName: "smoke",
     grantUniveralAccess: true,
   });
   return world.executionContextId as number;
 }
 
+/**
+ * Every key a smoke test may press. A key missing here can't be sent, so add it before using
+ * it (with its `code` and Windows virtual key code).
+ */
 const KEYS = {
-  z: { code: "KeyZ", key: "z", keyCode: 90 },
-  Z: { code: "KeyZ", key: "Z", keyCode: 90 },
-  y: { code: "KeyY", key: "y", keyCode: 89 },
+  a: { code: "KeyA", key: "a", keyCode: 65 },
   p: { code: "KeyP", key: "p", keyCode: 80 },
   P: { code: "KeyP", key: "P", keyCode: 80 },
   s: { code: "KeyS", key: "s", keyCode: 83 },
+  y: { code: "KeyY", key: "y", keyCode: 89 },
+  z: { code: "KeyZ", key: "z", keyCode: 90 },
+  Z: { code: "KeyZ", key: "Z", keyCode: 90 },
   Enter: { code: "Enter", key: "Enter", keyCode: 13 },
   End: { code: "End", key: "End", keyCode: 35 },
   Escape: { code: "Escape", key: "Escape", keyCode: 27 },
 } as const;
+export type Key = keyof typeof KEYS;
 
 const MODIFIERS = { Alt: 1, Control: 2, Meta: 4, Shift: 8 } as const;
 export type Modifier = keyof typeof MODIFIERS;
@@ -141,7 +146,7 @@ export type Modifier = keyof typeof MODIFIERS;
 /** Presses a key with modifiers, e.g. press(session, "z", ["Control"]). */
 export async function press(
   session: CdpSession,
-  name: keyof typeof KEYS,
+  name: Key,
   modifiers: Modifier[] = [],
 ): Promise<void> {
   const k = KEYS[name];
@@ -152,6 +157,7 @@ export async function press(
   await session.send("Input.dispatchKeyEvent", { type: "keyUp", ...base });
 }
 
+/** Types text as one input (an IME commit), into whatever has focus. */
 export async function typeText(session: CdpSession, text: string): Promise<void> {
   await session.send("Input.insertText", { text });
 }

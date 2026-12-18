@@ -1,50 +1,46 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+# Dependencies
+node_modules/
 
-node_modules
-dist
-dist-ssr
-*.local
+# Build output
+dist/
+dist-extension/
+*.vsix
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-!.vscode/launch.json
-!.vscode/tasks.json
-!extension/test/fixtures/.vscode/settings.json
-.idea
-# Claude Code's local preview servers
-.claude/launch.json
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-# Env
-.env
-.env.*
-!.env.example
-
-# OS / desktop shell
-Thumbs.db
-src-tauri/target/
-coverage/
-
-# Pages site build (scripts/pages/build-site.ts)
+# Pages site (scripts/pages/build-site.ts)
 _site/
 .pages-cache/
 .pages-work/
 
-# VS Code extension build
-dist-extension/
-.vscode-test/
+# Desktop app (src-tauri): Rust build output and generated schemas
+src-tauri/target/
+src-tauri/gen/
+
+# Tests and coverage
+coverage/
 test-results/
-*.vsix
+.vscode-test/
+
+# Git hooks installed by Vite+ (vp hooks enable)
+.vite-hooks/_/
+
+# Environment
+.env*
+!.env.example
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor: only the shared launch and task configs
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# Agent tools: local preview servers, personal settings and worktrees
+.claude/launch.json
+.claude/settings.local.json
+.claude/worktrees/

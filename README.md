@@ -147,7 +147,7 @@ The extension's identity (`g-t-georgiev.markdown-studio`) never changes, so a ne
 
 ### 3. Debug
 
-Open the repository in VS Code and press `F5` (**Run Markdown Studio extension**). The launch configuration builds the extension first, then starts an Extension Development Host with `dist-extension/unpacked` loaded and `extension/test/fixtures` open.
+Open the repository in VS Code and press `F5` (**Run Extension**). The launch configuration builds the extension first, then starts an Extension Development Host with `dist-extension/unpacked` loaded and `extension/test/fixtures` open.
 
 ### 4. Publish
 
