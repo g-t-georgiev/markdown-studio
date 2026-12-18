@@ -295,12 +295,16 @@ jobs:
           name: vsix-github
           path: vscode/markdown-studio-${{ steps.version.outputs.version }}.vsix
           if-no-files-found: error
+          # Artifacts are only for debugging failed runs; keep them briefly to save Actions storage.
+          retention-days: 2
 
       - uses: actions/upload-artifact@v7
         with:
           name: vsix-marketplace
           path: vscode/markdown-studio-${{ steps.version.outputs.version }}-marketplace.vsix
           if-no-files-found: error
+          # Artifacts are only for debugging failed runs; keep them briefly to save Actions storage.
+          retention-days: 2
 
   github-release:
     name: Attach to the GitHub Release
