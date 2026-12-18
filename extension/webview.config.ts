@@ -31,7 +31,6 @@ function packageOf(id: string): string | null {
 const GROUPS: [name: string, test: RegExp][] = [
   ["shiki", /^(shiki|@shikijs\/|oniguruma-|regex)/],
   ["codemirror-langs", /^(@codemirror\/(lang-|legacy-modes)|@lezer\/)/],
-  ["tauri", /^@tauri-apps\//],
   [
     "mermaid",
     /^(mermaid|@mermaid-js\/|d3|dagre|khroma|dompurify|lodash-es|es-toolkit|dayjs|stylis|roughjs|@?chevrotain|langium|@upsetjs\/|@iconify\/|@braintree\/|ts-dedent|marked|uuid|elkjs|cytoscape|cose-base|layout-base)/,

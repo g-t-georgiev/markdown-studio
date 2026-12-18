@@ -17,7 +17,7 @@ export interface WorkspaceListing {
 
 /**
  * What the app needs from an opened folder. The browser implements it with the File System
- * Access API; the VS Code extension and the desktop shell implement it too. Paths are
+ * Access API; the VS Code extension implements it too. Paths are
  * workspace paths (see `paths.ts`).
  */
 export interface WorkspaceHost {
