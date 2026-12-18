@@ -5,7 +5,12 @@
   "displayName": "Markdown Studio",
   "openVsxNamespace": "g-t-georgiev",
   "repository": "g-t-georgiev/markdown-studio",
-  "modules": ["webview", "web", "pages", "tauri", "github-updates"],
+  "modules": [
+    "webview",
+    "web",
+    "pages",
+    "github-updates"
+  ],
   "pages": {
     "prefix": "branch"
   }

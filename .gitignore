@@ -11,10 +11,6 @@ _site/
 .pages-cache/
 .pages-work/
 
-# Desktop app (src-tauri): Rust build output and generated schemas
-src-tauri/target/
-src-tauri/gen/
-
 # Tests and coverage
 coverage/
 test-results/
