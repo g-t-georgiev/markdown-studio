@@ -37,6 +37,8 @@ name: Release
 # same commit but is not counted for the PR (seen on SVG Studio's 1.5.0 release PR).
 # `release-pr-approval` asks for the click in one comment on the PR, linking the held run;
 # it never approves anything itself. Fallback: close and reopen the PR by hand.
+#
+# After every push to main, `sync-dev` brings dev up to date with it.
 
 on:
   push:
@@ -143,6 +145,63 @@ jobs:
               gh api -X POST "repos/$GH_REPO/issues/$number/comments" -f body="$body" --silent
             fi
           done
+
+  # After every push to main (a dev → main merge, release-please's release commit or a hotfix),
+  # bring dev up to date with it, so GitHub never reports dev as "behind main" and dev's
+  # package.json and changelog carry the released version.
+  #
+  # A fast-forward when dev has nothing new (the usual case right after a dev → main merge).
+  # Otherwise, typically when the release PR is merged after dev moved on, a merge commit
+  # ("chore: merge main into dev", which starts no pre-release). A conflict fails the job and
+  # asks for a main → dev pull request instead. Nothing is ever force-pushed. It runs even when
+  # release-please failed.
+  #
+  # Pushes made with GITHUB_TOKEN start no other workflow, so in a repo with the pages module
+  # this job requests the site rebuild (pages.yml) that brings dev's preview up to date.
+  sync-dev:
+    name: Bring dev up to date with main
+    needs: release-please
+    if: ${{ !cancelled() && github.ref_name == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # push dev
+      actions: write # request the Pages site build
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Bring dev up to date with main
+        id: sync
+        run: |
+          git fetch origin main dev
+          if git merge-base --is-ancestor origin/main origin/dev; then
+            echo "dev already contains main; nothing to do"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git checkout -q -B dev origin/dev
+          if git merge-base --is-ancestor origin/dev origin/main; then
+            git merge --ff-only origin/main
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            if ! git merge --no-edit -m 'chore: merge main into dev' origin/main; then
+              echo "::error title=main does not merge cleanly into dev::Open a pull request from main into dev and resolve the conflicts there."
+              exit 1
+            fi
+          fi
+          # Not forced: the server rejects it if dev moved in the meantime.
+          git push origin HEAD:refs/heads/dev
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Rebuild the previews for the new dev
+        if: steps.sync.outputs.pushed == 'true' && hashFiles('.github/workflows/pages.yml') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
 
   # What this run publishes: a release (release-please tagged one on main), a pre-release
   # (dev, once CI passed on the commit) or nothing.
