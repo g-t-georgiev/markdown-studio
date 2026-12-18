@@ -1,6 +1,6 @@
 {
   "name": "markdown-studio",
-  "displayName": "Markdown Studio",
+  "displayName": "Markdown Studio Editor",
   "version": "0.0.0",
   "description": "Markdown editor and live preview with GitHub alerts, Obsidian callouts, math, Mermaid and export, plus a checker that shows what won't render on GitHub, GitLab, Obsidian and more.",
   "categories": [
