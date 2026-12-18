@@ -1,7 +1,7 @@
 /**
  * Smoke test of the extension in a real VS Code window, driven with real input.
  *
- * Starts the VS Code that `test:host` downloaded with the built extension (extension/out) and
+ * Starts the VS Code that `test:host` downloaded with the built extension (dist-extension/unpacked) and
  * remote debugging, then drives it over the DevTools protocol (cdp.ts): rendering under the
  * real webview CSP, typing, Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z through VS Code, Ctrl+S, a CRLF
  * file, a document with everything that loads more (KaTeX fonts, Shiki, Mermaid, data: and
@@ -31,7 +31,7 @@ import {
 } from "./cdp.ts";
 
 const at = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.meta.url));
-const EXTENSION = at("extension/out");
+const EXTENSION = at("dist-extension/unpacked");
 const OUT = at("test-results/vscode-smoke");
 const MOD: Modifier = process.platform === "darwin" ? "Meta" : "Control";
 const VIEW_TYPE = "markdownStudio.editor";

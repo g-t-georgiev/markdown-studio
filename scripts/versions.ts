@@ -1,15 +1,33 @@
 /**
- * Product versions and the extension's identity. Pure, so the rules are unit tested; the
- * release and packaging scripts call these.
+ * Product versions and the extension's identity. Pure except `appVersion` and `readJson`, so the
+ * rules are unit tested; the release and packaging scripts call these.
+ *
+ * The product version lives only in the root package.json. The extension manifest stays at
+ * 0.0.0 and gets the version stamped in when it is packaged.
  */
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 
-/** The extension's identity in VS Code. Changing it makes a new extension, not an update. */
-export const EXTENSION_ID = { publisher: "g-t-georgiev", name: "markdown-studio" } as const;
-/**
- * The desktop app's identifier (tauri.conf.json): installers, file associations, its data
- * folder and the updater key on it, so changing it would install a second app.
- */
-export const DESKTOP_ID = "io.github.g-t-georgiev.markdown-studio";
+/** template/project.json: the project's identity, written once by `init`. */
+export interface Project {
+  templateVersion: string;
+  publisher: string;
+  name: string;
+  displayName: string;
+  openVsxNamespace?: string;
+  repository?: string;
+  modules: string[];
+  pages?: { prefix: string };
+}
+
+export function readJson<T>(url: URL): T {
+  return JSON.parse(readFileSync(url, "utf8")) as T;
+}
+
+/** The extension's id in VS Code. Changing it makes a new extension, not an update. */
+export function extensionId(project: Pick<Project, "publisher" | "name">): string {
+  return `${project.publisher}.${project.name}`;
+}
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
 
@@ -74,46 +92,86 @@ export function prereleaseVersion(lastRelease: string, runNumber: number): strin
 }
 
 /**
- * Where a build of the extension goes. `github`: the `.vsix` on GitHub Releases, which checks
- * GitHub for updates and lists its releases itself. `marketplace`: the Visual Studio
- * Marketplace and Open VSX, where VS Code's gallery does both.
+ * The manifest to package: the source manifest with the product version, its identity checked
+ * against template/project.json (so an edit to the manifest alone can't fork the extension).
  */
-export type Distribution = "github" | "marketplace";
-
-/** The command that lists GitHub releases from the extension's gear menu (GitHub builds only). */
-const VERSION_COMMAND = "markdownStudio.installVersion";
-
-/** The manifest to package: the template with the product version, identity checked. */
 export function extensionManifest(
-  template: Record<string, unknown>,
+  source: Record<string, unknown>,
   version: string,
-  distribution: Distribution = "github",
+  project: Pick<Project, "publisher" | "name">,
 ): Record<string, unknown> {
-  if (template.publisher !== EXTENSION_ID.publisher || template.name !== EXTENSION_ID.name)
+  const found = `${String(source.publisher)}.${String(source.name)}`;
+  if (found !== extensionId(project))
     throw new Error(
-      `The extension must stay ${EXTENSION_ID.publisher}.${EXTENSION_ID.name}; ` +
-        `found ${String(template.publisher)}.${String(template.name)}`,
+      `The extension must stay ${extensionId(project)} (template/project.json); found ${found}`,
     );
   if (!parseVersion(version)) throw new Error(`Not a version: ${version}`);
-  const manifest = structuredClone({ ...template, version }) as Record<string, any>;
+  const manifest: Record<string, unknown> = structuredClone({ ...source, version });
   delete manifest["//"];
-  manifest.markdownStudio = { distribution };
-  if (distribution === "marketplace") {
-    // VS Code updates a gallery install itself, and its gear menu has Install Specific Version.
-    const check = manifest.contributes?.configuration?.properties?.["markdownStudio.updates.check"];
-    if (check) check.default = false;
-    const menus = manifest.contributes?.menus;
-    if (Array.isArray(menus?.["extension/context"])) {
-      menus["extension/context"] = menus["extension/context"].filter(
-        (item: { command?: string }) => item.command !== VERSION_COMMAND,
-      );
-      if (!menus["extension/context"].length) delete menus["extension/context"];
-    }
-  }
   return manifest;
 }
 
-/** The packed file's name: the marketplace build is told apart, so a release never offers it. */
-export function vsixName(version: string, distribution: Distribution = "github"): string {
-  return `markdown-studio-${version}${distribution === "marketplace" ? "-marketplace" : ""}.vsix`;
+/**
+ * The packed file's name. With the github-updates module the marketplace build is told apart,
+ * so a GitHub Release (and an extension updating itself from there) never offers it.
+ */
+export function vsixName(name: string, version: string, marketplace = false): string {
+  return `${name}-${version}${marketplace ? "-marketplace" : ""}.vsix`;
+}
+
+/**
+ * The github-updates module packages the extension twice: the GitHub build, attached to GitHub
+ * Releases, and the marketplace build, for the stores. Where it is on, scripts/distribution.ts
+ * (the project's own file) says how the two manifests differ.
+ */
+export type Distribution = "github" | "marketplace";
+
+/** What scripts/distribution.ts exports. */
+export interface DistributionHook {
+  distributionManifest(
+    manifest: Record<string, unknown>,
+    distribution: Distribution,
+  ): Record<string, unknown>;
+}
+
+/** Where the github-updates module's hook lives, from the repository root. */
+export const DISTRIBUTION_HOOK = "scripts/distribution.ts";
+
+export interface GitInfo {
+  /** The short commit id. */
+  sha: string;
+  /** Tags pointing at HEAD. */
+  tags: string[];
+}
+
+/**
+ * The version a build shows: the plain version for the commit tagged `v<version>`, and
+ * `<version>+<sha>` for every other build, so a preview or local build is never mistaken for
+ * the release.
+ */
+export function stampVersion(version: string, git: GitInfo | null): string {
+  if (!git || git.tags.includes(`v${version}`)) return version;
+  return `${version}+${git.sha}`;
+}
+
+/** `stampVersion` for the repository at `root` (the plain version where there is no git). */
+export function appVersion(version: string, root: string): string {
+  return stampVersion(version, gitInfo(root));
+}
+
+function gitInfo(root: string): GitInfo | null {
+  try {
+    const run = (...args: string[]) =>
+      execFileSync("git", args, {
+        cwd: root,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }).trim();
+    const sha = run("rev-parse", "--short=7", "HEAD");
+    const tags = run("tag", "--points-at", "HEAD").split("\n").filter(Boolean);
+    return { sha, tags };
+  } catch {
+    // No git (a source archive, say): the version alone.
+    return null;
+  }
 }

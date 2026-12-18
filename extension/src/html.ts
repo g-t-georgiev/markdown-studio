@@ -1,6 +1,6 @@
 /** What the webview page needs from VS Code: where its files are and what it may load. */
 export interface WebviewPage {
-  /** The webview URI of the built webview folder (`dist/webview`). */
+  /** The webview URI of the built webview folder (`webview`). */
   base: string;
   /** `webview.cspSource`: the origin VS Code serves local resources from. */
   cspSource: string;

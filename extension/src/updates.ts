@@ -1,7 +1,7 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as vscode from "vscode";
-import { compareVersions, EXTENSION_ID } from "../../scripts/versions.ts";
+import { compareVersions } from "../../scripts/versions.ts";
 import {
   checkDue,
   distributionOf,
@@ -17,7 +17,6 @@ import {
 } from "./updateCheck.ts";
 
 const STATE_KEY = "updates";
-const ID = `${EXTENSION_ID.publisher}.${EXTENSION_ID.name}`;
 const GITHUB_HEADERS = {
   Accept: "application/vnd.github+json",
   "User-Agent": "markdown-studio-vscode",
@@ -52,7 +51,7 @@ export function startUpdateChecks(context: vscode.ExtensionContext): void {
     });
 
   const automatic = () => {
-    // Off by default in a marketplace build (scripts/vsix.ts), where VS Code updates it.
+    // Off by default in a marketplace build (scripts/distribution.ts), where VS Code updates it.
     const enabled = vscode.workspace
       .getConfiguration("markdownStudio")
       .get<boolean>("updates.check", true);
@@ -72,7 +71,10 @@ export function startUpdateChecks(context: vscode.ExtensionContext): void {
     ),
     vscode.commands.registerCommand("markdownStudio.installVersion", () =>
       marketplace
-        ? vscode.commands.executeCommand("workbench.extensions.action.install.anotherVersion", ID)
+        ? vscode.commands.executeCommand(
+            "workbench.extensions.action.install.anotherVersion",
+            context.extension.id,
+          )
         : pickVersion(installed).catch((err: unknown) => {
             log?.warn(`Listing releases failed: ${describe(err)}`);
             void vscode.window.showErrorMessage(

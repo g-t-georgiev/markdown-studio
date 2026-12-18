@@ -6,10 +6,10 @@
       "type": "extensionHost",
       "request": "launch",
       "args": [
-        "--extensionDevelopmentPath=${workspaceFolder}/extension/out",
+        "--extensionDevelopmentPath=${workspaceFolder}/dist-extension/unpacked",
         "${workspaceFolder}/extension/test/fixtures"
       ],
-      "outFiles": ["${workspaceFolder}/extension/out/dist/**/*.cjs"],
+      "outFiles": ["${workspaceFolder}/dist-extension/unpacked/dist/**/*.cjs"],
       "preLaunchTask": "build:extension"
     }
   ]

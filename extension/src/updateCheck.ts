@@ -21,7 +21,7 @@ export interface Release {
   date?: string;
 }
 
-/** Where this build is distributed, as `scripts/vsix.ts` recorded it in the manifest. */
+/** Where this build is distributed, as `scripts/distribution.ts` recorded it in the manifest. */
 export function distributionOf(manifest: unknown): Distribution {
   const own = (manifest as { markdownStudio?: { distribution?: unknown } } | null)?.markdownStudio;
   return own?.distribution === "marketplace" ? "marketplace" : "github";

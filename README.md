@@ -118,18 +118,18 @@ bun run preview     # serve dist/ locally
 ### 1. Build and package the `.vsix`
 
 ```sh
-bun run build:extension                 # extension/markdown-studio-<version>.vsix (the GitHub build)
-bun run build:extension --marketplace   # extension/markdown-studio-<version>-marketplace.vsix
+bun run build:extension                 # dist-extension/markdown-studio-<version>.vsix (the GitHub build)
+bun run build:extension --marketplace   # dist-extension/markdown-studio-<version>-marketplace.vsix
 ```
 
-`scripts/vsix.ts`:
+`scripts/build-extension.ts` (shared with the other extensions made from the [template](https://github.com/g-t-georgiev/vscode-extension-template)):
 
-1. Builds the webview (the app from `src/vscode/`) with `extension/vite.webview.config.ts`.
-2. Bundles the extension host side (`extension/src/extension.ts`) into one CommonJS file with `vite-plus/pack`.
-3. Writes the manifest from the template `extension/package.json` with the product version, and copies `extension/README.md` (the store page), the changelog, the license and the icon into `extension/out`.
-4. Packs `extension/out` with `@vscode/vsce`.
+1. Bundles the extension host side (`extension/src/extension.ts`) into one CommonJS file with `vite-plus/pack`.
+2. Builds the webview (the app from `src/vscode/`) with `extension/webview.config.ts`.
+3. Writes the manifest from `extension/package.json` with the product version (its identity checked against `template/project.json`; `scripts/distribution.ts` makes the GitHub and marketplace builds differ), and copies `extension/README.md` (the store page), the changelog, the license and the icon into `dist-extension/unpacked`.
+4. Packs `dist-extension/unpacked` with `@vscode/vsce`.
 
-The GitHub build checks GitHub Releases for updates and lists them itself. The marketplace build leaves updates and other versions to VS Code's gallery. Other options: `--version <x.y.z>` (to test updates locally), `--pre-release`, and `--tests` (also bundles the host tests into `extension/out-test`).
+The GitHub build checks GitHub Releases for updates and lists them itself. The marketplace build leaves updates and other versions to VS Code's gallery. Other options: `--version <x.y.z>` (to test updates locally), `--pre-release`, `--out <dir>` (instead of `dist-extension/`) and `--tests` (also bundles the host tests into `dist-extension/test`).
 
 The store page's screenshots and icon live in `extension/store/` and are linked from GitHub, so they stay out of the `.vsix`. Regenerate them with `bun run build:extension && bun extension/store/capture.ts`.
 
@@ -138,7 +138,7 @@ The store page's screenshots and icon live in `extension/store/` and are linked 
 **CLI:**
 
 ```sh
-code --install-extension extension/markdown-studio-<version>.vsix
+code --install-extension dist-extension/markdown-studio-<version>.vsix
 ```
 
 **VS Code UI:** Extensions view (`Ctrl+Shift+X`) → `...` → **Install from VSIX…** → pick the `.vsix`.
@@ -147,7 +147,7 @@ The extension's identity (`g-t-georgiev.markdown-studio`) never changes, so a ne
 
 ### 3. Debug
 
-Open the repository in VS Code and press `F5` (**Run Markdown Studio extension**). The launch configuration builds the extension first, then starts an Extension Development Host with `extension/out` loaded and `extension/test/fixtures` open.
+Open the repository in VS Code and press `F5` (**Run Markdown Studio extension**). The launch configuration builds the extension first, then starts an Extension Development Host with `dist-extension/unpacked` loaded and `extension/test/fixtures` open.
 
 ### 4. Publish
 
