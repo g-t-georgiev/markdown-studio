@@ -2,6 +2,13 @@
 
 New releases are added here by release-please from the Conventional Commits merged since the release before. Earlier releases (up to 0.10.2) are described on [GitHub Releases](https://github.com/g-t-georgiev/markdown-studio/releases).
 
+## [0.11.2](https://github.com/g-t-georgiev/markdown-studio/compare/v0.11.1...v0.11.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **vscode:** use a display name the marketplace accepts ([#121](https://github.com/g-t-georgiev/markdown-studio/issues/121)) ([7027633](https://github.com/g-t-georgiev/markdown-studio/commit/70276331fa691d278458ca5f0768a97d64a10682))
+
 ## [0.11.1](https://github.com/g-t-georgiev/markdown-studio/compare/v0.11.0...v0.11.1) (2026-12-18)
 
 
