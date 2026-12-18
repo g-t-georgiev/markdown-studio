@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // The app: the web build, the VS Code webview (src/vscode) and the desktop shell's page
+    // (src/tauri) share this code; the index worker imports the DOM-free parse half.
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "allowArbitraryExtensions": true,
+    "outDir": "../node_modules/.cache/tsc/app"
+  },
+  "include": ["**/*.ts"]
+}
