@@ -1,6 +1,6 @@
 # VS Code extension: implementation plan
 
-Roadmap item 7 in `CLAUDE.md`: Markdown Studio as an editor for `.md` files inside VS Code, with the same preview, editing features, compatibility analyzer and link checks as the web app. The VS Code document stays the source of truth: undo, save, dirty state, Git and other extensions keep working as they do for any text file.
+Roadmap item 7 in `AGENTS.md`: Markdown Studio as an editor for `.md` files inside VS Code, with the same preview, editing features, compatibility analyzer and link checks as the web app. The VS Code document stays the source of truth: undo, save, dirty state, Git and other extensions keep working as they do for any text file.
 
 ## Delivery
 
